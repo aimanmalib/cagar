@@ -33,8 +33,10 @@ build: ## Compile contracts and check they are Shanghai-safe
 test: ## Unit tests (local, no network)
 	cd contracts && forge test --no-match-path 'test/fork/*' -vv
 
-# Gas snapshot = deterministic unit tests only (fuzz and invariant gas varies run to run).
-SNAPSHOT_ARGS := --no-match-path 'test/{fork,cagar/fuzz,cagar/invariant}/*' --no-match-test '^(testFuzz|invariant)'
+# Gas snapshot = deterministic unit tests only (fuzz and invariant gas varies run to run; the deploy script's
+# gas depends on the length of the checkout path it reads config/cagar.json from).
+SNAPSHOT_ARGS := --no-match-path 'test/{fork,cagar/fuzz,cagar/invariant}/*' --no-match-test '^(testFuzz|invariant)' \
+  --no-match-contract '^DeployTest$$'
 
 test-quick: ## Unit tests with 256 fuzz runs instead of 10,000 (fast local loop)
 	cd contracts && FOUNDRY_PROFILE=quick forge test --no-match-path 'test/fork/*'
