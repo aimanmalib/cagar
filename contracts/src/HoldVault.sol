@@ -5,16 +5,20 @@ import {IERC20} from "@openzeppelin/contracts/token/ERC20/IERC20.sol";
 import {SafeERC20} from "@openzeppelin/contracts/token/ERC20/utils/SafeERC20.sol";
 import {ReentrancyGuard} from "@openzeppelin/contracts/utils/ReentrancyGuard.sol";
 import {IERC3009} from "./interfaces/IERC3009.sol";
+import {EIP712} from "@openzeppelin/contracts/utils/cryptography/EIP712.sol";
+import {ECDSA} from "@openzeppelin/contracts/utils/cryptography/ECDSA.sol";
 import {MerchantRegistry} from "./MerchantRegistry.sol";
+import {MandateBook} from "./MandateBook.sol";
 
 /// @title HoldVault
 /// @notice Card-style pre-authorisation for a stablecoin. A payer locks an amount for a merchant
 ///         (authorize); the merchant takes some of it, in one or more itemised captures, before the
 ///         hold expires; whatever is left goes back to the payer, either when the merchant releases
 ///         the hold or, after expiry, when anyone calls `releaseExpired`.
+///         Agents open holds on their owner's money through a mandate (`authorizeByAgent`).
 /// @dev No owner, no upgrade, no way for anyone to move held money except the rules below.
 ///      The vault's token balance always equals the sum of `remaining` over open holds.
-contract HoldVault is ReentrancyGuard {
+contract HoldVault is ReentrancyGuard, EIP712 {
     using SafeERC20 for IERC20;
 
     enum Status {
@@ -43,8 +47,25 @@ contract HoldVault is ReentrancyGuard {
         uint64 expiresAt;
     }
 
+    /// @notice A merchant's signed offer, needed for an agent hold.
+    struct HoldQuote {
+        address merchant;
+        bytes32 merchantRef;
+        uint128 amount;
+        uint64 holdSeconds;
+        uint64 quoteDeadline;
+    }
+
+    bytes32 public constant HOLD_QUOTE_TYPEHASH = keccak256(
+        "HoldQuote(address merchant,bytes32 merchantRef,uint128 amount,uint64 holdSeconds,uint64 quoteDeadline)"
+    );
+    bytes32 public constant HOLD_REQUEST_TYPEHASH =
+        keccak256("HoldRequest(bytes32 mandateId,bytes32 quoteHash,uint256 deadline)");
+
     IERC20 public immutable token;
     MerchantRegistry public immutable registry;
+    /// @notice Created by this vault, so only this vault can change mandate exposure.
+    MandateBook public immutable mandates;
 
     mapping(bytes32 holdId => Hold) private _holds;
 
@@ -68,14 +89,18 @@ contract HoldVault is ReentrancyGuard {
     error HoldNotExpired(bytes32 holdId);
     error ExceedsRemaining(uint256 amount, uint256 remaining);
     error HoldClosed(bytes32 holdId);
+    error BadQuoteSig();
+    error BadAgentSig();
+    error QuoteExpired();
     error UnknownHold(bytes32 holdId);
     error ZeroAmount();
     error ZeroAddress();
 
-    constructor(IERC20 token_, MerchantRegistry registry_) {
+    constructor(IERC20 token_, MerchantRegistry registry_) EIP712("Cagar HoldVault", "1") {
         if (address(token_) == address(0) || address(registry_) == address(0)) revert ZeroAddress();
         token = token_;
         registry = registry_;
+        mandates = new MandateBook(token_, address(this));
     }
 
     // ---------------------------------------------------------------- authorize
@@ -96,9 +121,31 @@ contract HoldVault is ReentrancyGuard {
         holdId = holdIdOf(terms.merchant, terms.merchantRef);
         bytes32 nonce = authorizationNonce(holdId, terms.payer, terms.amount, terms.expiresAt);
         _open(holdId, terms, bytes32(0));
-        IERC3009(address(token)).receiveWithAuthorization(
-            terms.payer, address(this), terms.amount, validAfter, validBefore, nonce, v, r, s
-        );
+        IERC3009(address(token))
+            .receiveWithAuthorization(
+                terms.payer, address(this), terms.amount, validAfter, validBefore, nonce, v, r, s
+            );
+    }
+
+    /// @notice Open a hold on a mandate owner's money, at the agent's request.
+    /// @dev Needs the merchant's signed quote and the agent's signed `HoldRequest` for that quote.
+    ///      The mandate book checks the agent, merchant list and limits; the funds come from the owner
+    ///      through the allowance given with `permitAndRegister`. Anyone may submit (the relayer).
+    function authorizeByAgent(
+        bytes32 mandateId,
+        HoldQuote calldata quote,
+        bytes calldata quoteSig,
+        uint256 requestDeadline,
+        bytes calldata agentSig
+    ) external nonReentrant returns (bytes32 holdId) {
+        if (block.timestamp > quote.quoteDeadline) revert QuoteExpired();
+        if (block.timestamp > requestDeadline) revert BadAgentSig();
+        bytes32 quoteHash = quoteHashOf(quote);
+        _checkQuoteSig(quote.merchant, quoteHash, quoteSig);
+
+        address owner = _reserve(mandateId, quote, quoteHash, requestDeadline, agentSig);
+        holdId = _openForAgent(mandateId, quote, owner);
+        token.safeTransferFrom(owner, address(this), quote.amount);
     }
 
     // ---------------------------------------------------------------- settle
@@ -153,6 +200,34 @@ contract HoldVault is ReentrancyGuard {
         return keccak256(abi.encode(holdId, payer, amount, expiresAt));
     }
 
+    /// @notice EIP-712 struct hash of a quote; the agent signs it inside its `HoldRequest`.
+    function quoteHashOf(HoldQuote calldata q) public pure returns (bytes32) {
+        return keccak256(
+            abi.encode(
+                HOLD_QUOTE_TYPEHASH, q.merchant, q.merchantRef, q.amount, q.holdSeconds, q.quoteDeadline
+            )
+        );
+    }
+
+    /// @notice The digest an agent signs to request a hold for `quoteHash` under `mandateId`.
+    function holdRequestDigest(bytes32 mandateId, bytes32 quoteHash, uint256 deadline)
+        external
+        view
+        returns (bytes32)
+    {
+        return _hashTypedDataV4(keccak256(abi.encode(HOLD_REQUEST_TYPEHASH, mandateId, quoteHash, deadline)));
+    }
+
+    /// @notice The digest a merchant's `quoteSigner` signs for a quote.
+    function quoteDigest(bytes32 quoteHash) external view returns (bytes32) {
+        return _hashTypedDataV4(quoteHash);
+    }
+
+    // solhint-disable-next-line func-name-mixedcase
+    function DOMAIN_SEPARATOR() external view returns (bytes32) {
+        return _domainSeparatorV4();
+    }
+
     function holdOf(bytes32 holdId) external view returns (Hold memory) {
         return _holds[holdId];
     }
@@ -201,7 +276,50 @@ contract HoldVault is ReentrancyGuard {
         token.safeTransfer(h.payer, left);
     }
 
+    function _reserve(
+        bytes32 mandateId,
+        HoldQuote calldata quote,
+        bytes32 quoteHash,
+        uint256 requestDeadline,
+        bytes calldata agentSig
+    ) private returns (address) {
+        bytes32 requestDigest = _hashTypedDataV4(
+            keccak256(abi.encode(HOLD_REQUEST_TYPEHASH, mandateId, quoteHash, requestDeadline))
+        );
+        return
+            mandates.reserve(
+                mandateId, requestDigest, agentSig, quote.merchant, quote.amount, quote.holdSeconds
+            );
+    }
+
+    function _openForAgent(bytes32 mandateId, HoldQuote calldata quote, address owner)
+        private
+        returns (bytes32 holdId)
+    {
+        holdId = holdIdOf(quote.merchant, quote.merchantRef);
+        _open(
+            holdId,
+            Terms({
+                merchant: quote.merchant,
+                merchantRef: quote.merchantRef,
+                payer: owner,
+                amount: quote.amount,
+                expiresAt: uint64(block.timestamp) + quote.holdSeconds
+            }),
+            mandateId
+        );
+    }
+
+    function _checkQuoteSig(address merchant, bytes32 quoteHash, bytes calldata sig) private view {
+        MerchantRegistry.Merchant memory m = registry.merchantOf(merchant);
+        if (m.payout == address(0)) revert UnknownMerchant(merchant);
+        (address signer, ECDSA.RecoverError err,) = ECDSA.tryRecover(_hashTypedDataV4(quoteHash), sig);
+        if (err != ECDSA.RecoverError.NoError || signer != m.quoteSigner) revert BadQuoteSig();
+    }
+
     /// @dev Called whenever `amount` of a hold stops being locked (captured or released).
-    ///      Agent holds use it to lower their mandate's open exposure; guest holds have no mandate.
-    function _onSettled(bytes32 mandateId, uint128 amount) internal virtual {}
+    ///      Agent holds lower their mandate's open exposure; guest holds have no mandate.
+    function _onSettled(bytes32 mandateId, uint128 amount) private {
+        if (mandateId != bytes32(0) && amount != 0) mandates.settle(mandateId, amount);
+    }
 }
