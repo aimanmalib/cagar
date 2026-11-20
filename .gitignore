@@ -1,0 +1,37 @@
+# Dependencies and build output
+node_modules/
+.next/
+out/
+dist/
+coverage/
+*.tsbuildinfo
+.pnpm-store/
+
+# Foundry
+contracts/out/
+contracts/cache/
+contracts/broadcast/*/31337/
+contracts/broadcast/*/440050/
+lcov.info
+
+# Local state, secrets, notes (never committed: the repository becomes public)
+.env
+.env.*
+!.env.example
+!**/.env.example
+state/
+dalaman/
+*.db
+*.sqlite
+*.sqlite3
+keystore/
+NEXT.md
+CLAUDE.md
+CLAUDE.local.md
+.autopilot/
+
+# Test and video artifacts
+test-results/
+playwright-report/
+*.log
+.DS_Store
