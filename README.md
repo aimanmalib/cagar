@@ -1,0 +1,20 @@
+# Cagar
+
+Pre-authorized holds for tUSD8 on Aevum testnet: a guest authorizes a maximum amount without paying gas, the
+merchant captures the final amount with an itemized receipt, and the rest returns to the guest when the hold
+expires. AI agents can place holds only inside a mandate the owner signs; they cannot pay anyone.
+
+Entry for Aevum Builder Challenge #1. Work in progress: this repository currently contains the starting point
+(contracts, app and helpers from the starter kit) and the test gate.
+
+Based on Aevum Starter Kit (MIT, PQA Labs). See [NOTICE.md](NOTICE.md).
+
+## Run the checks
+
+Requires Node 22, pnpm 12 and Foundry.
+
+```bash
+git submodule update --init --recursive
+pnpm install
+bash scripts/gerbang-ujian.sh   # build, Shanghai opcode check, unit + fork tests, types, secret scan
+```

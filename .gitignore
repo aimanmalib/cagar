@@ -35,3 +35,6 @@ test-results/
 playwright-report/
 *.log
 .DS_Store
+
+# Next.js generated types
+next-env.d.ts

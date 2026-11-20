@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Full test gate, run in CI and locally: contracts (build, Shanghai opcode check, unit tests, fork tests),
+# TypeScript types, unit tests when present, and a secret scan of the whole git history.
+#
+# Every test step must prove that tests actually ran: a step that reports 0 tests, or skips more tests
+# than it is allowed to, fails the gate. The only allowed skip is the fork suite when the public Aevum RPC
+# is unreachable (see docs/decisions/0001-start-from-aevum-starter-kit.md).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+# Git hooks export GIT_* pointing at the real repository; tests that run git in temp folders must not inherit them.
+while IFS= read -r name; do unset "$name"; done < <(env | sed -n 's/^\(GIT_[A-Z_]*\)=.*/\1/p')
+export NO_COLOR=1 FOUNDRY_DISABLE_NIGHTLY_WARNING=1
+
+# Pinned tool versions (checksums from the official release pages).
+FOUNDRY_VERSION=v1.8.7
+FOUNDRY_SHA256=ba470eb718e779e4b0e3f1520b5284231b1bf98e9a39de07fb8f77ed70525bcf
+GITLEAKS_VERSION=8.30.1
+GITLEAKS_SHA256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+AEVUM_RPC=${AEVUM_RPC:-https://rpc-test.qday.info}
+AEVUM_CHAIN_ID=44005
+
+TOOLS_DIR=${CAGAR_TOOLS_DIR:-$HOME/.cache/cagar-gate-tools}
+LOG_DIR=$(mktemp -d)
+trap 'rm -rf "$LOG_DIR"' EXIT
+
+step() { printf '\n== %s\n' "$1"; }
+fail() { printf 'gate FAILED: %s\n' "$1" >&2; exit 1; }
+
+# fetch <url> <sha256> <dest dir>: download a release tarball, verify it, unpack it.
+fetch() {
+  local url=$1 sum=$2 dest=$3 tgz
+  tgz="$LOG_DIR/$(basename "$url")"
+  curl -fsSL --retry 3 -o "$tgz" "$url"
+  echo "$sum  $tgz" | sha256sum -c --quiet - || fail "checksum mismatch for $url"
+  mkdir -p "$dest" && tar -xzf "$tgz" -C "$dest"
+}
+
+ensure_tools() {
+  if ! command -v forge >/dev/null; then
+    [ -x "$TOOLS_DIR/foundry-$FOUNDRY_VERSION/forge" ] || fetch \
+      "https://github.com/foundry-rs/foundry/releases/download/$FOUNDRY_VERSION/foundry_${FOUNDRY_VERSION}_linux_amd64.tar.gz" \
+      "$FOUNDRY_SHA256" "$TOOLS_DIR/foundry-$FOUNDRY_VERSION"
+    export PATH="$TOOLS_DIR/foundry-$FOUNDRY_VERSION:$PATH"
+  fi
+  if ! command -v gitleaks >/dev/null; then
+    [ -x "$TOOLS_DIR/gitleaks-$GITLEAKS_VERSION/gitleaks" ] || fetch \
+      "https://github.com/gitleaks/gitleaks/releases/download/v$GITLEAKS_VERSION/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" \
+      "$GITLEAKS_SHA256" "$TOOLS_DIR/gitleaks-$GITLEAKS_VERSION"
+    export PATH="$TOOLS_DIR/gitleaks-$GITLEAKS_VERSION:$PATH"
+  fi
+  forge --version | head -n 1
+  echo "gitleaks $(gitleaks version)"
+}
+
+# forge_counted <label> <max skipped> <forge test args…>: run forge test, then require ≥ 1 passed test,
+# 0 failed and at most <max skipped> skipped, read from forge's final summary line.
+forge_counted() {
+  local label=$1 max_skip=$2 log summary passed failed skipped
+  shift 2
+  log="$LOG_DIR/$label.log"
+  (cd contracts && forge test "$@") 2>&1 | tee "$log"
+  summary=$(grep -E '^Ran [0-9]+ test suites?' "$log" | tail -n 1 || true)
+  [ -n "$summary" ] || fail "$label: no forge summary line (did any test run?)"
+  passed=$(sed -nE 's/.*: ([0-9]+) tests passed.*/\1/p' <<<"$summary")
+  failed=$(sed -nE 's/.* ([0-9]+) failed.*/\1/p' <<<"$summary")
+  skipped=$(sed -nE 's/.* ([0-9]+) skipped.*/\1/p' <<<"$summary")
+  [ "${passed:-0}" -ge 1 ] || fail "$label: 0 tests passed"
+  [ "${failed:-1}" -eq 0 ] || fail "$label: $failed failed"
+  [ "${skipped:-0}" -le "$max_skip" ] || fail "$label: $skipped skipped (allowed $max_skip)"
+  echo "$label: $passed passed, $failed failed, $skipped skipped"
+}
+
+rpc_ok() {
+  local id
+  id=$(cast chain-id --rpc-url "$AEVUM_RPC" 2>/dev/null) || return 1
+  [ "$id" = "$AEVUM_CHAIN_ID" ]
+}
+
+step tools;      ensure_tools
+step submodules; git submodule update --init --recursive
+step build;      make build
+step unit;       forge_counted unit 0 --no-match-path 'test/fork/*'
+step fork
+if rpc_ok; then
+  forge_counted fork 0 --match-path 'test/fork/*' --fork-url "$AEVUM_RPC"
+else
+  echo "fork: SKIPPED — $AEVUM_RPC unreachable or wrong chain id (allowed skip, ADR 0001)"
+fi
+step typecheck;  pnpm -r typecheck
+if [ -f vitest.config.ts ]; then
+  step vitest;   pnpm exec vitest run --reporter=dot
+fi
+step secrets;    gitleaks git --redact --no-banner .
+printf '\ngate passed\n'

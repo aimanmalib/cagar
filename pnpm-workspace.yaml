@@ -1,0 +1,17 @@
+packages:
+  - packages/*
+  - web
+  - examples
+
+# pnpm 10+ refuses dependency build scripts that are not listed here. esbuild (via tsx) checks its platform
+# binary. bufferutil, utf-8-validate and keccak are optional native speed-ups with pure-JS fallbacks: not built.
+allowBuilds:
+  esbuild: true
+  bufferutil: false
+  utf-8-validate: false
+  keccak: false
+
+# Kept from the starter kit: pin a transitive wallet SDK and lift ws above its advisory range.
+overrides:
+  "@base-org/account": "2.2.0"
+  "ws@>=8.0.0 <8.21.0": "^8.21.0"

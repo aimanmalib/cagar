@@ -1,0 +1,33 @@
+# Gerbang cagar di Depot CI (mesin jauh) — dipanggil oleh ~/bin/gerbang-depot.sh (autopilot gerbang_jauh / deploy), bukan push/PR.
+# Dijana `~/bin/depot-workflow.sh` dari ~/ops/depot/templat/gerbang-pnpm-web.yml (stack: Payload/Next dalam web/, pnpm).
+# ⚠ pnpm dipasang GLOBAL (`npx -y pnpm install` tidak meletakkannya di PATH langkah seterusnya — diukur 25 Okt 2026).
+# Tiada rahsia: nilai sintetik dalam `env`; pelari Depot TIADA /etc/machine-id.
+name: gerbang
+on: workflow_dispatch
+jobs:
+  gerbang:
+    runs-on: depot-ubuntu-24.04-4
+    timeout-minutes: 30
+    env:
+      NO_COLOR: "1"
+      CI: "1"
+      TERM: dumb
+      PAYLOAD_SECRET: sintetik-gerbang-depot
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm i -g pnpm@12.9.1 && cd . && pnpm install --frozen-lockfile
+      # Pelayar Playwright (16 Nov 2026, portal-depot-pelayar D-DP3): templat ini dahulu TIADA langkah pasang, jadi gerbang hijau hanya
+      # selagi mesin Depot kebetulan membawa cache pelayar. Bersyarat: repo tanpa Playwright tidak membayar apa-apa. Versi = lockfile.
+      - name: Playwright — pasang pelayar (jika repo memakainya)
+        run: |
+          if [ -x "./node_modules/.bin/playwright" ]; then
+            cd "." && pnpm exec playwright install --with-deps chromium webkit
+          elif [ -f package-lock.json ] && grep -q '"node_modules/playwright"' package-lock.json; then
+            npm ci && npx --no-install playwright install --with-deps chromium webkit
+          else
+            echo "Playwright tiada dalam . mahupun package-lock.json akar — langkau pasang pelayar"
+          fi
+      - run: bash scripts/gerbang-ujian.sh
