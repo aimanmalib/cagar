@@ -28,7 +28,7 @@ contract DeployTest is Test {
     }
 
     function test_aevumRegistersTheAevumAddressSet() public {
-        address token = vm.parseJsonAddress(json, ".networks.aevum.token");
+        address token = vm.parseJsonAddress(json, ".networks.aevum.tusd8");
         vm.etch(token, address(new MockUSD8()).code);
         vm.chainId(44005);
         Deploy.Deployment memory d = script.run();
@@ -51,10 +51,10 @@ contract DeployTest is Test {
     /// The non-local guard must reject the local (anvil) set and accept the Aevum set.
     function test_localAddressesAreAnvilAndAevumAddressesAreNot() public view {
         for (uint256 i = 0; vm.keyExistsJson(json, at(i)); i++) {
-            assertTrue(script.isAnvilAccount(addr(i, "local", "captureKey")));
+            assertTrue(script.isAnvilAccount(addr(i, "local", "captureSigner")));
             assertFalse(script.isAnvilAccount(addr(i, "aevum", "merchant")));
             assertFalse(script.isAnvilAccount(addr(i, "aevum", "payout")));
-            assertFalse(script.isAnvilAccount(addr(i, "aevum", "captureKey")));
+            assertFalse(script.isAnvilAccount(addr(i, "aevum", "captureSigner")));
             assertFalse(script.isAnvilAccount(addr(i, "aevum", "quoteSigner")));
         }
     }
@@ -65,7 +65,7 @@ contract DeployTest is Test {
             MerchantRegistry.Merchant memory m = registry.merchantOf(addr(listed, set, "merchant"));
             assertEq(m.displayName, vm.parseJsonString(json, string.concat(at(listed), ".displayName")));
             assertEq(m.payout, addr(listed, set, "payout"));
-            assertEq(m.captureKey, addr(listed, set, "captureKey"));
+            assertEq(m.captureKey, addr(listed, set, "captureSigner"));
             assertEq(m.quoteSigner, addr(listed, set, "quoteSigner"));
             assertTrue(m.active);
         }

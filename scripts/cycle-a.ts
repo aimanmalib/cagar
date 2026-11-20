@@ -52,14 +52,14 @@ async function main(): Promise<void> {
   const keys = merchant[set];
   const guest = signerFor(net, config.accounts.demoGuest[set], config.accounts.demoGuest.env);
   const relayer = signerFor(net, config.accounts.relayer[set], config.accounts.relayer.env);
-  const captureKey = signerFor(net, keys.captureKey, `${merchant.env}_CAPTURE_PRIVATE_KEY`);
+  const captureKey = signerFor(net, keys.captureSigner, `${merchant.env}_CAPTURE_PRIVATE_KEY`);
   const amount = parseUnits(config.guestHold.amount, decimals);
   const balanceOf = (who: Hex) =>
-    publicClient.readContract({ address: dep.token, abi: erc20Abi, functionName: "balanceOf", args: [who] });
+    publicClient.readContract({ address: dep.tusd8, abi: erc20Abi, functionName: "balanceOf", args: [who] });
 
   if (net.local) {
     const topUp = parseUnits(config.cycleA.localGuestTopUp, decimals);
-    if (await topUpLocal(net, dep.token, guest.address, topUp, relayer)) console.log(`topped up guest to ${fmt(topUp)}`);
+    if (await topUpLocal(net, dep.tusd8, guest.address, topUp, relayer)) console.log(`topped up guest to ${fmt(topUp)}`);
   }
   const guestBefore = await balanceOf(guest.address);
   const payoutBefore = await balanceOf(keys.payout);
@@ -80,7 +80,7 @@ async function main(): Promise<void> {
   check(onChainNonce === nonce, "script nonce equals HoldVault.authorizationNonce");
   const validBefore = now + BigInt(config.guestHold.signatureSeconds);
   const signature = await guest.signTypedData({
-    domain: tusd8Domain(net.chainId, dep.token),
+    domain: tusd8Domain(net.chainId, dep.tusd8),
     types: receiveWithAuthorizationTypes,
     primaryType: "ReceiveWithAuthorization",
     message: { from: guest.address, to: dep.holdVault, value: amount, validAfter: 0n, validBefore, nonce },

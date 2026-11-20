@@ -6,7 +6,7 @@
       "chainId": 44005,
       "rpc": "https://rpc-test.qday.info",
       "explorer": "https://explorer-test.qday.info",
-      "token": "0x456569838f1d43009A91ebA4263147Afd7233483",
+      "tusd8": "0x456569838f1d43009A91ebA4263147Afd7233483",
       "local": false,
       "addressSet": "aevum",
       "contracts": null
@@ -15,7 +15,7 @@
       "chainId": 440050,
       "rpc": "http://127.0.0.1:8555",
       "explorer": null,
-      "token": "0x456569838f1d43009A91ebA4263147Afd7233483",
+      "tusd8": "0x456569838f1d43009A91ebA4263147Afd7233483",
       "local": true,
       "addressSet": "local",
       "contracts": null
@@ -24,7 +24,7 @@
       "chainId": 31337,
       "rpc": "http://127.0.0.1:8545",
       "explorer": null,
-      "token": null,
+      "tusd8": null,
       "local": true,
       "addressSet": "local",
       "contracts": null
@@ -62,13 +62,13 @@
       "aevum": {
         "merchant": "0x26ea587Fa7B1394E6b30763aA9e2098C79948182",
         "payout": "0x26ea587Fa7B1394E6b30763aA9e2098C79948182",
-        "captureKey": "0xb2AD658C80E5fC69134878b0928b1df51EDac7D6",
+        "captureSigner": "0xb2AD658C80E5fC69134878b0928b1df51EDac7D6",
         "quoteSigner": "0xd7ec2cc867D8a61807Ad3700C8c1E21805B67425"
       },
       "local": {
         "merchant": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
         "payout": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
-        "captureKey": "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
+        "captureSigner": "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
         "quoteSigner": "0x14dC79964da2C08b23698B3D3cc7Ca32193d9955"
       }
     },
@@ -81,13 +81,13 @@
       "aevum": {
         "merchant": "0xd7c678b8402129777Ec219d2e0168d08565994B8",
         "payout": "0xd7c678b8402129777Ec219d2e0168d08565994B8",
-        "captureKey": "0x2F72B492D6De0bE61989F9aFd41e0Ba869B57Abf",
+        "captureSigner": "0x2F72B492D6De0bE61989F9aFd41e0Ba869B57Abf",
         "quoteSigner": "0x0a43AD4809Ced2CDaFF8471E2Fe8b7b4486c071C"
       },
       "local": {
         "merchant": "0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f",
         "payout": "0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f",
-        "captureKey": "0xa0Ee7A142d267C1f36714E4a8F75612F20a79720",
+        "captureSigner": "0xa0Ee7A142d267C1f36714E4a8F75612F20a79720",
         "quoteSigner": "0xBcd4042DE499D14e55001CcbB24a551F3b954096"
       }
     },
@@ -100,13 +100,13 @@
       "aevum": {
         "merchant": "0xC1997904a30D8E1266478d461ce5DbB828972d34",
         "payout": "0xC1997904a30D8E1266478d461ce5DbB828972d34",
-        "captureKey": "0x9e8D6fa6A6A38095316acbAce7b45e7eaf925281",
+        "captureSigner": "0x9e8D6fa6A6A38095316acbAce7b45e7eaf925281",
         "quoteSigner": "0x86C4Da6D3ade1C8b1f1AD3074268eEFd5575E9c4"
       },
       "local": {
         "merchant": "0x71bE63f3384f5fb98995898A86B02Fb2426c5788",
         "payout": "0x71bE63f3384f5fb98995898A86B02Fb2426c5788",
-        "captureKey": "0xFABB0ac9d68B0B445fB7357272Ff202C5651694a",
+        "captureSigner": "0xFABB0ac9d68B0B445fB7357272Ff202C5651694a",
         "quoteSigner": "0x1CBd3b2770909D4e10f157cABC84C7264073C9Ec"
       }
     }

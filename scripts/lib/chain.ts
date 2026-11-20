@@ -61,7 +61,7 @@ export async function topUpLocal(
   const balance = await publicClient.readContract({ address: token, abi: erc20Abi, functionName: "balanceOf", args: [to] });
   if (balance >= atLeast) return false;
   const missing = atLeast - balance;
-  if (n.token === null) {
+  if (n.tusd8 === null) {
     const hash = await wallet(funder).writeContract({ address: token, abi: erc20Abi, functionName: "mint", args: [to, missing] });
     await confirmed(publicClient, hash, "mint");
     return true;

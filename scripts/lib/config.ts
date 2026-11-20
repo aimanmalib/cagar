@@ -5,7 +5,7 @@ import { getAddress, isAddress, parseUnits, type Address } from "viem";
 export interface MerchantKeys {
   merchant: Address;
   payout: Address;
-  captureKey: Address;
+  captureSigner: Address;
   quoteSigner: Address;
 }
 
@@ -24,7 +24,7 @@ export interface NetworkConfig {
   chainId: number;
   rpc: string;
   explorer: string | null;
-  token: Address | null;
+  tusd8: Address | null;
   local: boolean;
   addressSet: "aevum" | "local";
   contracts: Deployment | null;
@@ -57,7 +57,7 @@ export interface CagarConfig {
 export interface Deployment {
   chainId: number;
   startBlock: number;
-  token: Address;
+  tusd8: Address;
   merchantRegistry: Address;
   holdVault: Address;
   mandateBook: Address;
@@ -88,7 +88,7 @@ export function validateConfig(c: CagarConfig): string[] {
   for (const [name, n] of Object.entries(c.networks)) {
     if (!Number.isInteger(n.chainId)) problems.push(`networks.${name}.chainId must be an integer`);
     if (n.addressSet !== "aevum" && n.addressSet !== "local") problems.push(`networks.${name}.addressSet unknown`);
-    if (n.token !== null) address(`networks.${name}.token`, n.token);
+    if (n.tusd8 !== null) address(`networks.${name}.tusd8`, n.tusd8);
   }
   for (const [role, a] of Object.entries(c.accounts)) {
     address(`accounts.${role}.aevum`, a.aevum);
@@ -100,7 +100,7 @@ export function validateConfig(c: CagarConfig): string[] {
     ids.add(m.id);
     if (!m.displayName) problems.push(`merchants[${i}].displayName is empty`);
     for (const set of ["aevum", "local"] as const) {
-      for (const field of ["merchant", "payout", "captureKey", "quoteSigner"] as const) {
+      for (const field of ["merchant", "payout", "captureSigner", "quoteSigner"] as const) {
         address(`merchants[${i}].${set}.${field}`, m[set]?.[field]);
       }
     }

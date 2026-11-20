@@ -67,7 +67,7 @@ contract Deploy is Script {
 
     function resolveToken(string memory json, string memory net) internal returns (address token) {
         if (block.chainid == ANVIL_CHAIN) return address(new MockUSD8());
-        token = vm.parseJsonAddress(json, string.concat(net, ".token"));
+        token = vm.parseJsonAddress(json, string.concat(net, ".tusd8"));
         require(token.code.length > 0, "tUSD8 not found on this chain. Check the RPC.");
     }
 
@@ -89,7 +89,7 @@ contract Deploy is Script {
     function readKeys(string memory json, string memory at) internal pure returns (MerchantKeys memory k) {
         k.merchant = vm.parseJsonAddress(json, string.concat(at, ".merchant"));
         k.payout = vm.parseJsonAddress(json, string.concat(at, ".payout"));
-        k.captureKey = vm.parseJsonAddress(json, string.concat(at, ".captureKey"));
+        k.captureKey = vm.parseJsonAddress(json, string.concat(at, ".captureSigner"));
         k.quoteSigner = vm.parseJsonAddress(json, string.concat(at, ".quoteSigner"));
     }
 
@@ -122,7 +122,7 @@ contract Deploy is Script {
         vm.serializeUint(o, "chainId", block.chainid);
         vm.serializeUint(o, "startBlock", d.startBlock);
         vm.serializeAddress(o, "deployer", deployer);
-        vm.serializeAddress(o, "token", d.token);
+        vm.serializeAddress(o, "tusd8", d.token);
         vm.serializeAddress(o, "merchantRegistry", address(d.registry));
         vm.serializeAddress(o, "holdVault", address(d.vault));
         vm.writeJson(vm.serializeAddress(o, "mandateBook", address(d.vault.mandates())), out);

@@ -141,5 +141,6 @@ if [ -f vitest.config.ts ]; then
   step vitest;   pnpm exec vitest run --reporter=dot
 fi
 step cycle;      cycle_local
-step secrets;    gitleaks git --redact --no-banner .
+# gitleaks over the full history; only checksummed public EVM addresses are let through (ADR 0007).
+step secrets;    pnpm --dir scripts -s secret-scan "$PWD"
 printf '\ngate passed\n'
