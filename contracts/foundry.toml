@@ -13,6 +13,24 @@ remappings = [
   "forge-std/=lib/forge-std/src/",
 ]
 
+# Property tests (ADR 0005). Every fuzz test runs 10,000 cases in CI and `make test`.
+# Fork tests are plain unit tests: they never fuzz against the public RPC.
+[fuzz]
+runs = 10000
+
+[invariant]
+runs = 256
+depth = 100
+fail_on_revert = false
+
+# Fast local loop and coverage runs: `FOUNDRY_PROFILE=quick forge test`.
+[profile.quick.fuzz]
+runs = 256
+
+[profile.quick.invariant]
+runs = 32
+depth = 50
+
 [rpc_endpoints]
 aevum = "https://rpc-test.qday.info"
 local = "http://127.0.0.1:8545"

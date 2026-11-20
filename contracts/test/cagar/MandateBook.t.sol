@@ -6,23 +6,10 @@ import {MandateBook} from "../../src/MandateBook.sol";
 import {MandateBase} from "./MandateBase.sol";
 
 contract MandateBookTest is MandateBase {
-    bytes32 internal constant PERMIT_TYPEHASH =
-        keccak256("Permit(address owner,address spender,uint256 value,uint256 nonce,uint256 deadline)");
-
     function setUp() public override {
         super.setUp();
         vm.prank(mOwner);
         token.approve(address(vault), 0); // permit tests start from no allowance
-    }
-
-    function permitArgs(uint256 value) internal view returns (MandateBook.PermitArgs memory p) {
-        uint256 deadline = block.timestamp + 1 hours;
-        bytes32 structHash = keccak256(
-            abi.encode(PERMIT_TYPEHASH, mOwner, address(vault), value, token.nonces(mOwner), deadline)
-        );
-        bytes32 digest = keccak256(abi.encodePacked("\x19\x01", token.DOMAIN_SEPARATOR(), structHash));
-        (uint8 v, bytes32 r, bytes32 s) = vm.sign(mOwnerKey, digest);
-        p = MandateBook.PermitArgs({value: value, deadline: deadline, v: v, r: r, s: s});
     }
 
     // ---------------------------------------------------------------- register

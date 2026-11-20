@@ -4,6 +4,7 @@ pragma solidity ^0.8.24;
 import {HoldVault} from "../../src/HoldVault.sol";
 import {MandateBook} from "../../src/MandateBook.sol";
 import {VaultBase} from "./VaultBase.sol";
+import {Signing} from "../Signing.sol";
 
 /// @dev Adds a mandate owner, an agent and a second merchant that the mandate does not allow.
 abstract contract MandateBase is VaultBase {
@@ -58,6 +59,22 @@ abstract contract MandateBase is VaultBase {
     function signWith(uint256 key, bytes32 digest) internal pure returns (bytes memory) {
         (uint8 v, bytes32 r, bytes32 s) = vm.sign(key, digest);
         return abi.encodePacked(r, s, v);
+    }
+
+    /// @dev The owner's EIP-2612 permit letting the vault pull `value`, valid for one hour.
+    function permitArgs(uint256 value) internal view returns (MandateBook.PermitArgs memory p) {
+        uint256 deadline = block.timestamp + 1 hours;
+        (uint8 v, bytes32 r, bytes32 s) = Signing.signPermit(
+            vm,
+            mOwnerKey,
+            token.DOMAIN_SEPARATOR(),
+            mOwner,
+            address(vault),
+            value,
+            token.nonces(mOwner),
+            deadline
+        );
+        p = MandateBook.PermitArgs({value: value, deadline: deadline, v: v, r: r, s: s});
     }
 
     function register(MandateBook.Mandate memory m) internal returns (bytes32) {

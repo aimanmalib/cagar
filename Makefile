@@ -17,7 +17,7 @@ AMOUNT      ?= 100
 # `make fork` runs under its own chain ID so wallets and signatures never mix it up with the real testnet.
 FORK_CHAIN  := 440050
 
-.PHONY: help install build test test-fork check anvil fork deploy-local deploy-fork deploy-aevum mint deal dev
+.PHONY: help install build test test-quick coverage snapshot snapshot-check test-fork check anvil fork deploy-local deploy-fork deploy-aevum mint deal dev
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[36mmake %-14s\033[0m %s\n", $$1, $$2}'
@@ -32,6 +32,21 @@ build: ## Compile contracts and check they are Shanghai-safe
 
 test: ## Unit tests (local, no network)
 	cd contracts && forge test --no-match-path 'test/fork/*' -vv
+
+# Gas snapshot = deterministic unit tests only (fuzz and invariant gas varies run to run).
+SNAPSHOT_ARGS := --no-match-path 'test/{fork,cagar/fuzz,cagar/invariant}/*' --no-match-test '^(testFuzz|invariant)'
+
+test-quick: ## Unit tests with 256 fuzz runs instead of 10,000 (fast local loop)
+	cd contracts && FOUNDRY_PROFILE=quick forge test --no-match-path 'test/fork/*'
+
+coverage: ## Coverage summary of the contracts (no fork tests)
+	cd contracts && FOUNDRY_PROFILE=quick forge coverage --no-match-path 'test/fork/*' --no-match-coverage '(test|script|mocks)/' --report summary
+
+snapshot: ## Rewrite contracts/.gas-snapshot after an intended gas change
+	cd contracts && forge snapshot $(SNAPSHOT_ARGS)
+
+snapshot-check: ## Fail if gas differs from contracts/.gas-snapshot
+	cd contracts && forge snapshot --check $(SNAPSHOT_ARGS)
 
 test-fork: ## Tests against the real tUSD8 on a local fork of Aevum (no funds needed)
 	cd contracts && forge test --match-path 'test/fork/*' --fork-url $(AEVUM_RPC) -vv

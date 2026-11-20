@@ -19,6 +19,9 @@ GITLEAKS_VERSION=8.30.1
 GITLEAKS_SHA256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
 AEVUM_RPC=${AEVUM_RPC:-https://rpc-test.qday.info}
 AEVUM_CHAIN_ID=44005
+# Line and statement coverage every core contract must keep (ADR 0005).
+COVERAGE_MIN=95
+COVERAGE_CORE=(src/HoldVault.sol src/MandateBook.sol src/MerchantRegistry.sol)
 
 TOOLS_DIR=${CAGAR_TOOLS_DIR:-$HOME/.cache/cagar-gate-tools}
 LOG_DIR=$(mktemp -d)
@@ -71,6 +74,23 @@ forge_counted() {
   echo "$label: $passed passed, $failed failed, $skipped skipped"
 }
 
+# Every core contract keeps COVERAGE_MIN % lines and statements. Fuzz runs are lowered (quick profile):
+# coverage measures which code the tests reach, the 10,000-run fuzzing already ran in the unit step.
+coverage_check() {
+  local log="$LOG_DIR/coverage.log" file row lines stmts
+  (cd contracts && FOUNDRY_PROFILE=quick forge coverage --no-match-path 'test/fork/*' \
+    --no-match-coverage '(test|script|mocks)/' --report summary) 2>&1 | tee "$log"
+  for file in "${COVERAGE_CORE[@]}"; do
+    row=$(grep -F "| $file " "$log" || true)
+    [ -n "$row" ] || fail "coverage: no row for $file"
+    lines=$(awk -F'|' '{gsub(/%.*/, "", $3); gsub(/ /, "", $3); print $3}' <<<"$row")
+    stmts=$(awk -F'|' '{gsub(/%.*/, "", $4); gsub(/ /, "", $4); print $4}' <<<"$row")
+    awk -v l="$lines" -v s="$stmts" -v m="$COVERAGE_MIN" 'BEGIN { exit !(l >= m && s >= m) }' \
+      || fail "coverage: $file lines $lines %, statements $stmts % (need $COVERAGE_MIN %)"
+    echo "coverage: $file lines $lines %, statements $stmts %"
+  done
+}
+
 rpc_ok() {
   local id
   id=$(cast chain-id --rpc-url "$AEVUM_RPC" 2>/dev/null) || return 1
@@ -81,6 +101,8 @@ step tools;      ensure_tools
 step submodules; git submodule update --init --recursive
 step build;      make build
 step unit;       forge_counted unit 0 --no-match-path 'test/fork/*'
+step coverage;  coverage_check
+step gas;       make snapshot-check
 step fork
 if rpc_ok; then
   forge_counted fork 0 --match-path 'test/fork/*' --fork-url "$AEVUM_RPC"
