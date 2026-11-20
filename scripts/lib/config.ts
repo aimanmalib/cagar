@@ -1,0 +1,155 @@
+import { readFileSync, existsSync } from "node:fs";
+import { getAddress, isAddress, parseUnits, type Address } from "viem";
+
+/** Shape of config/cagar.json (ADR 0006). Amounts are tUSD8 decimal strings. */
+export interface MerchantKeys {
+  merchant: Address;
+  payout: Address;
+  captureKey: Address;
+  quoteSigner: Address;
+}
+
+export interface MerchantConfig {
+  id: string;
+  displayName: string;
+  demo: boolean;
+  inDemoMandate: boolean;
+  /** Prefix of the .env variables holding this merchant's keys on a non-local network. */
+  env: string;
+  aevum: MerchantKeys;
+  local: MerchantKeys;
+}
+
+export interface NetworkConfig {
+  chainId: number;
+  rpc: string;
+  explorer: string | null;
+  token: Address | null;
+  local: boolean;
+  addressSet: "aevum" | "local";
+  contracts: Deployment | null;
+}
+
+export interface AccountConfig {
+  env: string;
+  aevum: Address;
+  local: Address;
+}
+
+export interface CaptureItem {
+  id: string;
+  amount: string;
+  label: { en: string; ms: string };
+}
+
+export interface CagarConfig {
+  token: { symbol: string; decimals: number };
+  networks: Record<string, NetworkConfig>;
+  accounts: Record<"relayer" | "demoGuest" | "demoOwner" | "agent", AccountConfig>;
+  merchants: MerchantConfig[];
+  guestHold: { amount: string; holdSeconds: number; realWorldHoldSeconds: number; signatureSeconds: number };
+  captureItems: CaptureItem[];
+  demoMandate: { maxPerHold: string; maxOpenExposure: string; maxHoldSeconds: number; validDays: number };
+  cycleA: { merchant: string; captures: string[][]; localGuestTopUp: string };
+}
+
+/** Addresses written by `make deploy-*` (state/deployments/<chainId>.json) or pinned in the config. */
+export interface Deployment {
+  chainId: number;
+  startBlock: number;
+  token: Address;
+  merchantRegistry: Address;
+  holdVault: Address;
+  mandateBook: Address;
+}
+
+export const CONFIG_URL = new URL("../../config/cagar.json", import.meta.url);
+const DEPLOYMENTS_URL = new URL("../../state/deployments/", import.meta.url);
+
+export function loadConfig(url: URL = CONFIG_URL): CagarConfig {
+  const config = JSON.parse(readFileSync(url, "utf8")) as CagarConfig;
+  const problems = validateConfig(config);
+  if (problems.length > 0) throw new Error(`config/cagar.json is invalid:\n- ${problems.join("\n- ")}`);
+  return config;
+}
+
+/** Every rule the scripts rely on. Returns human-readable problems (empty = valid). */
+export function validateConfig(c: CagarConfig): string[] {
+  const problems: string[] = [];
+  const amount = (label: string, v: unknown) => {
+    if (typeof v !== "string" || !/^\d+(\.\d+)?$/.test(v)) problems.push(`${label} must be a decimal string`);
+    else if (parseUnits(v, c.token.decimals) <= 0n) problems.push(`${label} must be above 0`);
+  };
+  const address = (label: string, v: unknown) => {
+    if (typeof v !== "string" || !isAddress(v, { strict: false }) || getAddress(v) !== v) {
+      problems.push(`${label} must be a checksummed address`);
+    }
+  };
+  for (const [name, n] of Object.entries(c.networks)) {
+    if (!Number.isInteger(n.chainId)) problems.push(`networks.${name}.chainId must be an integer`);
+    if (n.addressSet !== "aevum" && n.addressSet !== "local") problems.push(`networks.${name}.addressSet unknown`);
+    if (n.token !== null) address(`networks.${name}.token`, n.token);
+  }
+  for (const [role, a] of Object.entries(c.accounts)) {
+    address(`accounts.${role}.aevum`, a.aevum);
+    address(`accounts.${role}.local`, a.local);
+  }
+  const ids = new Set<string>();
+  c.merchants.forEach((m, i) => {
+    if (ids.has(m.id)) problems.push(`merchants[${i}].id "${m.id}" is used twice`);
+    ids.add(m.id);
+    if (!m.displayName) problems.push(`merchants[${i}].displayName is empty`);
+    for (const set of ["aevum", "local"] as const) {
+      for (const field of ["merchant", "payout", "captureKey", "quoteSigner"] as const) {
+        address(`merchants[${i}].${set}.${field}`, m[set]?.[field]);
+      }
+    }
+  });
+  amount("guestHold.amount", c.guestHold.amount);
+  const items = new Set<string>();
+  c.captureItems.forEach((it, i) => {
+    items.add(it.id);
+    amount(`captureItems[${i}].amount`, it.amount);
+    if (!it.label?.en || !it.label?.ms) problems.push(`captureItems[${i}] needs both an en and an ms label`);
+  });
+  amount("demoMandate.maxPerHold", c.demoMandate.maxPerHold);
+  amount("demoMandate.maxOpenExposure", c.demoMandate.maxOpenExposure);
+  if (!ids.has(c.cycleA.merchant)) problems.push(`cycleA.merchant "${c.cycleA.merchant}" is not a merchant id`);
+  for (const id of c.cycleA.captures.flat()) {
+    if (!items.has(id)) problems.push(`cycleA.captures uses unknown item "${id}"`);
+  }
+  amount("cycleA.localGuestTopUp", c.cycleA.localGuestTopUp);
+  return problems;
+}
+
+export function networkByName(c: CagarConfig, name: string): NetworkConfig {
+  const n = c.networks[name];
+  if (!n) throw new Error(`Unknown network "${name}". Known: ${Object.keys(c.networks).join(", ")}`);
+  return n;
+}
+
+/** Pinned addresses from the config win; otherwise the file the last `make deploy-*` wrote. */
+export function deploymentFor(n: NetworkConfig, dir: URL = DEPLOYMENTS_URL): Deployment {
+  if (n.contracts) return n.contracts;
+  const file = new URL(`${n.chainId}.json`, dir);
+  if (!existsSync(file)) {
+    throw new Error(`No Cagar deployment for chain ${n.chainId}. Run the matching make deploy-* first.`);
+  }
+  return readDeployment(file);
+}
+
+export function readDeployment(file: URL | string): Deployment {
+  return JSON.parse(readFileSync(file, "utf8")) as Deployment;
+}
+
+export function merchantById(c: CagarConfig, id: string): MerchantConfig {
+  const m = c.merchants.find((x) => x.id === id);
+  if (!m) throw new Error(`Unknown merchant "${id}"`);
+  return m;
+}
+
+export function captureItemById(c: CagarConfig, id: string): CaptureItem {
+  const it = c.captureItems.find((x) => x.id === id);
+  if (!it) throw new Error(`Unknown capture item "${id}"`);
+  return it;
+}

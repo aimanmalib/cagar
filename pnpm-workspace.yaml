@@ -2,6 +2,7 @@ packages:
   - packages/*
   - web
   - examples
+  - scripts
 
 # pnpm 10+ refuses dependency build scripts that are not listed here. esbuild (via tsx) checks its platform
 # binary. bufferutil, utf-8-validate and keccak are optional native speed-ups with pure-JS fallbacks: not built.

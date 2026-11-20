@@ -1,0 +1,13 @@
+# Secret scan config: the default rules, plus one narrow exception.
+[extend]
+useDefault = true
+
+# config/cagar.json lists public EVM addresses under names such as "token" and "captureKey", which the generic
+# API-key rule mistakes for secrets. Only a bare 20-byte address in that one file is allowed; a 32-byte private key
+# would still be reported.
+[[allowlists]]
+description = "Public 20-byte EVM addresses in config/cagar.json"
+condition = "AND"
+paths = ['''^config/cagar\.json$''']
+regexTarget = "secret"
+regexes = ['''^0x[0-9a-fA-F]{40}$''']

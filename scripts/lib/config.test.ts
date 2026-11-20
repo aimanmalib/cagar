@@ -1,0 +1,115 @@
+import { describe, expect, it } from "vitest";
+import { privateKeyToAccount } from "viem/accounts";
+import { encodeAbiParameters, keccak256, parseUnits } from "viem";
+import { signerFor } from "./accounts";
+import { loadConfig, validateConfig, type CagarConfig } from "./config";
+import { authorizationNonce, holdIdOf, itemsHash } from "./holds";
+
+// Checks the SHAPE of config/cagar.json and the rules scripts rely on, never the owner's values.
+const config = loadConfig();
+const clone = (): CagarConfig => structuredClone(config);
+
+describe("config/cagar.json", () => {
+  it("is valid", () => {
+    expect(validateConfig(config)).toEqual([]);
+  });
+
+  it("rejects a capture item without a Malay label", () => {
+    const c = clone();
+    c.captureItems[0]!.label.ms = "";
+    expect(validateConfig(c).join()).toMatch(/en and an ms label/);
+  });
+
+  it("rejects a cycle that captures an unknown item", () => {
+    const c = clone();
+    c.cycleA.captures = [["no-such-item"]];
+    expect(validateConfig(c).join()).toMatch(/unknown item/);
+  });
+
+  it("rejects duplicate merchant ids and non-checksummed addresses", () => {
+    const c = clone();
+    c.merchants.push(structuredClone(c.merchants[0]!));
+    c.merchants[1]!.aevum.payout = c.merchants[1]!.aevum.payout.toLowerCase() as `0x${string}`;
+    const problems = validateConfig(c).join();
+    expect(problems).toMatch(/used twice/);
+    expect(problems).toMatch(/checksummed/);
+  });
+
+  it("rejects zero or malformed amounts", () => {
+    const c = clone();
+    c.guestHold.amount = "0";
+    c.demoMandate.maxPerHold = "1,50";
+    const problems = validateConfig(c).join();
+    expect(problems).toMatch(/guestHold.amount must be above 0/);
+    expect(problems).toMatch(/maxPerHold must be a decimal string/);
+  });
+
+  it("keeps the cycle within the guest hold", () => {
+    const amount = parseUnits(config.guestHold.amount, config.token.decimals);
+    const total = config.cycleA.captures
+      .flat()
+      .map((id) => config.captureItems.find((it) => it.id === id)!)
+      .reduce((sum, it) => sum + parseUnits(it.amount, config.token.decimals), 0n);
+    expect(total).toBeLessThanOrEqual(amount);
+  });
+});
+
+describe("signers", () => {
+  const local = { ...config.networks.anvil!, local: true };
+  const remote = { ...config.networks.aevum!, local: false };
+
+  it("uses anvil's public keys for the local address set", () => {
+    expect(signerFor(local, config.accounts.demoGuest.local, "UNUSED").address).toBe(config.accounts.demoGuest.local);
+  });
+
+  it("refuses an env key that belongs to another address, without echoing the key", () => {
+    const key = `0x${"11".repeat(32)}`;
+    const env = { RELAYER_PRIVATE_KEY: key };
+    expect(() => signerFor(remote, config.accounts.relayer.aevum, "RELAYER_PRIVATE_KEY", env)).toThrow(
+      /RELAYER_PRIVATE_KEY does not belong/,
+    );
+    try {
+      signerFor(remote, config.accounts.relayer.aevum, "RELAYER_PRIVATE_KEY", env);
+    } catch (err) {
+      expect(String(err)).not.toContain("11".repeat(32));
+    }
+  });
+
+  it("accepts the env key that derives to the configured address", () => {
+    const key = `0x${"22".repeat(32)}` as const;
+    const address = privateKeyToAccount(key).address;
+    expect(signerFor(remote, address, "K", { K: key }).address).toBe(address);
+  });
+
+  it("fails clearly when the key is missing", () => {
+    expect(() => signerFor(remote, config.accounts.relayer.aevum, "RELAYER_PRIVATE_KEY", {})).toThrow(/missing/);
+  });
+});
+
+describe("hold encodings", () => {
+  const merchant = config.merchants[0]!.local.merchant;
+  const ref = keccak256("0x01");
+
+  it("holdIdOf matches abi.encode(merchant, merchantRef)", () => {
+    expect(holdIdOf(merchant, ref)).toBe(
+      keccak256(encodeAbiParameters([{ type: "address" }, { type: "bytes32" }], [merchant, ref])),
+    );
+  });
+
+  it("the authorization nonce changes with every term", () => {
+    const id = holdIdOf(merchant, ref);
+    const base = authorizationNonce(id, merchant, 1n, 100n);
+    expect(authorizationNonce(id, merchant, 2n, 100n)).not.toBe(base);
+    expect(authorizationNonce(id, merchant, 1n, 101n)).not.toBe(base);
+    expect(authorizationNonce(holdIdOf(merchant, keccak256("0x02")), merchant, 1n, 100n)).not.toBe(base);
+  });
+
+  it("itemsHash depends on labels, amounts and order", () => {
+    const a = { label: "A", amount: 1n };
+    const b = { label: "B", amount: 2n };
+    expect(itemsHash([a, b])).toBe(itemsHash([{ ...a }, { ...b }]));
+    expect(itemsHash([a, b])).not.toBe(itemsHash([b, a]));
+    expect(itemsHash([a])).not.toBe(itemsHash([{ label: "A", amount: 2n }]));
+    expect(itemsHash([a])).not.toBe(itemsHash([{ label: "a", amount: 1n }]));
+  });
+});

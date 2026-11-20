@@ -3,6 +3,22 @@
 Measured numbers only. Each section says how it was measured, so anyone can run it again. Sections for the live
 Aevum cycles and the agent drill are added when those are measured.
 
+## Cycle (a) on a local fork of Aevum testnet (2026-11-20)
+
+Real tUSD8 contract on `make fork` (chain 440050), contracts from `make deploy-fork`, then `make cycle-a NETWORK=fork`.
+The guest signed once and sent no transaction; the relayer submitted `authorizeWithReceive` as a legacy (type 0)
+transaction. Fork transactions exist only on the local copy; the Aevum testnet cycle is recorded separately.
+
+| Step | Amount (tUSD8) | Result |
+|---|---|---|
+| Authorize (guest signature, relayer submits) | 1.00 | hold open |
+| Capture 1: Late check-out | 0.15 | `Captured`, itemsHash `0x6a5405…0cc8` |
+| Capture 2: Extra cleaning | 0.20 | `Captured`, itemsHash `0xcc5b70…9524` |
+| Release | 0.65 back to guest | hold closed |
+
+Checked by the script: hold `captured` 0.35 and `released` 0.65, guest balance down and merchant payout up by exactly
+0.35. The same cycle runs on every gate run on an empty anvil chain with MockUSD8 (`scripts/gerbang-ujian.sh`).
+
 ## H1 — Contracts (local, 2026-11-20)
 
 Foundry 1.8.7, solc 0.8.24, `evm_version = "shanghai"`, commit with ADR 0005.

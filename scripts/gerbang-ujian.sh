@@ -25,7 +25,14 @@ COVERAGE_CORE=(src/HoldVault.sol src/MandateBook.sol src/MerchantRegistry.sol)
 
 TOOLS_DIR=${CAGAR_TOOLS_DIR:-$HOME/.cache/cagar-gate-tools}
 LOG_DIR=$(mktemp -d)
-trap 'rm -rf "$LOG_DIR"' EXIT
+ANVIL_PID=
+DEPLOY_DIR=
+cleanup() {
+  [ -z "$ANVIL_PID" ] || kill "$ANVIL_PID" 2>/dev/null || true
+  [ -z "$DEPLOY_DIR" ] || rm -rf "$DEPLOY_DIR"
+  rm -rf "$LOG_DIR"
+}
+trap cleanup EXIT
 
 step() { printf '\n== %s\n' "$1"; }
 fail() { printf 'gate FAILED: %s\n' "$1" >&2; exit 1; }
@@ -91,6 +98,26 @@ coverage_check() {
   done
 }
 
+# Cycle (a) end to end on a throwaway anvil chain (MockUSD8): deploy with config/cagar.json, then authorize,
+# capture twice and release through the TypeScript script, which checks every balance on chain (ADR 0006).
+cycle_local() {
+  local port rpc
+  # forge may only write under state/ (contracts/foundry.toml fs_permissions).
+  mkdir -p state && DEPLOY_DIR=$(mktemp -d "$PWD/state/gate-deploy.XXXXXX")
+  port=$(python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])')
+  rpc="http://127.0.0.1:$port"
+  anvil --hardfork shanghai --port "$port" --silent &
+  ANVIL_PID=$!
+  for _ in $(seq 1 30); do cast chain-id --rpc-url "$rpc" >/dev/null 2>&1 && break; sleep 1; done
+  make deploy-local LOCAL_RPC="$rpc" DEPLOYMENTS="$DEPLOY_DIR" >"$LOG_DIR/deploy-local.log" 2>&1 \
+    || { tail -n 30 "$LOG_DIR/deploy-local.log"; fail "deploy-local"; }
+  pnpm --filter @cagar/scripts cycle-a --network anvil --rpc "$rpc" \
+    --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/cycle-a.json" || fail "cycle (a) on anvil"
+  grep -q '"ok": true' "$LOG_DIR/cycle-a.json" || fail "cycle (a) did not report ok"
+  kill "$ANVIL_PID" && wait "$ANVIL_PID" 2>/dev/null || true
+  ANVIL_PID=
+}
+
 rpc_ok() {
   local id
   id=$(cast chain-id --rpc-url "$AEVUM_RPC" 2>/dev/null) || return 1
@@ -113,5 +140,6 @@ step typecheck;  pnpm -r typecheck
 if [ -f vitest.config.ts ]; then
   step vitest;   pnpm exec vitest run --reporter=dot
 fi
+step cycle;      cycle_local
 step secrets;    gitleaks git --redact --no-banner .
 printf '\ngate passed\n'

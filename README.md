@@ -16,5 +16,16 @@ Requires Node 22, pnpm 12 and Foundry.
 ```bash
 git submodule update --init --recursive
 pnpm install
-bash scripts/gerbang-ujian.sh   # build, Shanghai opcode check, unit + fork tests, types, secret scan
+bash scripts/gerbang-ujian.sh   # build, Shanghai check, unit + fork tests, types, cycle (a) on anvil, secret scan
+```
+
+## Run a guest hold cycle on a local fork
+
+No wallet or funds needed: a fork of Aevum testnet with the real tUSD8 and anvil's public test accounts.
+Demo values (amounts, capture items, merchants) live in `config/cagar.json`.
+
+```bash
+make fork                 # terminal 1: local copy of Aevum testnet on 127.0.0.1:8555
+make deploy-fork          # terminal 2: deploy the three contracts and register the demo merchants
+make cycle-a              # authorize 1.00 (gasless for the guest), capture 0.15 and 0.20, release the rest
 ```

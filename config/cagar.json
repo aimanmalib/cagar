@@ -1,0 +1,136 @@
+{
+  "$comment": "Every value that may change lives here, not in code (ADR 0006). Amounts are tUSD8 decimal strings. Keys never go here: the env names below only say which .env variable signs for an address on a non-local network.",
+  "token": { "symbol": "tUSD8", "decimals": 6 },
+  "networks": {
+    "aevum": {
+      "chainId": 44005,
+      "rpc": "https://rpc-test.qday.info",
+      "explorer": "https://explorer-test.qday.info",
+      "token": "0x456569838f1d43009A91ebA4263147Afd7233483",
+      "local": false,
+      "addressSet": "aevum",
+      "contracts": null
+    },
+    "fork": {
+      "chainId": 440050,
+      "rpc": "http://127.0.0.1:8555",
+      "explorer": null,
+      "token": "0x456569838f1d43009A91ebA4263147Afd7233483",
+      "local": true,
+      "addressSet": "local",
+      "contracts": null
+    },
+    "anvil": {
+      "chainId": 31337,
+      "rpc": "http://127.0.0.1:8545",
+      "explorer": null,
+      "token": null,
+      "local": true,
+      "addressSet": "local",
+      "contracts": null
+    }
+  },
+  "accounts": {
+    "relayer": {
+      "env": "RELAYER_PRIVATE_KEY",
+      "aevum": "0x19D662D9DCE013ee1cFdE307E88E2BCC218cF90b",
+      "local": "0x15d34AAf54267DB7D7c367839AAf71A00a2C6A65"
+    },
+    "demoGuest": {
+      "env": "DEMO_GUEST_PRIVATE_KEY",
+      "aevum": "0x25359Bd12403852bd543F766F5C26240D008539D",
+      "local": "0x70997970C51812dc3A010C7d01b50e0d17dc79C8"
+    },
+    "demoOwner": {
+      "env": "DEMO_OWNER_PRIVATE_KEY",
+      "aevum": "0x630b59AebB0a6B9db0c06914457320A1ABB7c0cf",
+      "local": "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC"
+    },
+    "agent": {
+      "env": "AGENT_PRIVATE_KEY",
+      "aevum": "0x9204dEd4EfFc52903861B2DC9EBF633b11bE2feA",
+      "local": "0x90F79bf6EB2c4f870365E785982E1f101E93b906"
+    }
+  },
+  "merchants": [
+    {
+      "id": "seri-pantai",
+      "displayName": "Seri Pantai Homestay",
+      "demo": true,
+      "inDemoMandate": true,
+      "env": "MERCHANT_1",
+      "aevum": {
+        "merchant": "0x26ea587Fa7B1394E6b30763aA9e2098C79948182",
+        "payout": "0x26ea587Fa7B1394E6b30763aA9e2098C79948182",
+        "captureKey": "0xb2AD658C80E5fC69134878b0928b1df51EDac7D6",
+        "quoteSigner": "0xd7ec2cc867D8a61807Ad3700C8c1E21805B67425"
+      },
+      "local": {
+        "merchant": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+        "payout": "0x9965507D1a55bcC2695C58ba16FB37d819B0A4dc",
+        "captureKey": "0x976EA74026E726554dB657fA54763abd0C3a0aa9",
+        "quoteSigner": "0x14dC79964da2C08b23698B3D3cc7Ca32193d9955"
+      }
+    },
+    {
+      "id": "bukit-kabus",
+      "displayName": "Bukit Kabus Chalet",
+      "demo": true,
+      "inDemoMandate": true,
+      "env": "MERCHANT_2",
+      "aevum": {
+        "merchant": "0xd7c678b8402129777Ec219d2e0168d08565994B8",
+        "payout": "0xd7c678b8402129777Ec219d2e0168d08565994B8",
+        "captureKey": "0x2F72B492D6De0bE61989F9aFd41e0Ba869B57Abf",
+        "quoteSigner": "0x0a43AD4809Ced2CDaFF8471E2Fe8b7b4486c071C"
+      },
+      "local": {
+        "merchant": "0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f",
+        "payout": "0x23618e81E3f5cdF7f54C3d65f7FBc0aBf5B21E8f",
+        "captureKey": "0xa0Ee7A142d267C1f36714E4a8F75612F20a79720",
+        "quoteSigner": "0xBcd4042DE499D14e55001CcbB24a551F3b954096"
+      }
+    },
+    {
+      "id": "laguna-stay",
+      "displayName": "Laguna Stay",
+      "demo": true,
+      "inDemoMandate": false,
+      "env": "MERCHANT_3",
+      "aevum": {
+        "merchant": "0xC1997904a30D8E1266478d461ce5DbB828972d34",
+        "payout": "0xC1997904a30D8E1266478d461ce5DbB828972d34",
+        "captureKey": "0x9e8D6fa6A6A38095316acbAce7b45e7eaf925281",
+        "quoteSigner": "0x86C4Da6D3ade1C8b1f1AD3074268eEFd5575E9c4"
+      },
+      "local": {
+        "merchant": "0x71bE63f3384f5fb98995898A86B02Fb2426c5788",
+        "payout": "0x71bE63f3384f5fb98995898A86B02Fb2426c5788",
+        "captureKey": "0xFABB0ac9d68B0B445fB7357272Ff202C5651694a",
+        "quoteSigner": "0x1CBd3b2770909D4e10f157cABC84C7264073C9Ec"
+      }
+    }
+  ],
+  "guestHold": {
+    "amount": "1.00",
+    "holdSeconds": 600,
+    "realWorldHoldSeconds": 259200,
+    "signatureSeconds": 600
+  },
+  "captureItems": [
+    { "id": "late-checkout", "amount": "0.15", "label": { "en": "Late check-out", "ms": "Daftar keluar lewat" } },
+    { "id": "extra-cleaning", "amount": "0.20", "label": { "en": "Extra cleaning", "ms": "Cucian tambahan" } },
+    { "id": "electricity", "amount": "0.10", "label": { "en": "Electricity overuse", "ms": "Elektrik berlebihan" } }
+  ],
+  "demoMandate": {
+    "maxPerHold": "1.50",
+    "maxOpenExposure": "3.00",
+    "maxHoldSeconds": 86400,
+    "validDays": 7
+  },
+  "cycleA": {
+    "merchant": "seri-pantai",
+    "captures": [["late-checkout"], ["extra-cleaning"]],
+    "localGuestTopUp": "10.00"
+  }
+}

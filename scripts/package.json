@@ -1,0 +1,20 @@
+{
+  "name": "@cagar/scripts",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "Operator scripts: on-chain cycles against a deployed Cagar (local fork, anvil or Aevum testnet).",
+  "scripts": {
+    "cycle-a": "tsx --env-file-if-exists=../.env cycle-a.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "viem": "2.57.12"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "tsx": "4.23.15",
+    "typescript": "5.9.3"
+  }
+}

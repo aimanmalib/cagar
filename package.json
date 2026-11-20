@@ -2,6 +2,7 @@
   "name": "cagar",
   "version": "0.0.0",
   "private": true,
+  "type": "module",
   "description": "Cagar: pre-authorized tUSD8 holds and agent hold mandates on Aevum testnet. Based on Aevum Starter Kit (MIT, PQA Labs).",
   "license": "MIT",
   "packageManager": "pnpm@12.9.1",
@@ -13,6 +14,11 @@
     "build": "pnpm --filter web build",
     "typecheck": "pnpm -r typecheck",
     "example": "pnpm --filter examples run",
-    "check:shanghai": "node tools/check-shanghai.mjs contracts/out"
+    "check:shanghai": "node tools/check-shanghai.mjs contracts/out",
+    "test": "vitest run",
+    "cycle-a": "pnpm --filter @cagar/scripts cycle-a"
+  },
+  "devDependencies": {
+    "vitest": "5.1.1"
   }
 }

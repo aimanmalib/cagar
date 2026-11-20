@@ -17,7 +17,7 @@ AMOUNT      ?= 100
 # `make fork` runs under its own chain ID so wallets and signatures never mix it up with the real testnet.
 FORK_CHAIN  := 440050
 
-.PHONY: help install build test test-quick coverage snapshot snapshot-check test-fork check anvil fork deploy-local deploy-fork deploy-aevum mint deal dev
+.PHONY: help install build test test-quick coverage snapshot snapshot-check test-fork check anvil fork deploy-local deploy-fork deploy-aevum deploy-checkout-local cycle-a mint deal dev
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[36mmake %-14s\033[0m %s\n", $$1, $$2}'
@@ -60,25 +60,44 @@ anvil: ## Empty local chain (31337) with Aevum's EVM rules
 fork: ## Local copy of Aevum testnet on 127.0.0.1:8555 (chain 440050)
 	anvil --fork-url $(AEVUM_RPC) --hardfork shanghai --chain-id $(FORK_CHAIN) --port $(FORK_PORT)
 
-deploy-local: ## Deploy MockUSD8 + Checkout to `make anvil`
-	cd contracts && forge script script/Deploy.s.sol --rpc-url $(LOCAL_RPC) --broadcast --unlocked --sender $(ANVIL_0)
+DEPLOYMENTS ?= $(CURDIR)/state/deployments
+# Encrypted deployer keystore and its password file (ADR 0002); both ignored by git.
+DEPLOYER_KEYSTORE ?= $(CURDIR)/keystore/deployer
+DEPLOYER_PASSWORD ?= $(CURDIR)/keystore/deployer.password
+
+deploy-local: ## Deploy Cagar (MockUSD8 + 3 contracts + config merchants) to `make anvil`
+	@mkdir -p $(DEPLOYMENTS)
+	cd contracts && CAGAR_DEPLOYMENT_OUT=$(DEPLOYMENTS)/31337.json \
+	  forge script script/Deploy.s.sol --rpc-url $(LOCAL_RPC) --broadcast --unlocked --sender $(ANVIL_0)
 
 # Deploy from a random address nobody has the key for (anvil impersonates it), not from a public
 # anvil account. Otherwise the fork's contract addresses could be claimed on the real testnet by
 # anyone holding that public key.
-deploy-fork: ## Deploy Checkout (real tUSD8) to `make fork`
+deploy-fork: ## Deploy Cagar (real tUSD8) to `make fork`
 	@test "$$(cast chain-id --rpc-url $(FORK_RPC))" = "$(FORK_CHAIN)" || (echo "This only works on 'make fork'." && exit 1)
+	@mkdir -p $(DEPLOYMENTS)
 	@DEPLOYER=$$(cast to-check-sum-address 0x$$(openssl rand -hex 20)); \
 	  cast rpc anvil_setBalance $$DEPLOYER 0x8ac7230489e80000 --rpc-url $(FORK_RPC) > /dev/null && \
 	  cast rpc anvil_impersonateAccount $$DEPLOYER --rpc-url $(FORK_RPC) > /dev/null && \
 	  echo "Deploying from throwaway address $$DEPLOYER (no private key exists for it)" && \
-	  cd contracts && MERCHANT=$${MERCHANT:-$(ANVIL_0)} forge script script/Deploy.s.sol --rpc-url $(FORK_RPC) --broadcast --unlocked --sender $$DEPLOYER
+	  cd contracts && CAGAR_DEPLOYMENT_OUT=$(DEPLOYMENTS)/$(FORK_CHAIN).json \
+	  forge script script/Deploy.s.sol --rpc-url $(FORK_RPC) --broadcast --unlocked --sender $$DEPLOYER
 
-deploy-aevum: ## Deploy Checkout to Aevum testnet. Needs ACCOUNT=<keystore name> (see README)
-	@test -n "$(ACCOUNT)" || (echo "Set ACCOUNT=<name>. Create one with: cast wallet import <name> --interactive" && exit 1)
-	cd contracts && forge script script/Deploy.s.sol --rpc-url $(AEVUM_RPC) --broadcast --legacy --account $(ACCOUNT)
+deploy-aevum: ## Deploy Cagar to Aevum testnet from the deployer keystore (keystore/deployer)
+	@test -f "$(DEPLOYER_KEYSTORE)" || (echo "No keystore at $(DEPLOYER_KEYSTORE) (see docs/decisions/0002)." && exit 1)
+	@mkdir -p $(DEPLOYMENTS)
+	cd contracts && CAGAR_DEPLOYMENT_OUT=$(DEPLOYMENTS)/44005.json \
+	  forge script script/Deploy.s.sol --rpc-url $(AEVUM_RPC) --broadcast --legacy \
+	  --keystore $(DEPLOYER_KEYSTORE) --password-file $(DEPLOYER_PASSWORD)
 
-mint: ## `make anvil` only: mint AMOUNT MockUSD8 to TO. Needs CHECKOUT=<address>
+deploy-checkout-local: ## Starter-kit example: deploy MockUSD8 + Checkout to `make anvil`
+	cd contracts && forge script script/DeployCheckout.s.sol --rpc-url $(LOCAL_RPC) --broadcast --unlocked --sender $(ANVIL_0)
+
+NETWORK ?= fork
+cycle-a: ## Cycle (a) on NETWORK (fork|anvil|aevum): authorize, capture twice, release
+	pnpm --filter @cagar/scripts cycle-a --network $(NETWORK)
+
+mint: ## `make anvil` only: mint AMOUNT MockUSD8 to TO. Needs CHECKOUT=<HoldVault or Checkout address>
 	@test -n "$(TO)" -a -n "$(CHECKOUT)" || (echo "Usage: make mint TO=0x... CHECKOUT=0x... [AMOUNT=100]" && exit 1)
 	cast send $$(cast call $(CHECKOUT) "token()(address)" --rpc-url $(LOCAL_RPC)) "mint(address,uint256)" $(TO) $$(cast parse-units $(AMOUNT) 6) \
 	  --rpc-url $(LOCAL_RPC) --unlocked --from $(ANVIL_0) > /dev/null
