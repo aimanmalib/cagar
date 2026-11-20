@@ -14,8 +14,8 @@ The contracts are deployed once and cannot be upgraded, so the deployer key matt
   from another project and none holds anything of value.
 - Raw keys live only in `.env` at the repository root (mode 0600, ignored by git). `.env.example` lists the
   variable names with empty values.
-- The deployer is an encrypted Foundry keystore (`keystore/deployer`, ignored by git) with its password in a
-  separate 0600 file, so `forge script` reads `--keystore` / `--password-file` and the key never appears in a
+- The deployer is an encrypted Foundry keystore at the fixed path `keystore/deployer` (ignored by git) with its password in
+  `keystore/deployer.password` (0600), so `forge script` reads `--keystore` / `--password-file` and the key never appears in a
   command line or shell history.
 - Each merchant has three separate keys: identity/payout, capture key (capture and release), quote signer (signs
   `HoldQuote`). A leaked quote signer cannot capture funds, and a leaked capture key cannot invent quotes.
