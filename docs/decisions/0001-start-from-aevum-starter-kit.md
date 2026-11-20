@@ -18,7 +18,7 @@ these, MIT licensed, and the event organizers encourage building on it.
 - pnpm 12 instead of the kit's pnpm 10.8.1, so the lockfile matches the CI machine. pnpm 12 reads build-script
   approval and overrides from `pnpm-workspace.yaml`, so the kit's `package.json` `pnpm` block moved there.
 - The kit's GitHub Actions workflow is not copied: tests run through `scripts/gerbang-ujian.sh` on Depot CI
-  (`.depot/workflows/gerbang.yml`), which also pins Foundry v1.8.7 and gitleaks 8.30.1 by checksum.
+  (`.depot/workflows/gerbang.yml`, generated from a shared CI template with its comments rewritten in English), which also pins Foundry v1.8.7 and gitleaks 8.30.1 by checksum.
 - The gate counts tests itself from forge's summary line: 0 passed, any failure or an unexpected skip fails it.
   The one allowed skip is the fork suite when the public Aevum RPC does not answer with chain id 44005, because
   that is an outside service; the gate prints the skip.
