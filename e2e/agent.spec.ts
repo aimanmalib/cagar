@@ -17,7 +17,7 @@ const a = EN.agent;
 
 async function run(page: Page, task?: string) {
   if (task) await page.getByTestId("task-text").fill(task);
-  await page.getByTestId("run").click();
+  await page.getByTestId("run-agent").click();
   await expect(page.getByTestId("run-busy")).toHaveCount(0, { timeout: 150_000 });
   return page.getByTestId("run");
 }
@@ -27,7 +27,7 @@ test("a mandate lets the agent hold inside it, and the guard, the contract and a
   const noErrors = watchErrors(page);
   await page.goto("/agent");
   await expect(page.getByTestId("mandate")).toHaveAttribute("data-status", "none");
-  await expect(page.getByTestId("run")).toBeDisabled();
+  await expect(page.getByTestId("run-agent")).toBeDisabled();
   await expect(page.getByTestId("need-mandate")).toBeVisible();
 
   await page.getByTestId("mandate-create").click();

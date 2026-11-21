@@ -58,7 +58,7 @@ export function TaskBox({ canRun, inactive, busy, onRun }: {
       {!canRun && <p className="muted" data-testid="need-mandate">{t("agent.task.needMandate")}</p>}
       {canRun && inactive && <p className="note-warn">{t("agent.task.inactive")}</p>}
       <div className="task-actions">
-        <button type="button" className="btn" disabled={!ready} onClick={() => onRun(task.trim(), compromised)} data-testid="run">
+        <button type="button" className="btn" disabled={!ready} onClick={() => onRun(task.trim(), compromised)} data-testid="run-agent">
           {t("agent.task.run")}
         </button>
       </div>
