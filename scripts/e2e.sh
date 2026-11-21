@@ -68,28 +68,34 @@ ANVIL_PID=$!
 for _ in $(seq 1 60); do cast chain-id --rpc-url "$RPC" >/dev/null 2>&1 && break; sleep 1; done
 cast chain-id --rpc-url "$RPC" >/dev/null 2>&1 || fail "chain did not start on $RPC"
 
-# 2. Contracts and money for the demo guest (local accounts from the config).
+# 2. Contracts and money for the demo guest and the demo owner (local accounts from the config).
 GUEST=$(cfg accounts.demoGuest.local)
+OWNER=$(cfg accounts.demoOwner.local)
 if [ "$NETWORK" = fork ]; then
   make deploy-fork FORK_RPC="$RPC" DEPLOYMENTS="$WORK" >"$WORK/deploy.log" 2>&1 || { tail -n 30 "$WORK/deploy.log"; fail deploy; }
   DEPLOYMENT="$WORK/$(cfg networks.fork.chainId).json"
   make deal FORK_RPC="$RPC" TO="$GUEST" >/dev/null || fail "deal to the demo guest"
+  make deal FORK_RPC="$RPC" TO="$OWNER" >/dev/null || fail "deal to the demo owner"
 else
   make deploy-local LOCAL_RPC="$RPC" DEPLOYMENTS="$WORK" >"$WORK/deploy.log" 2>&1 || { tail -n 30 "$WORK/deploy.log"; fail deploy; }
   DEPLOYMENT="$WORK/$(cfg networks.anvil.chainId).json"
   make mint LOCAL_RPC="$RPC" TO="$GUEST" CHECKOUT="$(node -p "require('$DEPLOYMENT').holdVault")" >/dev/null || fail "mint to the demo guest"
+  make mint LOCAL_RPC="$RPC" TO="$OWNER" CHECKOUT="$(node -p "require('$DEPLOYMENT').holdVault")" >/dev/null || fail "mint to the demo owner"
 fi
 
-# 3. Test copy of the config: the suite places more demo holds and host actions from one IP than a visitor may.
-#    The limits themselves are covered by the relayer and host-desk unit tests.
+# 3. Test copy of the config: the suite places more demo holds, host actions, mandates and agent runs from one IP
+#    than a visitor may. The limits themselves are covered by the relayer, host-desk and agent unit tests.
+#    The agent's system prompt is read beside the config, so it is copied too.
 CONFIG="$WORK/cagar.json"
 node -e '
   const fs = require("fs"); const c = JSON.parse(fs.readFileSync(process.argv[1], "utf8"));
   c.relayer.demoGuestPerIpPerDay = 1000; c.relayer.perIpPerMinute = 1000; c.relayer.perPayerPerMinute = 1000;
   c.host.perIpPerMinute = 1000;
+  c.agent.runsPerDay = 1000; c.agent.runsPerIpPerDay = 1000; c.agent.mandatesPerIpPerDay = 1000;
   fs.writeFileSync(process.argv[2], JSON.stringify(c, null, 2));' "$PWD/config/cagar.json" "$CONFIG"
+cp "config/$(cfg agent.systemPromptFile)" "$WORK/"
 
-# 4. App. `next build` sometimes stops on a transient error and passes when run again: up to three tries.
+# 4. App, with the scripted agent model (local chains only, ADR 0016). `next build` sometimes stops on a transient error and passes when run again: up to three tries.
 if [ "$BUILD" = 1 ]; then
   for try in 1 2 3; do
     NEXT_PUBLIC_NETWORKS=$NETWORK pnpm build >"$WORK/build.log" 2>&1 && break
@@ -102,7 +108,7 @@ BASE="http://127.0.0.1:$APP_PORT"
 (
   cd web
   CAGAR_NETWORK=$NETWORK CAGAR_RPC=$RPC CAGAR_CONFIG=$CONFIG CAGAR_DEPLOYMENT=$DEPLOYMENT CAGAR_WORKER=on \
-    CAGAR_DB="$WORK/cagar.db" exec setsid node_modules/.bin/next start -H 127.0.0.1 -p "$APP_PORT"
+    CAGAR_DB="$WORK/cagar.db" CAGAR_AGENT_DB="$WORK/agent.sqlite" CAGAR_AGENT_LLM=scripted exec setsid node_modules/.bin/next start -H 127.0.0.1 -p "$APP_PORT"
 ) >"$WORK/app.log" 2>&1 &
 APP_PID=$!
 for _ in $(seq 1 90); do

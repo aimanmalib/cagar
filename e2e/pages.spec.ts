@@ -37,6 +37,7 @@ const SCREENS: Screen[] = [
       await page.getByTestId(`pick-${CONFIG.captureItems[0].id}`).first().check();
     },
   },
+  { name: "agent", path: () => "/agent", ready: (page) => expect(page.getByTestId("mandate")).toBeVisible() },
   { name: "activity", path: () => "/activity", ready: (page) => expect(page.getByTestId("activity-feed")).toBeVisible() },
   { name: "not-found", path: () => "/no-such-page", ready: heading },
 ];
