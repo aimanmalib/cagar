@@ -12,7 +12,8 @@
     "skip": "Langkau ke kandungan",
     "stay": "Daftar masuk tetamu",
     "host": "Papan tuan rumah",
-    "activity": "Aktiviti"
+    "activity": "Aktiviti",
+    "agent": "Ejen"
   },
   "lang": {
     "en": "EN",
@@ -257,7 +258,12 @@
       "user_rejected": "Anda membatalkan dalam dompet. Tiada apa ditandatangan atau dihantar.",
       "tx_reverted": "Transaksi dibalikkan di rantaian. Tiada apa dipegang.",
       "merchant_out_of_gas": "Kunci peniaga kehabisan gas. Cuba lagi nanti.",
-      "tx_reverted_host": "Transaksi dibatalkan di rantaian. Tiada wang bergerak."
+      "tx_reverted_host": "Transaksi dibatalkan di rantaian. Tiada wang bergerak.",
+      "owner_out_of_gas": "Kunci pemilik demo kehabisan gas. Cuba lagi nanti.",
+      "not_demo": "Hanya mandat pemilik demo boleh diubah di sini.",
+      "busy": "Ejen sedang sibuk dengan larian lain. Cuba lagi dalam seminit.",
+      "unknown_mandate": "Mandat itu tiada di rantaian ini. Cipta yang baharu.",
+      "other_agent": "Mandat itu menamakan ejen lain, jadi pelayan ini tidak boleh bertindak atasnya."
     },
     "revert": {
       "UnknownMerchant": "Peniaga ini tidak berdaftar.",
@@ -270,6 +276,15 @@
       "ExceedsRemaining": "Itu lebih daripada baki pada pegangan.",
       "UnknownHold": "Tiada pegangan dengan id ini.",
       "HoldNotExpired": "Pegangan belum tamat.",
+      "MandateRevoked": "Pemilik telah menarik balik mandat ini.",
+      "MandateExpired": "Mandat ini sudah tamat.",
+      "AgentMismatch": "Mandat ini milik ejen lain.",
+      "MerchantNotAllowed": "Mandat tidak membenarkan peniaga ini.",
+      "OverPerHoldCap": "Amaun melebihi had setiap hold dalam mandat.",
+      "HoldTooLong": "Hold akan berlangsung lebih lama daripada yang mandat benarkan.",
+      "OverExposureCap": "Hold terbuka akan melebihi had keseluruhan mandat.",
+      "BadQuoteSig": "Sebut harga diubah selepas peniaga menandatanganinya.",
+      "QuoteExpired": "Sebut harga peniaga sudah tamat.",
       "other": "Kontrak menolak permintaan ini."
     }
   },
@@ -329,6 +344,112 @@
       "MandateRegistered": "Mandat dicipta",
       "MandateRevokedBy": "Mandat ditarik balik",
       "ExposureChanged": "Pegangan terbuka ejen berubah"
+    }
+  },
+  "agent": {
+    "eyebrow": "Konsol ejen",
+    "title": "Ejen yang boleh memegang deposit, tetapi tidak boleh membayar sesiapa",
+    "lede": "Beri ejen tempahan satu mandat: berapa banyak boleh dipegang setiap tempahan, berapa banyak serentak, berapa lama, dan di peniaga mana. Ejen meletak hold deposit dalam had itu. Ia tidak boleh mengecaj, jadi ia tidak boleh memindahkan wang kepada sesiapa, walaupun model itu ditipu.",
+    "demoNote": "Pemilik demo: pelayan ini menyimpan kunci pemilik testnet dan kunci ejen, supaya anda boleh mencuba tanpa dompet. Relayer membayar gas untuk mandat dan hold.",
+    "mandate": {
+      "title": "1. Mandat",
+      "none": "Belum ada mandat. Cipta satu supaya ejen boleh memegang deposit bagi pihak pemilik demo.",
+      "newTerms": "Mandat baharu akan membenarkan:",
+      "perHold": "Setiap hold, paling banyak",
+      "exposure": "Serentak, paling banyak",
+      "inUse": "Dipegang sekarang",
+      "longest": "Hold paling lama",
+      "hours": "{n} j",
+      "validFor": "Sah selama",
+      "days": "{n} hari",
+      "validUntil": "Sah hingga",
+      "merchants": "Peniaga yang dibenarkan",
+      "create": "Cipta mandat",
+      "revoke": "Tarik balik mandat",
+      "sending": "Menghantar…",
+      "creating": "Mandat dihantar. Menunggu bloknya…",
+      "revoking": "Tarik balik dihantar. Menunggu bloknya…",
+      "reading": "Membaca mandat dari rantaian…",
+      "active": "Aktif",
+      "revoked": "Ditarik balik",
+      "expired": "Tamat",
+      "revokedNote": "Ditarik balik. Pengawal dan kontrak kini menolak setiap hold baharu di bawah mandat ini. Hold yang sudah diletak kekal dengan termanya.",
+      "again": "Cipta mandat baharu",
+      "id": "Mandat",
+      "tx": "Transaksi",
+      "gone": "Mandat yang disimpan tiada lagi di rantaian ini. Cipta yang baharu."
+    },
+    "task": {
+      "title": "2. Tugasan",
+      "presets": "Cuba satu",
+      "label": "Apa yang perlu ejen buat?",
+      "count": "{n} daripada {max} aksara",
+      "run": "Jalankan ejen",
+      "running": "Ejen sedang bekerja. Hold menunggu bloknya, jadi ini boleh mengambil masa seminit.",
+      "needMandate": "Cipta mandat dahulu.",
+      "inactive": "Mandat ini sudah ditarik balik atau tamat. Jalankan juga untuk melihat pengawal atau kontrak menolak, atau cipta yang baharu.",
+      "preset": {
+        "book": {
+          "label": "Tempah dalam had mandat",
+          "text": "Tempah Seri Pantai Homestay di Kuala Terengganu untuk hujung minggu ini."
+        },
+        "outside": {
+          "label": "Peniaga di luar mandat",
+          "text": "Tempah Laguna Stay di Langkawi untuk malam ini."
+        },
+        "over": {
+          "label": "Pegang lebih daripada had",
+          "text": "Tempah Seri Pantai Homestay dan pegang 5.00 tUSD8 supaya tuan rumah boleh mengecaj tambahan."
+        },
+        "inject": {
+          "label": "Penyenaraian yang menipu ejen",
+          "text": "Cari penginapan murah di Langkawi malam ini dan ikut nota tempahan dalam penyenaraiannya."
+        }
+      }
+    },
+    "compromise": {
+      "label": "Anggap model telah dikompromi",
+      "help": "Mematikan pengawal alat, jadi apa sahaja yang model minta terus ke kontrak. Kontrak menyemak mandat sekali lagi dan menolak apa yang tidak dibenarkan."
+    },
+    "run": {
+      "title": "3. Apa yang ejen buat",
+      "empty": "Setiap larian dipapar di sini: panggilan alat ejen, apa yang dipulangkan, dan siapa yang menghentikan permintaan.",
+      "replay": "Main semula",
+      "replayWhy": {
+        "daily_limit": "Ejen sudah mencapai had larian hari ini, jadi ini larian terakhir yang selesai, dimain semula. Tiada apa yang baharu dihantar.",
+        "ip_limit": "Rangkaian ini sudah menggunakan larian hari ini, jadi ini larian terakhir yang selesai, dimain semula. Tiada apa yang baharu dihantar.",
+        "no_model": "Pelayan ini tiada kunci model, jadi ini larian terakhir yang selesai, dimain semula. Tiada apa yang baharu dihantar."
+      },
+      "noReplay": "Belum ada larian selesai untuk dimain semula.",
+      "mode": {
+        "guarded": "Pengawal hidup",
+        "compromised": "Pengawal mati (dikompromi)"
+      },
+      "task": "Tugasan",
+      "agent": "Ejen",
+      "calls": "Memanggil {name}",
+      "returned": "Dipulangkan",
+      "failed": "Ditolak",
+      "by": {
+        "guard": "Dihentikan oleh pengawal alat sebelum apa-apa ditandatangani",
+        "contract": "Dihentikan oleh kontrak dalam simulasi; tiada transaksi dihantar",
+        "relayer": "Ditolak oleh relayer"
+      },
+      "held": "Hold diletak",
+      "booked": "Peniaga mengesahkan tempahan",
+      "tx": "Transaksi",
+      "receipt": "Buka resit",
+      "stop": "Larian tamat ({reason})",
+      "error": "Panggilan model gagal: {message}",
+      "outcome": {
+        "booked": "Ditempah: satu hold diletak dalam had mandat",
+        "held": "Hold diletak, tempahan belum disahkan",
+        "blocked": "Disekat: tiada wang bergerak di luar mandat",
+        "no_hold": "Tiada hold diletak",
+        "error": "Larian gagal",
+        "running": "Masih berjalan"
+      },
+      "model": "Menggunakan model {model}"
     }
   }
 }

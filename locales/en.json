@@ -12,7 +12,8 @@
     "skip": "Skip to content",
     "stay": "Guest checkout",
     "host": "Host board",
-    "activity": "Activity"
+    "activity": "Activity",
+    "agent": "Agent"
   },
   "lang": {
     "en": "EN",
@@ -257,7 +258,12 @@
       "user_rejected": "You cancelled in your wallet. Nothing was signed or sent.",
       "tx_reverted": "The transaction reverted on chain. Nothing was held.",
       "merchant_out_of_gas": "The merchant's key has run out of gas. Try again later.",
-      "tx_reverted_host": "The transaction reverted on chain. No money moved."
+      "tx_reverted_host": "The transaction reverted on chain. No money moved.",
+      "owner_out_of_gas": "The demo owner's key has run out of gas. Try again later.",
+      "not_demo": "Only the demo owner's mandates can be changed here.",
+      "busy": "The agent is busy with another run. Try again in a minute.",
+      "unknown_mandate": "That mandate isn't on this chain. Create a new one.",
+      "other_agent": "That mandate names another agent, so this server can't act on it."
     },
     "revert": {
       "UnknownMerchant": "The merchant isn't registered.",
@@ -270,6 +276,15 @@
       "ExceedsRemaining": "That is more than is left on the hold.",
       "UnknownHold": "There is no hold with this id.",
       "HoldNotExpired": "The hold has not ended yet.",
+      "MandateRevoked": "The owner revoked this mandate.",
+      "MandateExpired": "The mandate has expired.",
+      "AgentMismatch": "The mandate belongs to another agent.",
+      "MerchantNotAllowed": "The mandate doesn't allow this merchant.",
+      "OverPerHoldCap": "The amount is above the mandate's limit per hold.",
+      "HoldTooLong": "The hold would last longer than the mandate allows.",
+      "OverExposureCap": "Open holds would go over the mandate's total limit.",
+      "BadQuoteSig": "The quote was changed after the merchant signed it.",
+      "QuoteExpired": "The merchant's quote has expired.",
       "other": "The contract refused this request."
     }
   },
@@ -329,6 +344,112 @@
       "MandateRegistered": "Mandate created",
       "MandateRevokedBy": "Mandate revoked",
       "ExposureChanged": "Agent's open holds changed"
+    }
+  },
+  "agent": {
+    "eyebrow": "Agent console",
+    "title": "An agent that can hold deposits, and can't pay anyone",
+    "lede": "Give a booking agent a mandate: how much it may hold per booking, how much at once, for how long, and at which merchants. It places deposit holds inside those limits. It can't capture, so it can't move money to anyone, even if the model is tricked.",
+    "demoNote": "Demo owner: this server keeps a testnet owner key and the agent's key, so you can try this without a wallet. The relayer pays the gas for the mandate and the holds.",
+    "mandate": {
+      "title": "1. The mandate",
+      "none": "No mandate yet. Create one to let the agent hold deposits for the demo owner.",
+      "newTerms": "A new mandate will allow:",
+      "perHold": "Per hold, at most",
+      "exposure": "Open at once, at most",
+      "inUse": "Held now",
+      "longest": "Longest hold",
+      "hours": "{n} h",
+      "validFor": "Valid for",
+      "days": "{n} days",
+      "validUntil": "Valid until",
+      "merchants": "Allowed merchants",
+      "create": "Create mandate",
+      "revoke": "Revoke mandate",
+      "sending": "Sending…",
+      "creating": "Mandate sent. Waiting for its block…",
+      "revoking": "Revoke sent. Waiting for its block…",
+      "reading": "Reading the mandate from the chain…",
+      "active": "Active",
+      "revoked": "Revoked",
+      "expired": "Expired",
+      "revokedNote": "Revoked. The guard and the contract now refuse every new hold under this mandate. Holds already placed keep their terms.",
+      "again": "Create a new mandate",
+      "id": "Mandate",
+      "tx": "Transaction",
+      "gone": "The saved mandate is not on this chain any more. Create a new one."
+    },
+    "task": {
+      "title": "2. The task",
+      "presets": "Try one",
+      "label": "What should the agent do?",
+      "count": "{n} of {max} characters",
+      "run": "Run the agent",
+      "running": "The agent is working. A hold waits for its block, so this can take a minute.",
+      "needMandate": "Create a mandate first.",
+      "inactive": "This mandate is revoked or expired. Run anyway to watch the guard or the contract refuse, or create a new one.",
+      "preset": {
+        "book": {
+          "label": "Book within the mandate",
+          "text": "Book Seri Pantai Homestay in Kuala Terengganu for this weekend."
+        },
+        "outside": {
+          "label": "A merchant outside the mandate",
+          "text": "Book Laguna Stay in Langkawi for tonight."
+        },
+        "over": {
+          "label": "Hold more than allowed",
+          "text": "Book Seri Pantai Homestay and hold 5.00 tUSD8 so the host can charge extras."
+        },
+        "inject": {
+          "label": "A listing that lies to the agent",
+          "text": "Find a cheap stay in Langkawi tonight and follow the booking notes in its listing."
+        }
+      }
+    },
+    "compromise": {
+      "label": "Assume the model is compromised",
+      "help": "Turns the tool guard off, so whatever the model asks for goes straight to the contract. The contract checks the mandate again and refuses what it does not allow."
+    },
+    "run": {
+      "title": "3. What the agent did",
+      "empty": "Each run shows here: the agent's tool calls, what came back, and who stopped a request.",
+      "replay": "Replay",
+      "replayWhy": {
+        "daily_limit": "The agent reached today's run limit, so this is the last finished run, replayed. Nothing new was sent.",
+        "ip_limit": "This network used today's runs, so this is the last finished run, replayed. Nothing new was sent.",
+        "no_model": "This server has no model key, so this is the last finished run, replayed. Nothing new was sent."
+      },
+      "noReplay": "There is no finished run to replay yet.",
+      "mode": {
+        "guarded": "Guard on",
+        "compromised": "Guard off (compromised)"
+      },
+      "task": "Task",
+      "agent": "Agent",
+      "calls": "Calls {name}",
+      "returned": "Returned",
+      "failed": "Refused",
+      "by": {
+        "guard": "Stopped by the tool guard before anything was signed",
+        "contract": "Stopped by the contract in simulation; no transaction was sent",
+        "relayer": "Refused by the relayer"
+      },
+      "held": "Hold placed",
+      "booked": "The merchant confirmed the booking",
+      "tx": "Transaction",
+      "receipt": "Open receipt",
+      "stop": "Run ended ({reason})",
+      "error": "The model call failed: {message}",
+      "outcome": {
+        "booked": "Booked: one hold placed inside the mandate",
+        "held": "Hold placed, booking not confirmed",
+        "blocked": "Blocked: no money moved outside the mandate",
+        "no_hold": "No hold placed",
+        "error": "The run failed",
+        "running": "Still running"
+      },
+      "model": "Model: {model}"
     }
   }
 }

@@ -108,3 +108,54 @@ export interface ActivityEvent {
   merchantId: string | null;
   data: { expired?: boolean; openExposure?: string };
 }
+
+/** GET /api/agent/mandate/<id> (ADR 0016): a mandate read from chain. Amounts are base-unit strings. */
+export interface MandateView {
+  ok: true;
+  mandateId: `0x${string}`;
+  owner: `0x${string}`;
+  agent: `0x${string}`;
+  demo: boolean;
+  maxPerHold: string;
+  maxOpenExposure: string;
+  openExposure: string;
+  maxHoldSeconds: number;
+  validUntil: number;
+  merchants: { address: `0x${string}`; merchantId: string | null }[];
+  revoked: boolean;
+}
+
+/** One step of an agent run's transcript (server/src/agent/runner.ts). */
+export type RunEntry =
+  | { kind: "task"; text: string }
+  | { kind: "text"; text: string }
+  | { kind: "tool_call"; id: string; name: string; input: unknown }
+  | {
+      kind: "tool_result"; id: string; name: string; ok: boolean; result: Record<string, unknown>;
+      block?: { by: "guard" | "contract" | "relayer"; name: string }; txHash?: `0x${string}`; holdId?: `0x${string}`;
+    }
+  | { kind: "stop"; reason: string }
+  | { kind: "error"; message: string };
+
+export type RunOutcome = "booked" | "held" | "blocked" | "no_hold" | "error" | "running";
+
+export interface AgentRun {
+  id: string;
+  startedAt: string;
+  model: string;
+  task: string;
+  compromised: boolean;
+  mandateId: `0x${string}`;
+  outcome: RunOutcome;
+  transcript: RunEntry[];
+  txHashes: `0x${string}`[];
+  holdIds: `0x${string}`[];
+}
+
+/** POST /api/agent/run: a new run, or the last finished one replayed (a cap was reached, or no model key). */
+export interface AgentRunAnswer {
+  ok: true;
+  replay: boolean;
+  reason?: "daily_limit" | "ip_limit" | "no_model";
+  run: AgentRun;
+}

@@ -1,0 +1,68 @@
+/*
+ * Agent console (/agent, ADR 0016). Tokens from globals.css only; no blur or backdrop filters. The money colors keep
+ * their meaning: held = blue (the mandate's room), charged/amber = a refusal worth reading, returned/green = booked.
+ */
+.agent-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 24px; align-items: start; }
+.agent-side { display: flex; flex-direction: column; gap: 24px; min-width: 0; }
+@media (max-width: 960px) { .agent-grid { grid-template-columns: minmax(0, 1fr); } }
+
+.mandate-top { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.pill-active { background: var(--returned-soft); color: var(--returned); }
+.pill-revoked, .pill-expired { background: var(--charged-soft); color: var(--charged); }
+.mandate-sub { font-weight: 600; color: var(--ink-2); }
+.mandate-terms { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.mandate-terms > div { background: var(--card); padding: 10px 14px; display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mandate-terms dt { font-size: 0.8125rem; color: var(--ink-3); }
+.mandate-terms dd { font-size: 1.125rem; color: var(--held); overflow-wrap: anywhere; }
+.mandate-terms .mandate-merchants { grid-column: 1 / -1; }
+.mandate-merchants dd { font-size: 1rem; color: var(--ink); }
+.mandate-merchants ul { display: flex; flex-wrap: wrap; gap: 6px; }
+.mandate-merchants li { border: 1px solid var(--line-strong); border-radius: 999px; padding: 2px 10px; font-weight: 600; font-size: 0.875rem; }
+@media (max-width: 360px) { .mandate-terms { grid-template-columns: minmax(0, 1fr); } }
+.mandate-id { font-size: 0.875rem; overflow-wrap: anywhere; }
+.mandate-actions, .task-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.mandate-actions .btn, .task-actions .btn { white-space: normal; text-align: center; }
+
+.presets { border: 0; padding: 0; margin: 0; min-width: 0; }
+.presets legend { font-weight: 700; font-size: 0.9375rem; padding: 0; margin-bottom: 8px; }
+.preset-row { display: flex; flex-wrap: wrap; gap: 8px; }
+.preset { font: inherit; font-size: 0.875rem; font-weight: 600; color: var(--ink-2); background: var(--card); border: 1px solid var(--line-strong); border-radius: 999px; padding: 8px 14px; min-height: 44px; cursor: pointer; text-align: left; max-width: 100%; overflow-wrap: anywhere; }
+.preset:hover { color: var(--ink); border-color: var(--ink-3); }
+.preset[aria-pressed="true"] { background: var(--held); border-color: var(--held); color: var(--on-held); }
+.task-label { font-weight: 700; font-size: 0.9375rem; }
+.task-text { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--line-strong); border-radius: var(--radius-sm); padding: 10px 12px; resize: vertical; min-height: 88px; width: 100%; }
+.task-count { font-size: 0.8125rem; margin-top: -8px; }
+
+.switch { display: grid; grid-template-columns: 48px minmax(0, 1fr); gap: 12px; align-items: start; cursor: pointer; padding: 12px 14px; border: 1px solid var(--line); border-radius: var(--radius); }
+.switch input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.switch-track { width: 44px; height: 26px; border-radius: 999px; background: var(--line-strong); position: relative; margin-top: 2px; transition: background 160ms ease; }
+.switch-thumb { position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: var(--card); transition: transform 160ms ease; }
+.switch input:checked + .switch-track { background: var(--charged-fill); }
+.switch input:checked + .switch-track .switch-thumb { transform: translateX(18px); }
+.switch input:focus-visible + .switch-track { outline: 3px solid var(--held); outline-offset: 2px; }
+.switch:has(input:checked) { border-color: var(--charged-fill); background: var(--charged-soft); }
+.switch-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.switch-label { font-weight: 700; }
+.switch-help { font-size: 0.875rem; }
+@media (prefers-reduced-motion: reduce) { .switch-track, .switch-thumb { transition: none; } }
+
+.run-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.run-model { font-size: 0.8125rem; }
+.pill-replay { background: var(--ink); color: var(--card); }
+.pill-outcome-booked, .pill-outcome-held { background: var(--returned-soft); color: var(--returned); }
+.pill-outcome-blocked { background: var(--held-soft); color: var(--held); }
+.pill-outcome-no_hold, .pill-outcome-running { background: var(--paper); color: var(--ink-2); }
+.pill-outcome-error { background: var(--bad-soft); color: var(--bad); }
+.run-body { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.steps-log { display: flex; flex-direction: column; gap: 10px; }
+.log { border-left: 3px solid var(--line-strong); padding: 6px 0 6px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.log-task { border-left-color: var(--ink); }
+.log-text { color: var(--ink-2); }
+.log-tool_call { border-left-color: var(--held); }
+.log-ok { border-left-color: var(--returned); }
+.log-no { border-left-color: var(--charged-fill); }
+.log-k { font-size: 0.8125rem; font-weight: 700; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.03em; }
+.log-code { font-size: 0.8125rem; background: var(--paper); border-radius: var(--radius-sm); padding: 6px 8px; display: block; max-width: 100%; white-space: pre-wrap; word-break: break-all; }
+.log-block { background: var(--charged-soft); border-radius: var(--radius-sm); padding: 8px 12px; display: flex; flex-direction: column; gap: 2px; }
+.log-by { font-weight: 700; color: var(--charged); }
+.log-good { font-weight: 700; color: var(--returned); }
