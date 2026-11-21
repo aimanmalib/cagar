@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { ContractFunctionRevertedError, encodeErrorResult, type Address, type Hex } from "viem";
+import { ContractFunctionRevertedError, encodeErrorResult, encodeFunctionData, toFunctionSelector, type Abi, type Address, type Hex } from "viem";
 import { mandateBookAbi, type Mandate, type RegisterMandateBody } from "@cagar/sdk";
 import type { RelayResponse } from "../relayer/relayer";
 import { DEPLOYMENT, fakeChain } from "../relayer/fixtures";
@@ -91,6 +91,9 @@ describe("mandate desk", () => {
     const res = await desk.revoke(ID, ctx());
     expect(res).toMatchObject({ status: 200, body: { ok: true, action: "revoke", mandateId: ID } });
     expect(fake.sent.map((s) => [s.call.address, s.call.functionName, s.call.args])).toEqual([[DEPLOYMENT.mandateBook, "revoke", [ID]]]);
+    // The call must encode with the ABI it carries (the fake chain does not encode; viem does on a real one).
+    const { abi, args } = fake.sent[0]!.call;
+    expect(encodeFunctionData({ abi: abi as Abi, functionName: "revoke", args }).slice(0, 10)).toBe(toFunctionSelector("revoke(bytes32)"));
   });
 
   it("refuses to revoke another owner's mandate, or one naming another agent", async () => {

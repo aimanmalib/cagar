@@ -30,6 +30,8 @@ export const mandateBookAbi = parseAbi([
   "function permitAndRegister(PermitArgs p, Mandate m, bytes ownerSig) returns (bytes32)",
   "function mandateIdOf(Mandate m) view returns (bytes32)",
   "function mandateOf(bytes32 mandateId) view returns (Mandate)",
+  "function revoke(bytes32 mandateId)",
+  "function revokeWithSig(bytes32 mandateId, uint256 deadline, bytes ownerSig)",
   "function isRevoked(bytes32 mandateId) view returns (bool)",
   "function openExposure(bytes32 mandateId) view returns (uint128)",
   "event MandateRegistered(bytes32 indexed mandateId, address indexed owner, address indexed agent, uint128 maxPerHold, uint128 maxOpenExposure, uint64 maxHoldSeconds, uint64 validUntil, address[] merchants)",
