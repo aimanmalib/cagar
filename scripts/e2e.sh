@@ -35,7 +35,23 @@ cleanup() {
   rm -rf "$WORK"
 }
 trap cleanup EXIT
-fail() { printf 'e2e FAILED: %s\n' "$1" >&2; [ ! -f "$WORK/app.log" ] || tail -n 30 "$WORK/app.log" >&2; exit 1; }
+# On failure: the app's own messages (not the indexer's progress lines) and the page snapshot of the first failures.
+fail() {
+  printf 'e2e FAILED: %s\n' "$1" >&2
+  [ ! -f "$WORK/app.log" ] || grep -v '^\[indexer\] indexed' "$WORK/app.log" | tail -n 40 >&2
+  find test-results -name error-context.md 2>/dev/null | head -n 2 | while read -r f; do
+    printf '\n--- %s\n' "$f" >&2; grep -v '^\s*$' "$f" | sed -n '/^# Error details/,$p' | head -n 80 >&2
+  done
+  # What the receipt page reads for the last hold the relayer placed.
+  local hold
+  hold=$(grep -o 'authorize hold:0x[0-9a-f]*' "$WORK/app.log" 2>/dev/null | tail -n 1 | cut -d: -f2) || true
+  if [ -n "$hold" ] && [ -n "${BASE:-}" ]; then
+    printf '\n--- GET /api/holds/%s/state and /api/holds/%s\n' "$hold" "$hold" >&2
+    curl -sS -m 10 "$BASE/api/holds/$hold/state" >&2 || true; echo >&2
+    curl -sS -m 10 "$BASE/api/holds/$hold" | head -c 600 >&2 || true; echo >&2
+  fi
+  exit 1
+}
 free_port() { python3 -c 'import socket; s=socket.socket(); s.bind(("127.0.0.1", 0)); print(s.getsockname()[1])'; }
 cfg() { node -e 'const c=require(process.argv[1]); console.log(process.argv[2].split(".").reduce((o,k)=>o[k],c))' "$PWD/config/cagar.json" "$1"; }
 
