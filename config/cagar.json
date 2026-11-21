@@ -234,5 +234,20 @@
     "$comment": "MCP server packages/cagar-mcp (PRD §3.9, ADR 0018). requestSeconds = how long the agent's signed hold request stays valid; receiptTimeoutSeconds = how long place_hold waits for the hold transaction to be mined. Endpoints, contract addresses and the agent key come from the environment (packages/cagar-mcp/README.md).",
     "requestSeconds": 300,
     "receiptTimeoutSeconds": 120
+    },
+  "demoRun": {
+    "$comment": "One-command local demo, demo/run.sh (ADR 0019). The container serves one person on a private fork of Aevum testnet, so these overrides lift the per-visitor limits there; each key is a dotted path into this file and must exist. The live site never reads this block. readySeconds = how long run.sh waits for the app and its indexer; firstPort = where run.sh starts looking for a free port; chainPort = the fork's RPC port (the browser wallet network 'Local fork' expects it).",
+    "readySeconds": 420,
+    "firstPort": 3000,
+    "chainPort": 8555,
+    "overrides": {
+      "relayer.demoGuestPerIpPerDay": 100,
+      "relayer.perIpPerMinute": 60,
+      "relayer.trustedProxyHops": 0,
+      "host.perIpPerMinute": 60,
+      "agent.runsPerDay": 200,
+      "agent.runsPerIpPerDay": 100,
+      "agent.mandatesPerIpPerDay": 100
+    }
   }
 }

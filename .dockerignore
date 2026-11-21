@@ -1,0 +1,25 @@
+# Build context of the demo image (Dockerfile, ADR 0019). Secrets, local state and build output never enter it.
+**/.git
+**/node_modules
+**/.next
+.env
+.env.*
+!.env.example
+state
+keystore
+dalaman
+NEXT.md
+CLAUDE.md
+CLAUDE.local.md
+.autopilot
+contracts/out
+contracts/cache
+contracts/broadcast
+test-results
+playwright-report
+coverage
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.tsbuildinfo
