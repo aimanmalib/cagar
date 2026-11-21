@@ -4,16 +4,18 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Server-side Cagar code with no web framework in it: the gasless relayer (ADR 0008), the indexer and the keeper (ADR 0009).",
+  "description": "Server-side Cagar code with no web framework in it: the gasless relayer (ADR 0008), the indexer and the keeper (ADR 0009), the booking agent (ADR 0015).",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
+    "agent-smoke": "tsx --env-file-if-exists=../.env src/agent-smoke.ts",
     "relay-smoke": "tsx --env-file-if-exists=../.env src/relay-smoke.ts",
     "typecheck": "tsc --noEmit",
     "worker-smoke": "tsx --env-file-if-exists=../.env src/worker-smoke.ts"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "1.12.0",
     "@cagar/sdk": "workspace:*",
     "viem": "2.57.12"
   },

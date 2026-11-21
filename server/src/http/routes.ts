@@ -12,10 +12,10 @@ import type { Relayer } from "../relayer/relayer";
 const MAX_BODY_BYTES = 16_384;
 const noStore = { "cache-control": "no-store" };
 
-const json = (body: unknown, status = 200) => Response.json(body, { status, headers: noStore });
-const unavailable = (what: string) => json({ ok: false, error: "unavailable", message: `${what} is not available right now.` }, 503);
+export const json = (body: unknown, status = 200) => Response.json(body, { status, headers: noStore });
+export const unavailable = (what: string) => json({ ok: false, error: "unavailable", message: `${what} is not available right now.` }, 503);
 
-function built<T>(get: () => T, label: string): T | undefined {
+export function built<T>(get: () => T, label: string): T | undefined {
   try {
     return get();
   } catch (e) {
@@ -25,7 +25,7 @@ function built<T>(get: () => T, label: string): T | undefined {
 }
 
 /** Parse a small JSON body; a Response = refuse with it. */
-async function jsonBody(req: Request): Promise<unknown | Response> {
+export async function jsonBody(req: Request): Promise<unknown | Response> {
   const text = await req.text();
   if (text.length > MAX_BODY_BYTES) return json({ ok: false, error: "bad_request", message: "Request body is too large." }, 413);
   if (text.trim() === "") return {};

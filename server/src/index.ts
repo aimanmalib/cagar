@@ -13,3 +13,8 @@ export { createMerchantApi, type MerchantApi, type HoldView } from "./merchant/b
 export { activityGet, bookPost, holdGet, hostHolds, hostPost, relayPost, relayStatus, statusGet, viewGet } from "./http/routes";
 export { publicConfigFromEnv, readStatus, statusFromEnv, type PublicConfig, type PublicNetwork, type Status } from "./web";
 export { route, serveApi, type ApiParts } from "./http/serve";
+export { agentFromEnv } from "./agent/env";
+export { createAgentService, type AgentService } from "./agent/service";
+export { runAgent, type Entry, type Llm, type Outcome } from "./agent/runner";
+export type { RunRecord } from "./agent/runs";
+export { agentRunGet, agentRunPost } from "./http/agent-routes";

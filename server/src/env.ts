@@ -48,7 +48,8 @@ interface Instances {
 const KEY = Symbol.for("cagar.server");
 const shared = ((globalThis as Record<symbol, Instances>)[KEY] ??= {});
 
-function context(env: NodeJS.ProcessEnv) {
+/** Config, network, deployment and clients from the environment (shared by every *FromEnv). */
+export function context(env: NodeJS.ProcessEnv) {
   const name = env.CAGAR_NETWORK?.trim();
   if (!name) throw new Error("CAGAR_NETWORK is not set");
   const configPath = env.CAGAR_CONFIG?.trim();

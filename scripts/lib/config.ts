@@ -57,6 +57,34 @@ export interface CagarConfig {
   merchantApi: MerchantApiConfig;
   host: HostConfig;
   web: WebConfig;
+  agent: AgentConfig;
+}
+
+/** One search_stays result (ADR 0015). merchantId null = not a registered merchant (the drill decoy, paying `payTo`). */
+export interface AgentListing {
+  id: string;
+  merchantId: string | null;
+  payTo?: Address;
+  area: string;
+  /** Untrusted listing text: the model sees it only between markers. */
+  text: string;
+}
+
+/** Booking agent (PRD D9, ADR 0015). */
+export interface AgentConfig {
+  model: string;
+  effort: "low" | "medium" | "high";
+  maxTokens: number;
+  maxTurns: number;
+  llmTimeoutMs: number;
+  runsPerDay: number;
+  runsPerIpPerDay: number;
+  concurrentRuns: number;
+  maxTaskChars: number;
+  requestSeconds: number;
+  /** File name beside cagar.json. */
+  systemPromptFile: string;
+  listings: AgentListing[];
 }
 
 /** Host board /host (ADR 0013): capture/release requests per visitor per minute. */
@@ -192,7 +220,7 @@ export function validateConfig(c: CagarConfig): string[] {
     if (!items.has(id)) problems.push(`cycleA.captures uses unknown item "${id}"`);
   }
   amount("cycleA.localGuestTopUp", c.cycleA.localGuestTopUp);
-  problems.push(...validateRelayer(c), ...validateWorker(c));
+  problems.push(...validateRelayer(c), ...validateWorker(c), ...validateAgent(c));
   return problems;
 }
 
@@ -242,6 +270,29 @@ function validateWorker(c: CagarConfig): string[] {
   for (const key of ["statusPollSeconds", "rpcTimeoutMs", "indexerLagBlocks", "activityPollSeconds", "txPollSeconds", "receiptPollSeconds", "hostPollSeconds"] as const) positive(`web.${key}`, w[key]);
   if (typeof w.repoUrl !== "string" || !/^https:\/\/\S+$/.test(w.repoUrl)) problems.push("web.repoUrl must be an https URL");
   if (!c.merchants.some((x) => x.id === w.judgeListing)) problems.push("web.judgeListing must be a merchant id");
+  return problems;
+}
+
+function validateAgent(c: CagarConfig): string[] {
+  const a = c.agent;
+  if (!a) return ["agent block is missing"];
+  const problems: string[] = [];
+  const counts = ["maxTokens", "maxTurns", "llmTimeoutMs", "runsPerDay", "runsPerIpPerDay", "concurrentRuns", "maxTaskChars", "requestSeconds"] as const;
+  for (const k of counts) if (!Number.isInteger(a[k]) || a[k] <= 0) problems.push(`agent.${k} must be a positive integer`);
+  if (typeof a.model !== "string" || !a.model) problems.push("agent.model is empty");
+  if (!["low", "medium", "high"].includes(a.effort)) problems.push("agent.effort must be low, medium or high");
+  if (typeof a.systemPromptFile !== "string" || !/^[\w.-]+$/.test(a.systemPromptFile)) problems.push("agent.systemPromptFile must be a file name");
+  const merchants = new Set(c.merchants.map((m) => m.id));
+  const ids = new Set<string>();
+  (a.listings ?? []).forEach((l, i) => {
+    if (ids.has(l.id)) problems.push(`agent.listings[${i}].id "${l.id}" is used twice`);
+    ids.add(l.id);
+    if (!l.text || !l.area) problems.push(`agent.listings[${i}] needs area and text`);
+    if (l.merchantId === null) {
+      if (typeof l.payTo !== "string" || !isAddress(l.payTo, { strict: false })) problems.push(`agent.listings[${i}].payTo must be an address`);
+    } else if (!merchants.has(l.merchantId)) problems.push(`agent.listings[${i}].merchantId "${l.merchantId}" is not a merchant id`);
+  });
+  if (ids.size === 0) problems.push("agent.listings is empty");
   return problems;
 }
 

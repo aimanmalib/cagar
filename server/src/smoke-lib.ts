@@ -58,6 +58,8 @@ export async function smokeSetup(values: ReturnType<typeof smokeArgs>) {
     guest,
     amount,
     ctx: { headers: new Headers({ "x-forwarded-for": "203.0.113.7" }) },
+    /** The chain's time in milliseconds (the relayer's clock). */
+    nowMs: () => chainNowMs,
     /** Move the chain's time forward and mine one block; the relayer's clock follows. */
     async elapse(seconds: number): Promise<void> {
       await test.increaseTime({ seconds });

@@ -98,7 +98,7 @@ coverage_check() {
   done
 }
 
-# Cycle (a), the relayer smoke, the worker smoke and the API cycles end to end on a throwaway anvil chain (MockUSD8): deploy with config/cagar.json, then authorize,
+# Cycle (a), the relayer smoke, the worker smoke, the agent smoke and the API cycles end to end on a throwaway anvil chain (MockUSD8): deploy with config/cagar.json, then authorize,
 # capture twice and release through the TypeScript script, which checks every balance on chain (ADR 0006).
 cycle_local() {
   local port rpc
@@ -122,6 +122,11 @@ cycle_local() {
   pnpm --filter @cagar/server worker-smoke --network anvil --rpc "$rpc" \
     --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/worker-smoke.json" || fail "worker smoke on anvil"
   grep -q '"ok": true' "$LOG_DIR/worker-smoke.json" || fail "worker smoke did not report ok"
+  # Booking agent with a scripted model on the same chain: mandate with permit, guarded booking, guard and contract
+  # refusals by name, no tUSD8 moved outside the mandate (ADR 0015).
+  pnpm --filter @cagar/server agent-smoke --network anvil --rpc "$rpc" \
+    --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/agent-smoke.json" || fail "agent smoke on anvil"
+  grep -q '"ok": true' "$LOG_DIR/agent-smoke.json" || fail "agent smoke did not report ok"
   # Cycles (a) and (b) through the HTTP API with the SDK as the only client: 402 quote, gasless hold, X-Cagar-Hold
   # booking, receipts checked against the indexer, expiry released by the keeper (ADR 0010).
   pnpm --filter @cagar/scripts cycle-api a b --network anvil --rpc "$rpc" \

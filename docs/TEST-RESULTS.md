@@ -147,6 +147,26 @@ On the first CI runs (clean checkout) every receipt check failed: `.gitignore` r
 `web/src/app/api/holds/[holdId]/state/`, so `GET /api/holds/<id>/state` had never been committed and the receipt
 page said the network did not answer. The rule is now `/state/` and the route is in git.
 
+## Booking agent backend (local, 2026-11-21)
+
+`pnpm exec vitest run server/src/agent` (scripted model, fake chain, the real merchant 402 API, frozen limits): 31 tests
+pass. They cover every tool-guard refusal (10 names) and the exact caps passing; listing text fenced with markers inside
+it removed; a guarded booking end to end (402 quote, hold signed by the agent key and relayed, booking 200); the request
+the model gets (model, effort, tools, system prompt, whole assistant content sent back); guard refusals for a merchant
+outside the mandate, a raised amount, a longer hold, an unregistered payee and a revoked mandate, with nothing relayed;
+compromised runs reaching the relayer and reporting the contract's named revert or the relayer's own refusal;
+`maxTurns`; a failing model call and a failing tool; the service's body and mandate checks, stored runs, the per-IP and
+global daily caps (the global one surviving a restart and resetting on the next UTC day), replay without a model key,
+`busy`, and an errored run never replayed. With the guard call removed from `place_hold`, 5 runner tests fail.
+
+`server/src/agent-smoke.ts` on an empty anvil chain (also run by every gate run, after the worker smoke), scripted
+model, real relayer, merchant API and contracts: the demo owner registers the demo mandate with a permit in one relayed
+transaction; a guarded run books a 1.00 hold under it (open, mandate id on the hold, the owner's balance down by
+exactly the hold); a guarded run for the merchant outside the mandate is stopped by the guard (`MerchantNotAllowed`);
+with the guard off, the contract refuses the same merchant (`MerchantNotAllowed`) and a quote with the amount raised to
+2.00 (`BadQuoteSig`: the change voids the merchant's signature) in simulation; the blocked runs send nothing and move
+no tUSD8.
+
 ## H1 — Contracts (local, 2026-11-20)
 
 Foundry 1.8.7, solc 0.8.24, `evm_version = "shanghai"`, commit with ADR 0005.
