@@ -5,7 +5,7 @@ on: workflow_dispatch
 jobs:
   gerbang:
     runs-on: depot-ubuntu-24.04-4
-    timeout-minutes: 30
+    timeout-minutes: 50
     env:
       NO_COLOR: "1"
       CI: "1"

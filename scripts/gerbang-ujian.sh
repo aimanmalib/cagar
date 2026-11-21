@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Full test gate, run in CI and locally: contracts (build, Shanghai opcode check, unit tests, fork tests),
-# TypeScript types, unit tests when present, and a secret scan of the whole git history.
+# TypeScript types, unit tests when present, the browser suite, and a secret scan of the whole git history.
 #
 # Every test step must prove that tests actually ran: a step that reports 0 tests, or skips more tests
 # than it is allowed to, fails the gate. The only allowed skip is the fork suite when the public Aevum RPC
@@ -149,11 +149,14 @@ if rpc_ok; then
 else
   echo "fork: SKIPPED — $AEVUM_RPC unreachable or wrong chain id (allowed skip, ADR 0001)"
 fi
-step typecheck;  pnpm -r typecheck
+step typecheck;  pnpm -r typecheck && pnpm exec tsc -p e2e/tsconfig.json
 if [ -f vitest.config.ts ]; then
   step vitest;   pnpm exec vitest run --reporter=dot
 fi
 step cycle;      cycle_local
+# Browser suite on Chromium 1440, WebKit iPhone 13 and Chromium 320, English and Malay, against the built app on a
+# throwaway anvil chain; it fails on 0 tests, any skip or any retry (ADR 0014).
+step e2e;        bash scripts/e2e.sh --network anvil
 # gitleaks over the full history; only checksummed public EVM addresses are let through (ADR 0007).
 step secrets;    pnpm --dir scripts -s secret-scan "$PWD"
 printf '\ngate passed\n'

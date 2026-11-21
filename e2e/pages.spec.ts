@@ -1,0 +1,76 @@
+import { expect, request as requestApi, test, type Page } from "@playwright/test";
+import { CONFIG, EN, ENGLISH_ONLY, LISTING, MS, demoHold, expectNoOverflow, setLang, shot, watchErrors } from "./helpers";
+
+/**
+ * Every screen, in English and in Malay, on every project (Chromium 1440, WebKit iPhone 13, Chromium 320): the page
+ * renders without uncaught errors, does not scroll sideways (checked after scrolling down), carries the chosen language
+ * in <html lang> and the navigation, and a Malay page shows no English UI text. One screenshot per screen.
+ */
+type Lang = "en" | "ms";
+type Dict = typeof EN;
+type Screen = { name: string; path: (holdId: string) => string; ready: (page: Page, d: Dict) => Promise<void> };
+
+const heading = async (page: Page) => expect(page.locator("main h1").first()).toBeVisible();
+const SCREENS: Screen[] = [
+  { name: "home", path: () => "/", ready: heading },
+  { name: "docs", path: () => "/docs", ready: heading },
+  {
+    name: "stay",
+    path: () => `/stay/${LISTING}`,
+    ready: (page, d) => expect(page.getByTestId("merchant-badge")).toContainText(d.stay.merchant.verified),
+  },
+  {
+    name: "receipt",
+    path: (holdId) => `/r/${holdId}`,
+    ready: (page, d) => expect(page.getByTestId("receipt-status")).toHaveText(d.receipt.status.open),
+  },
+  {
+    name: "receipt-bad-id",
+    path: () => "/r/0x12",
+    ready: (page, d) => expect(page.getByRole("status").filter({ hasText: d.receipt.badId })).toBeVisible(),
+  },
+  {
+    name: "host",
+    path: () => `/host?m=${LISTING}`,
+    ready: async (page) => {
+      await expect(page.getByTestId("host-hold").first()).toBeVisible();
+      await page.getByTestId(`pick-${CONFIG.captureItems[0].id}`).first().check();
+    },
+  },
+  { name: "activity", path: () => "/activity", ready: (page) => expect(page.getByTestId("activity-feed")).toBeVisible() },
+  { name: "not-found", path: () => "/no-such-page", ready: heading },
+];
+
+let openHold = "";
+test.beforeAll(async ({ baseURL }) => {
+  // An open hold, so /host shows a card with its form and /r shows a live receipt.
+  const api = await requestApi.newContext({ baseURL });
+  openHold = await demoHold(api);
+  await api.dispose();
+});
+
+for (const lang of ["en", "ms"] as Lang[]) {
+  const d = lang === "en" ? EN : MS;
+  test.describe(`screens in ${lang}`, () => {
+    test.beforeEach(async ({ page, baseURL }) => setLang(page, lang, baseURL!));
+    for (const screen of SCREENS) {
+      test(`${screen.name} (${lang})`, async ({ page }, info) => {
+        const noErrors = watchErrors(page);
+        await page.goto(screen.path(openHold));
+        await screen.ready(page, d);
+        await expect(page.locator("html")).toHaveAttribute("lang", lang);
+        await expect(page.getByRole("navigation", { name: d.nav.main })).toContainText(d.nav.activity);
+        // WebKit on a phone has no mouse wheel in Playwright: scroll the window instead.
+        await page.evaluate(() => window.scrollBy(0, 600));
+        await page.waitForTimeout(500);
+        await expectNoOverflow(page, `${screen.name} ${lang}`);
+        if (lang === "ms") {
+          const text = await page.locator("body").innerText();
+          expect(ENGLISH_ONLY.filter((s) => text.includes(s)), "English UI text on a Malay page").toEqual([]);
+        }
+        await shot(page, info, `${screen.name}-${lang}`);
+        noErrors();
+      });
+    }
+  });
+}

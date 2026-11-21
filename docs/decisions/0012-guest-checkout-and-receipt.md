@@ -33,8 +33,8 @@ at a zero balance. The `Captured` event only stores `itemsHash`; no server keeps
   text plus the contract error name. The server's English message is not shown.
 - New config: `web.txPollSeconds`, `web.receiptPollSeconds`. The public config also carries
   `indexer.confirmations` (the receipt says how long the indexer waits) and honours `CAGAR_DEPLOYMENT` like the API.
-- The W2 browser check is `e2e/guest_path.py` (Python Playwright, run by hand on a fork); the two-engine suite in
-  CI comes with W4.
+- The W2 browser check was `e2e/guest_path.py` (Python Playwright, run by hand on a fork); it is now
+  `e2e/guest.spec.ts` in the two-engine suite (ADR 0014).
 
 ## Consequences
 

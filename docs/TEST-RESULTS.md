@@ -93,7 +93,7 @@ and paid by the relayer; balances move exactly as receipted; each receipt matche
 
 ## Guest checkout and receipt (local fork, 2026-11-21)
 
-`e2e/guest_path.py` (Python Playwright) against `next start` (`CAGAR_NETWORK=fork`, `CAGAR_WORKER=on`) on a fork of
+`e2e/guest_path.py` (Python Playwright; since replaced by `e2e/guest.spec.ts`, ADR 0014) against `next start` (`CAGAR_NETWORK=fork`, `CAGAR_WORKER=on`) on a fork of
 Aevum testnet with the real tUSD8 (`anvil --block-time 1`, `make deploy-fork`, demo guest funded with `make deal`):
 
 - `/stay/seri-pantai`: merchant badge "Verified on chain" from `GET /api/merchants/<id>` (MerchantRegistry read),
@@ -109,7 +109,7 @@ Aevum testnet with the real tUSD8 (`anvil --block-time 1`, `make deploy-fork`, d
 
 ## Host board and activity (local fork, 2026-11-21)
 
-`e2e/host_path.py` (Python Playwright), same setup as the guest check above:
+`e2e/host_path.py` (Python Playwright; since replaced by `e2e/host.spec.ts`, ADR 0014), same setup as the guest check above:
 
 - A demo guest hold (`POST /api/relay/demo-authorize`) is listed by `GET /api/host/seri-pantai/holds` once indexed.
 - `/host?m=seri-pantai`: Charge stays disabled with no line picked; "Late check-out" + "Extra cleaning" → Charge
@@ -125,6 +125,22 @@ Aevum testnet with the real tUSD8 (`anvil --block-time 1`, `make deploy-fork`, d
   without a transaction, contract error by name, per-visitor limit, one request per hold at a time, out of gas);
   `indexer.test.ts` regression: a hold captured in full (no `Released` event) is no longer listed as open or
   counted as open, so the keeper does not try to release it.
+
+## Browser suite on two engines (local, 2026-11-21)
+
+`make e2e` (`scripts/e2e.sh`, ADR 0014): a throwaway chain, Cagar deployed from `config/cagar.json`, the demo guest
+funded, `next build` + `next start` with the indexer and keeper, then the Playwright suite. 52 tests: the guest flow
+and the host flow on Chromium 1440 and WebKit iPhone 13 (4), and 8 screens × English and Malay on Chromium 1440,
+WebKit iPhone 13 and Chromium 320 (48).
+
+| Chain | Result | Suite time |
+|---|---|---|
+| `--network fork` (local fork of Aevum testnet, real tUSD8) | 52 passed, 0 failed, 0 flaky, 0 skipped | 16.7 min |
+| `--network anvil` (MockUSD8; what CI runs) | 46 passed on the first run; the 6 `/r/<bad id>` checks waited for a heading that page does not have, fixed in the test and passed on rerun (6 passed) | 14.5 min |
+
+Screen checks: no uncaught page error, no sideways scroll after scrolling down, `<html lang>` and the navigation in
+the chosen language, and no English UI string on a Malay page. Times are on a shared, loaded build host. The first
+`next build` of the fork run hit the known transient Next error and passed on the second try.
 
 ## H1 — Contracts (local, 2026-11-20)
 
