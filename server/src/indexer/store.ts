@@ -40,13 +40,19 @@ CREATE INDEX IF NOT EXISTS events_hold ON events (hold_id, kind);
 CREATE INDEX IF NOT EXISTS events_kind ON events (kind, expires_at);
 `;
 
+// A capture of everything left closes the hold without a Released event: its totalCaptured equals the amount held.
+// Both are canonical decimal strings, so text equality is exact.
+const FULLY_CAPTURED = `SELECT 1 FROM events c JOIN events h ON h.kind = 'HoldAuthorized' AND h.hold_id = c.hold_id
+  WHERE c.kind = 'Captured' AND json_extract(c.data, '$.totalCaptured') = h.amount`;
+
 const OPEN_HOLDS = `
 SELECT a.hold_id AS holdId, a.account AS payer, a.merchant AS merchant, a.amount AS amount, a.expires_at AS expiresAt,
   a.mandate_id AS mandateId,
   (SELECT group_concat(c.amount) FROM events c WHERE c.kind = 'Captured' AND c.hold_id = a.hold_id) AS captures
 FROM events a
 WHERE a.kind = 'HoldAuthorized'
-  AND NOT EXISTS (SELECT 1 FROM events r WHERE r.kind = 'Released' AND r.hold_id = a.hold_id)`;
+  AND NOT EXISTS (SELECT 1 FROM events r WHERE r.kind = 'Released' AND r.hold_id = a.hold_id)
+  AND NOT EXISTS (${FULLY_CAPTURED} AND c.hold_id = a.hold_id)`;
 
 type Row = Record<string, string | number | null>;
 
@@ -125,6 +131,7 @@ export function openStore(file: string, scope: string) {
   const countStmt = db.prepare(`SELECT
     (SELECT count(*) FROM events WHERE kind = 'HoldAuthorized') AS holds,
     (SELECT count(*) FROM events WHERE kind = 'Released') AS released,
+    (SELECT count(*) FROM (${FULLY_CAPTURED})) AS fullyCaptured,
     (SELECT count(*) FROM events WHERE kind = 'Captured') AS captures,
     (SELECT count(*) FROM events WHERE kind = 'Released' AND json_extract(data, '$.expired') = 1) AS expired,
     (SELECT count(*) FROM events WHERE kind = 'MandateRegistered') AS mandates`);
@@ -143,7 +150,7 @@ export function openStore(file: string, scope: string) {
       const c = countStmt.get() as Record<string, number>;
       return {
         holds: c.holds!,
-        open: c.holds! - c.released!,
+        open: c.holds! - c.released! - c.fullyCaptured!,
         captures: c.captures!,
         releasedOnExpiry: c.expired!,
         mandates: c.mandates!,

@@ -15,8 +15,8 @@ const authorized = (block: number, hold: number, expiresAt: number, amount = 1_0
   encodeLog(block, 0, "HoldAuthorized", {
     holdId: id(hold), payer: PAYER, merchant: MERCHANT, merchantRef: id(900 + hold), amount, expiresAt: BigInt(expiresAt), mandateId: ZERO,
   });
-const captured = (block: number, hold: number, amount: bigint) =>
-  encodeLog(block, 1, "Captured", { holdId: id(hold), amount, itemsHash: id(77), totalCaptured: amount });
+const captured = (block: number, hold: number, amount: bigint, totalCaptured = amount) =>
+  encodeLog(block, 1, "Captured", { holdId: id(hold), amount, itemsHash: id(77), totalCaptured });
 const released = (block: number, hold: number, expired: boolean) =>
   encodeLog(block, 2, "Released", { holdId: id(hold), payer: PAYER, amount: 1n, expired });
 
@@ -97,6 +97,20 @@ describe("indexer", () => {
     expect(store.holdEvents(id(1)).map((e) => e.kind)).toEqual(["HoldAuthorized", "Captured", "Released"]);
     expect(store.recent(2).map((e) => [e.kind, e.blockNumber])).toEqual([["Released", 17], ["Released", 16]]);
     expect(store.recent(1)[0]!.blockTime).toBe(1_800_000_000 + 17 * 2);
+  });
+
+  it("closes a hold captured in full, which emits no Released event", async () => {
+    const { chain, store, indexer } = setup();
+    chain.add(authorized(12, 1, 1000));
+    chain.add(authorized(13, 2, 1000));
+    chain.add(captured(14, 1, 400_000n));
+    chain.add(captured(15, 1, 600_000n, 1_000_000n));
+    chain.add(captured(16, 2, 999_999n));
+    chain.head = 30;
+    await indexer.poll();
+    expect(store.openHolds().map((h) => h.holdId)).toEqual([id(2)]);
+    expect(store.expiredOpen(5000).map((h) => h.holdId)).toEqual([id(2)]);
+    expect(store.counts()).toMatchObject({ holds: 2, open: 1, captures: 3 });
   });
 
   it("starts empty when opened for another deployment", async () => {
