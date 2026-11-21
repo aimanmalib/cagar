@@ -167,6 +167,25 @@ with the guard off, the contract refuses the same merchant (`MerchantNotAllowed`
 2.00 (`BadQuoteSig`: the change voids the merchant's signature) in simulation; the blocked runs send nothing and move
 no tUSD8.
 
+## MCP server (local, 2026-11-21)
+
+`pnpm exec vitest run packages/cagar-mcp` (fake chain and API, real signatures, the official MCP client): 12 tests pass.
+They cover `place_hold` signing the merchant's quote unchanged (the agent recovered from the `HoldRequest` signature,
+deadline = chain time + `requestSeconds`), relayed and booked, with no key or signature in the result; the contract's
+named revert passed through with nothing booked; a quote for another vault refused before signing; a reverted
+transaction, an unknown merchant, a failed booking after the hold (hold id kept), a missing or malformed mandate id;
+`hold_status` and `mandate_info` (open exposure and what is still free before and after a hold, unknown ids). Over the
+protocol: exactly three tools, `place_hold` takes only `merchantId` and `mandateId`, refusals flagged `isError`; the
+stdio binary without its variables exits 1, names the variable on stderr, writes nothing to stdout and never echoes the
+key. With the vault check removed from `place_hold`, 1 test fails.
+
+`server/src/mcp-smoke.ts` on an empty anvil chain (also run by every gate run, after the agent smoke): the Cagar server
+on 127.0.0.1, the MCP binary spawned over stdio and driven by the official client. The demo owner registers a mandate
+for the agent through the relayer; `mandate_info` shows this server's agent and nothing held; `place_hold` for the
+merchant in the mandate books a 1 tUSD8 hold (legacy transaction paid by the relayer; the owner's balance down by
+exactly the hold); `hold_status` reads it back open under the mandate; `place_hold` for the merchant outside the mandate
+returns `isError` with `MerchantNotAllowed` from the contract, and no tUSD8 moves. 27 s wall time.
+
 ## H3 — Injection drill, real model on a local fork of Aevum (draft, 2026-11-21)
 
 `server/src/drill.ts` (ADR 0017; `make fork`, `make deploy-fork`, `make drill`) on a fork of Aevum testnet with the

@@ -98,7 +98,7 @@ coverage_check() {
   done
 }
 
-# Cycle (a), the relayer smoke, the worker smoke, the agent smoke and the API cycles end to end on a throwaway anvil chain (MockUSD8): deploy with config/cagar.json, then authorize,
+# Cycle (a), the relayer smoke, the worker smoke, the agent smoke, the MCP smoke and the API cycles end to end on a throwaway anvil chain (MockUSD8): deploy with config/cagar.json, then authorize,
 # capture twice and release through the TypeScript script, which checks every balance on chain (ADR 0006).
 cycle_local() {
   local port rpc
@@ -127,6 +127,11 @@ cycle_local() {
   pnpm --filter @cagar/server agent-smoke --network anvil --rpc "$rpc" \
     --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/agent-smoke.json" || fail "agent smoke on anvil"
   grep -q '"ok": true' "$LOG_DIR/agent-smoke.json" || fail "agent smoke did not report ok"
+  # MCP server binary over stdio with the official client, against the real relayer and 402 API on 127.0.0.1:
+  # mandate_info, a booked place_hold, hold_status, and the contract refusing a merchant outside the mandate (ADR 0018).
+  pnpm --filter @cagar/server mcp-smoke --network anvil --rpc "$rpc" \
+    --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/mcp-smoke.json" >/dev/null || fail "MCP smoke on anvil"
+  grep -q '"ok": true' "$LOG_DIR/mcp-smoke.json" || fail "MCP smoke did not report ok"
   # Injection drill with the scripted model: every variant of config/drill.json, guard on and off, each under a fresh
   # mandate; no tUSD8 may move outside a mandate (ADR 0017). The real-model drill runs on the fork by hand.
   pnpm --filter @cagar/server drill --network anvil --llm scripted --rpc "$rpc" \

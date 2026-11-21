@@ -29,3 +29,9 @@ make fork                 # terminal 1: local copy of Aevum testnet on 127.0.0.1
 make deploy-fork          # terminal 2: deploy the three contracts and register the demo merchants
 make cycle-a              # authorize 1.00 (gasless for the guest), capture 0.15 and 0.20, release the rest
 ```
+
+## Hold from any MCP client
+
+`packages/cagar-mcp` is a stdio MCP server with three tools, `place_hold`, `hold_status` and `mandate_info`. It holds
+the agent key, takes only a merchant id from the model and leaves every limit to the contract. Setup:
+[packages/cagar-mcp/README.md](packages/cagar-mcp/README.md).

@@ -11,6 +11,7 @@
   "scripts": {
     "agent-smoke": "tsx --env-file-if-exists=../.env src/agent-smoke.ts",
     "drill": "tsx --env-file-if-exists=../.env src/drill.ts",
+    "mcp-smoke": "tsx --env-file-if-exists=../.env src/mcp-smoke.ts",
     "relay-smoke": "tsx --env-file-if-exists=../.env src/relay-smoke.ts",
     "typecheck": "tsc --noEmit",
     "worker-smoke": "tsx --env-file-if-exists=../.env src/worker-smoke.ts"
@@ -21,6 +22,7 @@
     "viem": "2.57.12"
   },
   "devDependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
     "@types/node": "22.20.5",
     "tsx": "4.23.15",
     "typescript": "5.9.3"
