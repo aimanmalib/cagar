@@ -77,6 +77,7 @@ curl -fsS -m 5 "$URL/api/status" 2>/dev/null | grep '"indexer":"ok"' >/dev/null 
 
 if [ "$CHECK" = 1 ]; then
   code=$(curl -sS -o /dev/null -w '%{http_code}' -m 30 "$URL/")
+  docker logs "$NAME" 2>&1 | grep -E '^\[demo\]|tUSD8 balance' || true
   say "GET / -> $code"
   [ "$code" = 200 ] || { docker logs --tail 40 "$NAME" >&2; die "GET / returned $code"; }
   say "check passed; removing the container"

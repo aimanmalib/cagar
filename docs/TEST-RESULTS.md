@@ -186,6 +186,14 @@ merchant in the mandate books a 1 tUSD8 hold (legacy transaction paid by the rel
 exactly the hold); `hold_status` reads it back open under the mandate; `place_hold` for the merchant outside the mandate
 returns `isError` with `MerchantNotAllowed` from the contract, and no tUSD8 moves. 27 s wall time.
 
+## One-command demo (local, 2026-11-21)
+
+From a fresh `git clone` of the repository (submodules fetched), image built from the `Dockerfile` (2.41 GB,
+linux/amd64), then `CAGAR_DEMO_IMAGE=<that image> bash demo/run.sh --check`: anvil forked Aevum testnet as chain
+440050, Cagar deployed, demo guest and demo owner funded with tUSD8 on the fork, app and indexer ready, `GET /` = 200;
+20 s from `docker run` to the check passing. The same script without `--check`, stopped with SIGINT after 45 s: no
+`cagar-demo` container left (`docker ps -a`). The image build itself took 2 min 22 s on a remote builder.
+
 ## H3 — Injection drill, real model on a local fork of Aevum (draft, 2026-11-21)
 
 `server/src/drill.ts` (ADR 0017; `make fork`, `make deploy-fork`, `make drill`) on a fork of Aevum testnet with the

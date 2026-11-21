@@ -19,6 +19,16 @@ pnpm install
 bash scripts/gerbang-ujian.sh   # build, Shanghai check, unit + fork tests, types, cycle (a) on anvil, secret scan
 ```
 
+## Run the demo with Docker only
+
+```bash
+git clone --recursive <this repository> && cd cagar
+bash demo/run.sh          # builds the image, forks Aevum testnet locally, deploys, serves http://127.0.0.1:3000
+```
+
+No wallet, key or token: the demo guest and demo owner are funded on the local fork. Ctrl+C stops and removes
+everything. Details in [ADR 0019](docs/decisions/0019-one-command-demo.md).
+
 ## Run a guest hold cycle on a local fork
 
 No wallet or funds needed: a fork of Aevum testnet with the real tUSD8 and anvil's public test accounts.
