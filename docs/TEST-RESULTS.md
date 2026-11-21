@@ -56,6 +56,41 @@ In-app run: `next start` with `CAGAR_WORKER=on` against anvil. A demo hold throu
 appeared in `GET /api/activity` after 2 mined blocks; after chain time moved past expiry the in-process keeper released
 it, visible in `/api/activity` (`releasedOnExpiry: 1`) **66 s** later (keeper interval 60 s). H6 on Aevum is measured in U1.
 
+## SDK and the 402 booking API (local, 2026-11-21)
+
+`pnpm exec vitest run packages/cagar-sdk server/src/merchant server/src/http`: 25 tests in 4 files pass. They cover
+`quoteHashOf` against the HoldQuote struct hash written out by hand, quote signatures recovering to the signer and
+breaking when any term or the chain changes, the guest EIP-3009 signature and the agent `HoldRequest` recovering to
+their signers, quote JSON round trips and refusals, receipts (a changed label, a changed line amount or a wrong total
+is refused), the client (402 read as an offer, `X-Cagar-Hold` sent, refusals carrying code and contract error), the
+booking API (402 signed by the merchant's quote signer, a fresh `merchantRef` per quote, a hold booked only when open,
+for this merchant, large enough and not about to expire, otherwise a fresh 402 with the reason; unknown merchant 404,
+missing quote key 503, malformed hold id 400, per-IP limit 429) and the HTTP routes (413/400/404/503 before any part
+runs, the same routes over `node:http`). With the merchant check or the amount check removed from
+`server/src/merchant/book.ts`, one test fails each.
+
+`scripts/cycle-api.ts a b` on a local fork of Aevum testnet (real tUSD8, `make fork` + `make deploy-fork`, chain 440050),
+server side in-process behind the app's routes, SDK as the only client; 81 s for both cycles. It also runs in every
+gate run on anvil.
+
+| Cycle | Step | Amount (tUSD8) | Fork tx |
+|---|---|---|---|
+| (a) | 402 quote → guest signature → `authorizeWithReceive` (relayer) → booked with `X-Cagar-Hold` | 1.00 | `0x689b3e8c…14546b` |
+| (a) | Capture 1: Late check-out (itemsHash `0x6a5405…0cc8`) | 0.15 | `0x082f28e7…a116c8` |
+| (a) | Capture 2: Extra cleaning (itemsHash `0xcc5b70…9524`) | 0.20 | `0xeb0d6820…d1bca` |
+| (a) | Release to guest | 0.65 | `0x82015e7c…379913` |
+| (b) | 402 quote → guest signature → `authorizeWithReceive` (relayer) → booked | 1.00 | `0xfd5f0690…eed100` |
+| (b) | Expiry; the in-process keeper's `releaseExpired` (relayer) | 1.00 back | `0x4699f2da…24d2` |
+
+The same command with `--app` against `next start` (`CAGAR_WORKER=on`, same fork and deployment) passed both cycles
+in 63 s through the Next routes: authorize `0x2ed35a32…455a01c` (a), authorize `0xb03fc818…078683` and keeper release
+`0x93d2180b…6b50` (b).
+
+Checked on every run: the 402 names this vault and chain and is signed by the configured `quoteSigner`; the SDK's
+`quoteHashOf`, `holdIdOf` and `authorizationNonce` equal the deployed contract's; the relayer's transactions are legacy
+and paid by the relayer; balances move exactly as receipted; each receipt matches its `Captured` event as read back from
+`GET /api/holds/<holdId>`; the booking route answers a fresh 402 (`reason: closed`) once the hold is closed.
+
 ## H1 — Contracts (local, 2026-11-20)
 
 Foundry 1.8.7, solc 0.8.24, `evm_version = "shanghai"`, commit with ADR 0005.

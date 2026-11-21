@@ -98,7 +98,7 @@ coverage_check() {
   done
 }
 
-# Cycle (a), the relayer smoke and the worker smoke end to end on a throwaway anvil chain (MockUSD8): deploy with config/cagar.json, then authorize,
+# Cycle (a), the relayer smoke, the worker smoke and the API cycles end to end on a throwaway anvil chain (MockUSD8): deploy with config/cagar.json, then authorize,
 # capture twice and release through the TypeScript script, which checks every balance on chain (ADR 0006).
 cycle_local() {
   local port rpc
@@ -122,6 +122,11 @@ cycle_local() {
   pnpm --filter @cagar/server worker-smoke --network anvil --rpc "$rpc" \
     --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/worker-smoke.json" || fail "worker smoke on anvil"
   grep -q '"ok": true' "$LOG_DIR/worker-smoke.json" || fail "worker smoke did not report ok"
+  # Cycles (a) and (b) through the HTTP API with the SDK as the only client: 402 quote, gasless hold, X-Cagar-Hold
+  # booking, receipts checked against the indexer, expiry released by the keeper (ADR 0010).
+  pnpm --filter @cagar/scripts cycle-api a b --network anvil --rpc "$rpc" \
+    --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/cycle-api.json" || fail "API cycles on anvil"
+  grep -q '"ok": true' "$LOG_DIR/cycle-api.json" || fail "API cycles did not report ok"
   kill "$ANVIL_PID" && wait "$ANVIL_PID" 2>/dev/null || true
   ANVIL_PID=
 }
