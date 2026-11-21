@@ -119,11 +119,23 @@ export function createRelayer(o: RelayerOptions) {
   }
 
   async function handle(action: Action | string, body: unknown, ctx: RelayContext): Promise<RelayResponse> {
-    const ip = ips.clientIp(ctx.headers, ctx.socketPeer);
+    return relay(action, body, ips.clientIp(ctx.headers, ctx.socketPeer));
+  }
+
+  /**
+   * The keeper's own call (ADR 0009): releaseExpired for one hold, with every check of `handle` except the
+   * per-IP limit, which is for visitors (the keeper has no IP and may release many holds in one round).
+   */
+  function releaseExpired(holdId: string): Promise<RelayResponse> {
+    return relay("release-expired", { holdId }, null);
+  }
+
+  /** `ip` null = in-process caller (keeper), not subject to the per-IP limit. */
+  async function relay(action: Action | string, body: unknown, ip: string | null): Promise<RelayResponse> {
     let key: string | undefined;
     try {
-      if (!perIp.take(`ip:${ip}`)) throw new RelayError(429, "rate_limited", "Too many requests. Wait a minute.");
-      const signedBody = action === "demo-authorize" ? await demoBody(body, ip) : body;
+      if (ip !== null && !perIp.take(`ip:${ip}`)) throw new RelayError(429, "rate_limited", "Too many requests. Wait a minute.");
+      const signedBody = action === "demo-authorize" ? await demoBody(body, ip ?? "keeper") : body;
       const call = parseSigned(action === "demo-authorize" ? "authorize" : action, signedBody, parseContext());
       if (!perPayer.take(`payer:${call.payer}`)) {
         throw new RelayError(429, "rate_limited", "Too many requests for this payer. Wait a minute.");
@@ -172,7 +184,7 @@ export function createRelayer(o: RelayerOptions) {
     };
   }
 
-  return { handle, info };
+  return { handle, releaseExpired, info };
 }
 
 export type Relayer = ReturnType<typeof createRelayer>;

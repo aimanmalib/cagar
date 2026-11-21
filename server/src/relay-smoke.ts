@@ -11,59 +11,16 @@
  * Prints addresses, amounts and tx hashes only. Exits non-zero on any mismatch.
  */
 import { writeFileSync } from "node:fs";
-import { parseArgs } from "node:util";
-import { createTestClient, http, parseUnits, type Hash, type Hex } from "viem";
-import { signerFor } from "../../scripts/lib/accounts";
-import { clientsFor, requireChain, topUpLocal } from "../../scripts/lib/chain";
-import { loadConfig, networkByName, readDeployment } from "../../scripts/lib/config";
+import type { Hash, Hex } from "viem";
 import { HoldStatus, erc20Abi, holdVaultAbi } from "../../scripts/lib/holds";
-import { viemChain } from "./relayer/chain";
-import { createRelayer } from "./relayer/relayer";
+import { check, smokeArgs, smokeSetup } from "./smoke-lib";
 
-const { values } = parseArgs({
-  options: { network: { type: "string", default: "anvil" }, rpc: { type: "string" }, deployment: { type: "string" }, out: { type: "string" } },
-});
-
-function check(ok: boolean, what: string): void {
-  if (!ok) throw new Error(`check failed: ${what}`);
-}
+const values = smokeArgs();
 
 async function main(): Promise<void> {
-  const config = loadConfig();
-  const configured = networkByName(config, values.network!);
-  check(configured.local, "relay-smoke runs on local chains only");
-  const net = values.rpc ? { ...configured, rpc: values.rpc } : configured;
-  check(Boolean(values.deployment), "--deployment is required");
-  const dep = readDeployment(values.deployment!);
-  const { chain, publicClient, wallet } = clientsFor(net);
-  await requireChain(publicClient, net);
-  const set = net.addressSet;
-  const relayerAccount = signerFor(net, config.accounts.relayer[set], config.accounts.relayer.env);
-  const guest = signerFor(net, config.accounts.demoGuest[set], config.accounts.demoGuest.env);
-  const amount = parseUnits(config.guestHold.amount, config.token.decimals);
-  await topUpLocal(net, dep.tusd8, guest.address, amount * 2n, relayerAccount);
-
-  const block = await publicClient.getBlock();
-  // The relayer's clock follows the chain, so earlier runs that moved anvil's time forward do not matter.
-  let chainNowMs = Number(block.timestamp) * 1000;
-  const relayer = createRelayer({
-    config,
-    addressSet: set,
-    deployment: dep,
-    chain: viemChain(publicClient, wallet(relayerAccount), relayerAccount),
-    demoGuest: guest,
-    now: () => chainNowMs,
-  });
-  const ctx = { headers: new Headers({ "x-forwarded-for": "203.0.113.7" }) };
+  const { config, net, dep, publicClient, relayer, relayerAccount, guest, amount, ctx, elapse, mined } = await smokeSetup(values);
   const balance = () => publicClient.readContract({ address: dep.tusd8, abi: erc20Abi, functionName: "balanceOf", args: [guest.address] });
   const holdOf = (holdId: Hex) => publicClient.readContract({ address: dep.holdVault, abi: holdVaultAbi, functionName: "holdOf", args: [holdId] });
-  const mined = async (hash: Hash, what: string) => {
-    const receipt = await publicClient.waitForTransactionReceipt({ hash });
-    check(receipt.status === "success", `${what} succeeded`);
-    check(receipt.type === "legacy", `${what} is a legacy transaction (got ${receipt.type})`);
-    check(receipt.from.toLowerCase() === relayerAccount.address.toLowerCase(), `${what} was paid by the relayer`);
-    return receipt;
-  };
 
   const guestBefore = await balance();
   const guestGasBefore = await publicClient.getTransactionCount({ address: guest.address });
@@ -83,10 +40,7 @@ async function main(): Promise<void> {
   check(early.status === 422 && early.body.revert === "HoldNotExpired", `early release refused by name (${JSON.stringify(early.body)})`);
   console.log("early release-expired refused: HoldNotExpired (no transaction)");
 
-  const test = createTestClient({ chain, mode: "anvil", transport: http(net.rpc) });
-  await test.increaseTime({ seconds: config.guestHold.holdSeconds + 1 });
-  await test.mine({ blocks: 1 });
-  chainNowMs = Number((await publicClient.getBlock()).timestamp) * 1000;
+  await elapse(config.guestHold.holdSeconds + 1);
   const released = await relayer.handle("release-expired", { holdId }, ctx);
   check(released.status === 200, `expired release accepted (${JSON.stringify(released.body)})`);
   const releaseHash = released.body.hash as Hash;

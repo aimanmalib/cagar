@@ -4,13 +4,14 @@
   "private": true,
   "license": "MIT",
   "type": "module",
-  "description": "Server-side Cagar code with no web framework in it: the gasless relayer (ADR 0008).",
+  "description": "Server-side Cagar code with no web framework in it: the gasless relayer (ADR 0008), the indexer and the keeper (ADR 0009).",
   "exports": {
     ".": "./src/index.ts"
   },
   "scripts": {
     "relay-smoke": "tsx --env-file-if-exists=../.env src/relay-smoke.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "worker-smoke": "tsx --env-file-if-exists=../.env src/worker-smoke.ts"
   },
   "dependencies": {
     "viem": "2.57.12"

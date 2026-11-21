@@ -93,6 +93,20 @@ describe("relayer", () => {
     expect(statuses[5]).toBe(429);
   });
 
+  it("lets the keeper release past a used-up per-IP budget, with the same idempotency", async () => {
+    const s = setup();
+    const noIp = { headers: new Headers() };
+    for (let i = 0; i < 5; i++) expect((await s.relayer.handle("release-expired", {}, noIp)).status).toBe(400);
+    expect((await s.relayer.handle("release-expired", {}, noIp)).status).toBe(429);
+    const holdId = `0x${"ab".repeat(32)}`;
+    const first = await s.relayer.releaseExpired(holdId);
+    expect(first).toMatchObject({ status: 200, body: { action: "release-expired", holdId } });
+    const again = await s.relayer.releaseExpired(holdId);
+    expect(again.body).toMatchObject({ replayed: true, hash: first.body.hash });
+    expect(s.fake.sent).toHaveLength(1);
+    expect((await s.relayer.releaseExpired("0x12")).status).toBe(400);
+  });
+
   it("gives each visitor behind Cloudflare their own per-IP budget", async () => {
     const s = setup();
     for (let i = 0; i < 4; i++) {

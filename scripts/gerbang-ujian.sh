@@ -98,7 +98,7 @@ coverage_check() {
   done
 }
 
-# Cycle (a) and the relayer smoke end to end on a throwaway anvil chain (MockUSD8): deploy with config/cagar.json, then authorize,
+# Cycle (a), the relayer smoke and the worker smoke end to end on a throwaway anvil chain (MockUSD8): deploy with config/cagar.json, then authorize,
 # capture twice and release through the TypeScript script, which checks every balance on chain (ADR 0006).
 cycle_local() {
   local port rpc
@@ -118,6 +118,10 @@ cycle_local() {
   pnpm --filter @cagar/server relay-smoke --network anvil --rpc "$rpc" \
     --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/relay-smoke.json" || fail "relay smoke on anvil"
   grep -q '"ok": true' "$LOG_DIR/relay-smoke.json" || fail "relay smoke did not report ok"
+  # Indexer + keeper on the same chain: the hold is indexed after confirmations, the keeper releases it on expiry (ADR 0009).
+  pnpm --filter @cagar/server worker-smoke --network anvil --rpc "$rpc" \
+    --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/worker-smoke.json" || fail "worker smoke on anvil"
+  grep -q '"ok": true' "$LOG_DIR/worker-smoke.json" || fail "worker smoke did not report ok"
   kill "$ANVIL_PID" && wait "$ANVIL_PID" 2>/dev/null || true
   ANVIL_PID=
 }
