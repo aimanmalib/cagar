@@ -75,3 +75,13 @@ export function holdGet(holdId: string, getStore: () => Store): Response {
   const events = store.holdEvents(holdId.toLowerCase() as `0x${string}`);
   return events.length === 0 ? json({ ok: false, error: "not_found", message: "No indexed hold with this id." }, 404) : json({ holdId, events });
 }
+
+/** GET /api/status: is the RPC answering and is the indexer keeping up (the banner on every page, ADR 0011). */
+export async function statusGet(getStatus: () => Promise<unknown>): Promise<Response> {
+  try {
+    return json(await getStatus());
+  } catch (e) {
+    console.error("[status] not configured:", e instanceof Error ? e.message : e);
+    return unavailable("Status");
+  }
+}

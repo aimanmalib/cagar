@@ -34,6 +34,18 @@ describe("config/cagar.json", () => {
     expect(validateConfig(missing as CagarConfig).join()).toMatch(/relayer block is missing/);
   });
 
+  it("rejects a web block the app cannot use", () => {
+    const c = clone();
+    c.web.judgeListing = "no-such-stay";
+    c.web.statusPollSeconds = 0;
+    const problems = validateConfig(c).join("\n");
+    expect(problems).toMatch(/judgeListing must be a merchant id/);
+    expect(problems).toMatch(/web.statusPollSeconds/);
+    const missing = clone() as Partial<CagarConfig>;
+    delete missing.web;
+    expect(validateConfig(missing as CagarConfig).join()).toMatch(/web block is missing/);
+  });
+
   it("rejects indexer and keeper values the polling loop cannot use", () => {
     const c = clone();
     c.indexer.pollSeconds = 0;

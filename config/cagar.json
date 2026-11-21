@@ -152,6 +152,15 @@
     "minRemainingSeconds": 60,
     "perIpPerMinute": 20
   },
+  "web": {
+    "$comment": "Web app (ADR 0011). judgeListing = the stay the judge path on / opens; repoUrl = where the source link points. statusPollSeconds = how often the RPC banner asks /api/status; rpcTimeoutMs = how long the server waits for eth_blockNumber before calling the RPC down; indexerLagBlocks = how far the indexer may trail the chain head before the banner says activity is behind. activityPollSeconds = how often / refreshes the live counts.",
+    "judgeListing": "seri-pantai",
+    "repoUrl": "https://github.com/aimanmalib/cagar",
+    "statusPollSeconds": 15,
+    "rpcTimeoutMs": 4000,
+    "indexerLagBlocks": 60,
+    "activityPollSeconds": 5
+  },
   "relayer": {
     "$comment": "Gasless relayer limits (ADR 0008). cloudflareRanges = https://www.cloudflare.com/ips-v4 and /ips-v6 (fetched 2026-11-21): cf-connecting-ip is trusted only when the peer is one of them. trustedProxyHops = our own proxies in front of the app that append to X-Forwarded-For (traefik = 1; 0 = no proxy).",
     "perIpPerMinute": 10,

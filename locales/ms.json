@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "title": "Cagar: pegang deposit, caj yang terhutang",
+    "description": "Pra-kebenaran gaya kad untuk tUSD8 di QDay Aevum testnet: hold tanpa gas, caj berbutir, baki pulang sendiri, dan mandat hold sahaja untuk ejen AI."
+  },
+  "nav": {
+    "home": "Laluan juri",
+    "docs": "Dokumentasi",
+    "main": "Utama",
+    "source": "Kod sumber",
+    "language": "Bahasa",
+    "skip": "Langkau ke kandungan"
+  },
+  "lang": {
+    "en": "EN",
+    "ms": "BM",
+    "enName": "English",
+    "msName": "Bahasa Melayu"
+  },
+  "banner": {
+    "rpcDown": "RPC Aevum tidak menjawab. Langkah on-chain akan gagal sehingga ia pulih. Halaman ini menyemak semula setiap {seconds} saat.",
+    "indexerBehind": "Aktiviti ketinggalan {blocks} blok di belakang rantaian. Hold baharu mungkin lambat sedikit muncul."
+  },
+  "home": {
+    "title": "Pegang deposit. Caj yang terhutang. Bakinya pulang sendiri.",
+    "lede": "Cagar membawa pra-kebenaran gaya kad kepada tUSD8 di QDay Aevum testnet. Tetamu menandatangan sekali tanpa membayar gas, tuan rumah yang disahkan mengecaj jumlah sebenar dengan resit berbutir, dan apa yang tidak dicaj pulang apabila tempoh hold tamat.",
+    "slip": {
+      "label": "Penginapan di {merchant}",
+      "held": "Dipegang",
+      "charged": "Dicaj",
+      "returns": "Pulang sendiri",
+      "returnsWhen": "apabila hold tamat, tanpa perlu diminta",
+      "caption": "Contoh dengan amaun demo. Di testnet hold demo bertahan {minutes} minit; penginapan sebenar akan dipegang {days} hari."
+    },
+    "guide": {
+      "title": "Menilai dalam lima minit",
+      "show": "Tunjuk panduan",
+      "hide": "Sembunyi panduan",
+      "noWallet": "Anda tidak perlu dompet. Setiap langkah boleh guna akaun demo, dan relayer membayar gas.",
+      "proof": "Setiap langkah berakhir dengan transaksi sebenar di Aevum testnet yang boleh anda buka.",
+      "counts": "Kiraan di bawah datang dari pengindeks, jadi anda boleh lihat tindakan anda sendiri masuk.",
+      "order": "Ikut turutan: tuan rumah dalam langkah 2 mengecaj hold yang anda letak dalam langkah 1."
+    },
+    "steps": {
+      "title": "Tiga langkah",
+      "guest": {
+        "title": "Letak deposit sebagai tetamu",
+        "body": "Benarkan hold {amount} {symbol} di {merchant} dengan satu tandatangan tanpa gas. Wang kekal dalam kontrak, bukan pada tuan rumah.",
+        "cta": "Buka penginapan"
+      },
+      "host": {
+        "title": "Caj sebagai tuan rumah",
+        "body": "Caj butiran satu demi satu, tidak pernah melebihi jumlah yang dipegang, kemudian lepaskan bakinya kepada tetamu.",
+        "cta": "Buka papan tuan rumah"
+      },
+      "agent": {
+        "title": "Biar ejen menempah dalam mandat",
+        "body": "Beri ejen AI mandat hold sahaja, kemudian anggap modelnya sudah dikompromi. Ia boleh mengunci paling banyak {maxPerHold} {symbol} setiap penginapan untuk tempoh terhad, dan ia tidak boleh membayar sesiapa.",
+        "cta": "Buka konsol ejen"
+      }
+    },
+    "tagline": "Ejen tidak patut membayar. Ejen patut membenarkan.",
+    "counts": {
+      "title": "Di rantaian setakat ini",
+      "holds": "Hold diletak",
+      "open": "Terbuka sekarang",
+      "captures": "Caj",
+      "releasedOnExpiry": "Pulang bila tamat",
+      "mandates": "Mandat ejen",
+      "indexed": "Dibaca dari rantaian hingga blok {block}.",
+      "loading": "Membaca pengindeks…",
+      "off": "Kiraan muncul sebaik pengindeks berjalan di pelayan ini."
+    }
+  },
+  "docs": {
+    "title": "Cara Cagar berfungsi",
+    "lede": "Hold ialah janji yang disandarkan tUSD8 yang dikunci: tuan rumah boleh mengecaj hingga jumlah yang dipegang, dan hanya untuk tempoh terhad.",
+    "lifecycle": {
+      "title": "Kitaran hidup hold",
+      "authorize": "Benarkan",
+      "authorizeBody": "Tetamu menandatangan kebenaran EIP-3009. Relayer menghantarnya, tUSD8 masuk ke vault, dan hold merekod peniaga, amaun dan tarikh tamat.",
+      "capture": "Caj",
+      "captureBody": "Peniaga mengecaj sebahagian hold dengan senarai butiran. Kontrak menyimpan cincangan butiran itu, jadi sesiapa boleh menyemak resit kemudian. Caj boleh dibuat beberapa kali, tidak pernah melebihi jumlah yang dipegang.",
+      "release": "Lepas",
+      "releaseBody": "Peniaga boleh memulangkan baki lebih awal.",
+      "expiry": "Tamat",
+      "expiryBody": "Selepas tarikh tamat sesiapa boleh memanggil releaseExpired, dan baki pulang kepada pembayar. Penjaga di pelayan ini melakukannya dalam beberapa minit."
+    },
+    "mandates": {
+      "title": "Mandat ejen",
+      "body": "Pemilik menandatangan mandat EIP-712 untuk kunci ejen. Ejen boleh meletak hold di peniaga yang disenaraikan dalam had di bawah. Ia tidak boleh mengecaj, memindah atau meluluskan apa-apa, dan menarik balik mandat menghentikannya serta-merta.",
+      "maxPerHold": "Paling banyak setiap hold",
+      "maxOpenExposure": "Paling banyak dipegang serentak",
+      "maxHoldHours": "Hold paling lama",
+      "validDays": "Mandat sah selama",
+      "hours": "{n} jam",
+      "days": "{n} hari"
+    },
+    "api": {
+      "title": "API tempahan, gaya x402",
+      "body": "Peniaga menjawab tempahan tanpa hold dengan HTTP 402 dan sebut harga hold bertandatangan. Klien meletak hold dan bertanya semula dengan pengepala X-Cagar-Hold. Ini mengikut bentuk x402; ia bukan dakwaan pematuhan x402."
+    },
+    "sdk": {
+      "title": "Guna semula",
+      "body": "SDK TypeScript dalam packages/cagar-sdk mengandungi ABI, data bertaip untuk ditandatangan dan klien API kecil. Kontrak dan SDK berlesen MIT."
+    },
+    "network": {
+      "title": "Rangkaian dan kontrak",
+      "name": "Rangkaian",
+      "chainId": "ID rantaian",
+      "token": "Token",
+      "holdVault": "HoldVault",
+      "mandateBook": "MandateBook",
+      "merchantRegistry": "MerchantRegistry",
+      "explorer": "Penjelajah",
+      "notDeployed": "Belum dideploy di rangkaian ini.",
+      "noNetwork": "Pelayan ini tidak disambung ke mana-mana rangkaian.",
+      "none": "Tiada (rantaian tempatan)"
+    },
+    "limits": {
+      "title": "Had demo ini",
+      "testnet": "Token ujian sahaja. Tiada apa-apa di sini bernilai sebenar.",
+      "duration": "Hold demo bertahan {minutes} minit supaya anda dapat melihat pelepasan berlaku. Penginapan sebenar akan dipegang {days} hari.",
+      "noRefund": "Wang yang sudah dicaj tidak dipulangkan melalui Cagar. Pertikaian dan hold tambahan di luar skop.",
+      "immutable": "Kontrak tidak boleh dinaik taraf. Pembaikan bermakna deploy baharu dan alamat baharu."
+    }
+  },
+  "notFound": {
+    "title": "Halaman ini tiada",
+    "body": "Alamatnya mungkin tersalah taip, atau bahagian aplikasi ini belum dibina.",
+    "cta": "Kembali ke laluan juri"
+  },
+  "footer": {
+    "built": "Dibina untuk Aevum Builder Challenge #1 di QDay Aevum testnet.",
+    "license": "Berlesen MIT.",
+    "testnet": "Token ujian sahaja."
+  }
+}

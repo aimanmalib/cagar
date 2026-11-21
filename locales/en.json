@@ -1,0 +1,138 @@
+{
+  "meta": {
+    "title": "Cagar: hold the deposit, charge what's owed",
+    "description": "Card-style pre-authorization for tUSD8 on QDay Aevum testnet: gasless holds, itemized captures, automatic release, and hold-only mandates for AI agents."
+  },
+  "nav": {
+    "home": "Judge path",
+    "docs": "Docs",
+    "main": "Main",
+    "source": "Source code",
+    "language": "Language",
+    "skip": "Skip to content"
+  },
+  "lang": {
+    "en": "EN",
+    "ms": "BM",
+    "enName": "English",
+    "msName": "Bahasa Melayu"
+  },
+  "banner": {
+    "rpcDown": "The Aevum RPC is not answering. On-chain steps will fail until it is back. This page checks again every {seconds} seconds.",
+    "indexerBehind": "Activity is {blocks} blocks behind the chain. New holds can take a moment to show up."
+  },
+  "home": {
+    "title": "Hold the deposit. Charge what's owed. The rest comes back by itself.",
+    "lede": "Cagar brings card-style pre-authorization to tUSD8 on QDay Aevum testnet. A guest signs once and pays no gas, a verified host captures the real charges with an itemized receipt, and whatever is not captured returns when the hold expires.",
+    "slip": {
+      "label": "A stay at {merchant}",
+      "held": "Held",
+      "charged": "Charged",
+      "returns": "Returns by itself",
+      "returnsWhen": "when the hold ends, no request needed",
+      "caption": "Example with the demo amounts. On the testnet a demo hold lasts {minutes} minutes; a real stay would hold for {days} days."
+    },
+    "guide": {
+      "title": "Judging this in five minutes",
+      "show": "Show the guide",
+      "hide": "Hide the guide",
+      "noWallet": "You don't need a wallet. Each step can use a demo account, and the relayer pays the gas.",
+      "proof": "Every step ends on a real transaction on Aevum testnet that you can open.",
+      "counts": "The counts at the bottom come from the indexer, so you can watch your own actions land.",
+      "order": "Go in order: the host in step 2 charges the hold you place in step 1."
+    },
+    "steps": {
+      "title": "Three steps",
+      "guest": {
+        "title": "Place a deposit as a guest",
+        "body": "Authorize a hold of {amount} {symbol} at {merchant} with one gasless signature. The money stays in the contract, not with the host.",
+        "cta": "Open the stay"
+      },
+      "host": {
+        "title": "Charge as the host",
+        "body": "Capture itemized charges, never more than what is held, then release the rest to the guest.",
+        "cta": "Open the host board"
+      },
+      "agent": {
+        "title": "Let an agent book inside a mandate",
+        "body": "Give an AI agent a hold-only mandate, then assume the model is compromised. It can lock at most {maxPerHold} {symbol} per stay for a limited time, and it can't pay anyone.",
+        "cta": "Open the agent console"
+      }
+    },
+    "tagline": "Agents shouldn't pay. They should authorize.",
+    "counts": {
+      "title": "On chain so far",
+      "holds": "Holds placed",
+      "open": "Open now",
+      "captures": "Captures",
+      "releasedOnExpiry": "Returned on expiry",
+      "mandates": "Agent mandates",
+      "indexed": "Read from the chain up to block {block}.",
+      "loading": "Reading the indexer…",
+      "off": "Counts show up once the indexer is running on this server."
+    }
+  },
+  "docs": {
+    "title": "How Cagar works",
+    "lede": "A hold is a promise backed by locked tUSD8: the host can charge up to the held amount, and only for a limited time.",
+    "lifecycle": {
+      "title": "The life of a hold",
+      "authorize": "Authorize",
+      "authorizeBody": "The guest signs an EIP-3009 authorization. The relayer submits it, the tUSD8 moves into the vault, and the hold records the merchant, the amount and the expiry.",
+      "capture": "Capture",
+      "captureBody": "The merchant charges part of the hold with a list of items. The contract stores a hash of the items, so anyone can check the receipt later. Several captures are allowed, never more than the amount held.",
+      "release": "Release",
+      "releaseBody": "The merchant can return the rest early.",
+      "expiry": "Expiry",
+      "expiryBody": "After the expiry anyone can call releaseExpired, and the remaining balance goes back to the payer. The keeper on this server does it within a couple of minutes."
+    },
+    "mandates": {
+      "title": "Agent mandates",
+      "body": "An owner signs an EIP-712 mandate for an agent key. The agent can place holds at listed merchants within the limits below. It can't capture, transfer or approve anything, and revoking the mandate stops it at once.",
+      "maxPerHold": "Most per hold",
+      "maxOpenExposure": "Most held at once",
+      "maxHoldHours": "Longest hold",
+      "validDays": "Mandate valid for",
+      "hours": "{n} hours",
+      "days": "{n} days"
+    },
+    "api": {
+      "title": "Booking API, x402-style",
+      "body": "A merchant answers a booking without a hold with HTTP 402 and a signed hold quote. The client places the hold and asks again with the X-Cagar-Hold header. This follows the shape of x402; it is not a claim of x402 compliance."
+    },
+    "sdk": {
+      "title": "Reuse it",
+      "body": "The TypeScript SDK in packages/cagar-sdk holds the ABIs, the typed data to sign and a small API client. The contracts and the SDK are MIT licensed."
+    },
+    "network": {
+      "title": "Network and contracts",
+      "name": "Network",
+      "chainId": "Chain ID",
+      "token": "Token",
+      "holdVault": "HoldVault",
+      "mandateBook": "MandateBook",
+      "merchantRegistry": "MerchantRegistry",
+      "explorer": "Explorer",
+      "notDeployed": "Not deployed on this network yet.",
+      "noNetwork": "This server is not connected to a network.",
+      "none": "None (local chain)"
+    },
+    "limits": {
+      "title": "Limits of this demo",
+      "testnet": "Test tokens only. Nothing here has real value.",
+      "duration": "Demo holds last {minutes} minutes so you can see the release happen. A real stay would hold for {days} days.",
+      "noRefund": "Money already captured is not refunded through Cagar. Disputes and incremental holds are out of scope.",
+      "immutable": "The contracts can't be upgraded. A fix means a new deployment and a new address."
+    }
+  },
+  "notFound": {
+    "title": "This page isn't here",
+    "body": "The address may be mistyped, or this part of the app isn't built yet.",
+    "cta": "Back to the judge path"
+  },
+  "footer": {
+    "built": "Built for Aevum Builder Challenge #1 on QDay Aevum testnet.",
+    "license": "MIT licensed.",
+    "testnet": "Test tokens only."
+  }
+}

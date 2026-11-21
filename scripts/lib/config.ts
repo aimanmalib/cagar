@@ -55,6 +55,17 @@ export interface CagarConfig {
   indexer: IndexerConfig;
   keeper: KeeperConfig;
   merchantApi: MerchantApiConfig;
+  web: WebConfig;
+}
+
+/** Web app settings (ADR 0011). Integers except judgeListing (a merchant id) and repoUrl. */
+export interface WebConfig {
+  judgeListing: string;
+  repoUrl: string;
+  statusPollSeconds: number;
+  rpcTimeoutMs: number;
+  indexerLagBlocks: number;
+  activityPollSeconds: number;
 }
 
 /** Indexer polling (ADR 0009). All values are integers. */
@@ -212,6 +223,11 @@ function validateWorker(c: CagarConfig): string[] {
   for (const key of ["quoteSeconds", "minRemainingSeconds", "perIpPerMinute"] as const) positive(`merchantApi.${key}`, m[key]);
   // A booking needs minRemainingSeconds left on the hold, so a fresh quoted hold must last longer than that.
   if (m.minRemainingSeconds >= c.guestHold.holdSeconds) problems.push("merchantApi.minRemainingSeconds must be below guestHold.holdSeconds");
+  const w = c.web;
+  if (!w) return [...problems, "web block is missing"];
+  for (const key of ["statusPollSeconds", "rpcTimeoutMs", "indexerLagBlocks", "activityPollSeconds"] as const) positive(`web.${key}`, w[key]);
+  if (typeof w.repoUrl !== "string" || !/^https:\/\/\S+$/.test(w.repoUrl)) problems.push("web.repoUrl must be an https URL");
+  if (!c.merchants.some((x) => x.id === w.judgeListing)) problems.push("web.judgeListing must be a merchant id");
   return problems;
 }
 
