@@ -42,7 +42,7 @@ group("isPublicAddress", () => {
 
 group("triage", () => {
   it("splits leaks from public addresses and never prints the value", () => {
-    const leak = finding("sk-ant-api03-not-a-real-key-but-shaped-like-one", "anthropic-api-key");
+    const leak = finding("fixture-value-for-the-triage-test", "anthropic-api-key");
     const { leaks, addresses } = triage([finding(ADDRESS), leak]);
     expect(addresses).toHaveLength(1);
     expect(leaks).toEqual([leak]);
