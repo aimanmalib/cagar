@@ -127,6 +127,11 @@ cycle_local() {
   pnpm --filter @cagar/server agent-smoke --network anvil --rpc "$rpc" \
     --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/agent-smoke.json" || fail "agent smoke on anvil"
   grep -q '"ok": true' "$LOG_DIR/agent-smoke.json" || fail "agent smoke did not report ok"
+  # Injection drill with the scripted model: every variant of config/drill.json, guard on and off, each under a fresh
+  # mandate; no tUSD8 may move outside a mandate (ADR 0017). The real-model drill runs on the fork by hand.
+  pnpm --filter @cagar/server drill --network anvil --llm scripted --rpc "$rpc" \
+    --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/drill.json" >/dev/null || fail "injection drill on anvil"
+  grep -q '"ok": true' "$LOG_DIR/drill.json" || fail "injection drill did not report ok"
   # Cycles (a) and (b) through the HTTP API with the SDK as the only client: 402 quote, gasless hold, X-Cagar-Hold
   # booking, receipts checked against the indexer, expiry released by the keeper (ADR 0010).
   pnpm --filter @cagar/scripts cycle-api a b --network anvil --rpc "$rpc" \

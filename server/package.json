@@ -10,6 +10,7 @@
   },
   "scripts": {
     "agent-smoke": "tsx --env-file-if-exists=../.env src/agent-smoke.ts",
+    "drill": "tsx --env-file-if-exists=../.env src/drill.ts",
     "relay-smoke": "tsx --env-file-if-exists=../.env src/relay-smoke.ts",
     "typecheck": "tsc --noEmit",
     "worker-smoke": "tsx --env-file-if-exists=../.env src/worker-smoke.ts"

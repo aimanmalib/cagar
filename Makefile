@@ -17,7 +17,7 @@ AMOUNT      ?= 100
 # `make fork` runs under its own chain ID so wallets and signatures never mix it up with the real testnet.
 FORK_CHAIN  := 440050
 
-.PHONY: help install build test test-quick coverage snapshot snapshot-check test-fork check anvil fork deploy-local deploy-fork deploy-aevum deploy-checkout-local cycle-a mint deal dev e2e
+.PHONY: help install build test test-quick coverage snapshot snapshot-check test-fork check anvil fork deploy-local deploy-fork deploy-aevum deploy-checkout-local cycle-a mint deal dev e2e drill
 
 help: ## Show this list
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  \033[36mmake %-14s\033[0m %s\n", $$1, $$2}'
@@ -114,6 +114,13 @@ deal: ## `make fork` only: give TO AMOUNT tUSD8 and 10 tQDAY for gas
 	@cast send $(TUSD8) "configureMinter(address,uint256)" $(TUSD8_MM) 1000000000000000 --from $(TUSD8_MM) --unlocked --rpc-url $(FORK_RPC) > /dev/null
 	@cast send $(TUSD8) "mint(address,uint256)" $(TO) $$(cast parse-units $(AMOUNT) 6) --from $(TUSD8_MM) --unlocked --rpc-url $(FORK_RPC) > /dev/null
 	@echo "tUSD8 balance of $(TO): $$(cast call $(TUSD8) 'balanceOf(address)(uint256)' $(TO) --rpc-url $(FORK_RPC))"
+
+DRILL_DEPLOYMENT ?= $(DEPLOYMENTS)/$(FORK_CHAIN).json
+DRILL_OUT ?= $(CURDIR)/state/runs/drill-fork.json
+drill: ## Injection drill with the real model on `make fork` after `make deploy-fork` (needs HACKATHON_ANTHROPIC_KEY)
+	@mkdir -p $(dir $(DRILL_OUT))
+	pnpm --filter @cagar/server drill --network fork --rpc $(FORK_RPC) --deployment $(DRILL_DEPLOYMENT) --out $(DRILL_OUT) \
+	  --transcripts $(basename $(DRILL_OUT))-transcripts.json
 
 e2e: ## Browser suite (Chromium 1440, WebKit iPhone 13, Chromium 320) on a throwaway chain; NETWORK=fork|anvil
 	bash scripts/e2e.sh --network $(NETWORK)
