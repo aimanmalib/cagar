@@ -37,6 +37,25 @@ check removed from `server/src/relayer/ip.ts`, 3 of these tests fail.
 | `release-expired` after the hold length (chain time moved forward) | mined; hold closed; guest balance back to its start |
 | Same `release-expired` again | first hash returned with `replayed: true`, nothing sent |
 
+## Indexer and keeper (local, 2026-11-21)
+
+`pnpm exec vitest run server/src/indexer server/src/keeper server/src/worker.test.ts` (fake chain, frozen values): 12 tests
+pass. They cover chunked reads (every `eth_getLogs` range ≤ `chunkBlocks`, each chunk overlapping the last), nothing
+stored before `confirmations`, a reorg inside the rescan window (dropped hold removed, replacement kept), open/expired
+holds and counts from events, a store reset when the deployment changes, the keeper releasing only holds past expiry by
+chain time, replays and `HoldClosed` counted as done, one alert after 3 failed rounds in a row (and again only after a
+good round), and the worker loop timing. With the rescan window removed from `server/src/indexer/indexer.ts` the reorg
+test fails; with the alert sent on every failed round past the threshold the alert test fails.
+
+`server/src/worker-smoke.ts` on an empty anvil chain (also run by every gate run, after the relayer smoke): demo hold
+indexed as open after 2 confirmations; keeper sends nothing before expiry; after the hold length the keeper's
+`releaseExpired` is mined as a legacy relayer transaction and the guest gets the whole hold back; the index shows the
+hold closed with an expired release; the next keeper round sends nothing.
+
+In-app run: `next start` with `CAGAR_WORKER=on` against anvil. A demo hold through `POST /api/relay/demo-authorize`
+appeared in `GET /api/activity` after 2 mined blocks; after chain time moved past expiry the in-process keeper released
+it, visible in `/api/activity` (`releasedOnExpiry: 1`) **66 s** later (keeper interval 60 s). H6 on Aevum is measured in U1.
+
 ## H1 — Contracts (local, 2026-11-20)
 
 Foundry 1.8.7, solc 0.8.24, `evm_version = "shanghai"`, commit with ADR 0005.
