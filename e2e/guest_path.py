@@ -23,7 +23,7 @@ from playwright.sync_api import Page, expect, sync_playwright
 ROOT = Path(__file__).resolve().parent.parent
 BASE = os.environ.get("BASE_URL", "http://127.0.0.1:3125").rstrip("/")
 RPC = os.environ.get("FORK_RPC", "http://127.0.0.1:8555")
-OUT = Path(os.environ.get("AUTOPILOT_BUKTI_DIR") or os.environ.get("SHOTS_DIR") or ROOT / "state" / "shots")
+OUT = Path(os.environ.get("SHOTS_DIR") or ROOT / "state" / "shots")
 CONFIG = json.loads((ROOT / "config" / "cagar.json").read_text())
 DEPLOYMENT = json.loads((ROOT / "state" / "deployments" / f"{CONFIG['networks']['fork']['chainId']}.json").read_text())
 LISTING = CONFIG["web"]["judgeListing"]
