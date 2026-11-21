@@ -1,17 +1,15 @@
 # Build context of the demo image (Dockerfile, ADR 0019). Secrets, local state and build output never enter it.
 **/.git
+# Hidden files at the top: env files, CI and tool settings; the build needs none of them.
+.*
 **/node_modules
 **/.next
-.env
-.env.*
-!.env.example
 state
 keystore
 dalaman
 NEXT.md
 CLAUDE.md
 CLAUDE.local.md
-.autopilot
 contracts/out
 contracts/cache
 contracts/broadcast
