@@ -19,7 +19,7 @@ lcov.info
 .env.*
 !.env.example
 !**/.env.example
-state/
+/state/
 dalaman/
 *.db
 *.sqlite
