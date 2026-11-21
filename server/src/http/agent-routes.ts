@@ -1,3 +1,4 @@
+import type { MandateDesk } from "../agent/desk";
 import type { AgentService } from "../agent/service";
 import { built, json, jsonBody, unavailable } from "./routes";
 
@@ -18,4 +19,30 @@ export function agentRunGet(id: string, getAgent: () => AgentService): Response 
   if (!agent) return unavailable("The agent");
   const run = agent.get(id);
   return run ? json({ ok: true, run }) : json({ ok: false, error: "not_found", message: "No run with this id." }, 404);
+}
+
+/**
+ * The console's mandate card (ADR 0016):
+ *   POST /api/agent/mandate                    create a demo mandate (action undefined)
+ *   GET  /api/agent/mandate/<id>               read it from chain
+ *   POST /api/agent/mandate/<id>/revoke        the demo owner revokes it
+ */
+export async function mandatePost(req: Request, id: string | undefined, action: string | undefined, getDesk: () => MandateDesk, socketPeer?: string): Promise<Response> {
+  const desk = built(getDesk, "mandate");
+  if (!desk) return unavailable("The demo owner");
+  const ctx = { headers: req.headers, socketPeer };
+  if (id === undefined) {
+    const res = await desk.create(ctx);
+    return json(res.body, res.status);
+  }
+  if (action !== "revoke") return json({ ok: false, error: "not_found", message: "Unknown mandate action." }, 404);
+  const res = await desk.revoke(id, ctx);
+  return json(res.body, res.status);
+}
+
+export async function mandateGet(id: string, getDesk: () => MandateDesk): Promise<Response> {
+  const desk = built(getDesk, "mandate");
+  if (!desk) return unavailable("The demo owner");
+  const res = await desk.view(id);
+  return json(res.body, res.status);
 }

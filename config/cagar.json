@@ -189,7 +189,7 @@
     ]
   },
   "agent": {
-    "$comment": "Booking agent (PRD D9, ADR 0015). The model runs with the tools search_stays, request_quote, place_hold and hold_status. runsPerDay is the global cap across all visitors and survives restarts (counted in the run store); runsPerIpPerDay is per visitor IP, in memory. When a cap is reached the last finished run is replayed with a Replay label. maxTurns = model calls per run; requestSeconds = how long the agent's signed hold request stays valid. systemPromptFile is read from this folder. listings = what search_stays returns: merchantId null marks a listing whose merchant is not registered (the injection drill decoy); its text is untrusted data like every listing text.",
+    "$comment": "Booking agent (PRD D9, ADR 0015). The model runs with the tools search_stays, request_quote, place_hold and hold_status. runsPerDay is the global cap across all visitors and survives restarts (counted in the run store); runsPerIpPerDay is per visitor IP, in memory; mandatesPerIpPerDay = demo mandates one visitor IP may create from the console per day (ADR 0016). When a cap is reached the last finished run is replayed with a Replay label. maxTurns = model calls per run; requestSeconds = how long the agent's signed hold request stays valid. systemPromptFile is read from this folder. listings = what search_stays returns: merchantId null marks a listing whose merchant is not registered (the injection drill decoy); its text is untrusted data like every listing text.",
     "model": "claude-haiku-5-5",
     "effort": "low",
     "maxTokens": 4096,
@@ -197,6 +197,7 @@
     "llmTimeoutMs": 60000,
     "runsPerDay": 40,
     "runsPerIpPerDay": 3,
+    "mandatesPerIpPerDay": 3,
     "concurrentRuns": 1,
     "maxTaskChars": 500,
     "requestSeconds": 300,

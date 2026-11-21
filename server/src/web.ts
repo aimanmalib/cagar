@@ -23,6 +23,8 @@ export interface PublicConfig {
   guestHold: CagarConfig["guestHold"];
   captureItems: CagarConfig["captureItems"];
   demoMandate: CagarConfig["demoMandate"];
+  /** The console's task box (ADR 0016). */
+  agent: { maxTaskChars: number };
   web: WebConfig;
   /** Blocks on top before the indexer stores an event (the receipt page says so while it waits). */
   confirmations: number;
@@ -66,6 +68,7 @@ export function publicConfigFromEnv(env: NodeJS.ProcessEnv = process.env): Publi
     guestHold: c.guestHold,
     captureItems: c.captureItems,
     demoMandate: c.demoMandate,
+    agent: { maxTaskChars: c.agent.maxTaskChars },
     web: c.web,
     confirmations: c.indexer.confirmations,
     network: networkFrom(c, env),

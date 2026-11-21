@@ -25,6 +25,7 @@ export const FIXTURE_AGENT: AgentConfig = {
   llmTimeoutMs: 1000,
   runsPerDay: 3,
   runsPerIpPerDay: 2,
+  mandatesPerIpPerDay: 2,
   concurrentRuns: 1,
   maxTaskChars: 200,
   requestSeconds: 300,

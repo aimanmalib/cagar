@@ -79,6 +79,8 @@ export interface AgentConfig {
   llmTimeoutMs: number;
   runsPerDay: number;
   runsPerIpPerDay: number;
+  /** Console Create (E2, ADR 0016): demo mandates one visitor IP may register per day. */
+  mandatesPerIpPerDay: number;
   concurrentRuns: number;
   maxTaskChars: number;
   requestSeconds: number;
@@ -277,7 +279,7 @@ function validateAgent(c: CagarConfig): string[] {
   const a = c.agent;
   if (!a) return ["agent block is missing"];
   const problems: string[] = [];
-  const counts = ["maxTokens", "maxTurns", "llmTimeoutMs", "runsPerDay", "runsPerIpPerDay", "concurrentRuns", "maxTaskChars", "requestSeconds"] as const;
+  const counts = ["maxTokens", "maxTurns", "llmTimeoutMs", "runsPerDay", "runsPerIpPerDay", "mandatesPerIpPerDay", "concurrentRuns", "maxTaskChars", "requestSeconds"] as const;
   for (const k of counts) if (!Number.isInteger(a[k]) || a[k] <= 0) problems.push(`agent.${k} must be a positive integer`);
   if (typeof a.model !== "string" || !a.model) problems.push("agent.model is empty");
   if (!["low", "medium", "high"].includes(a.effort)) problems.push("agent.effort must be low, medium or high");
