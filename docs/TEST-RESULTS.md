@@ -136,11 +136,16 @@ WebKit iPhone 13 and Chromium 320 (48).
 | Chain | Result | Suite time |
 |---|---|---|
 | `--network fork` (local fork of Aevum testnet, real tUSD8) | 52 passed, 0 failed, 0 flaky, 0 skipped | 16.7 min |
-| `--network anvil` (MockUSD8; what CI runs) | 46 passed on the first run; the 6 `/r/<bad id>` checks waited for a heading that page does not have, fixed in the test and passed on rerun (6 passed) | 14.5 min |
+| `--network anvil` in Depot CI (clean checkout, `scripts/gerbang-ujian.sh`, run lh75gfx851) | 52 passed, 0 failed, 0 flaky, 0 skipped | 2.0 min |
+| `--network anvil` on the build host (MockUSD8) | 46 passed on the first run; the 6 `/r/<bad id>` checks waited for a heading that page does not have, fixed in the test and passed on rerun (6 passed) | 14.5 min |
 
 Screen checks: no uncaught page error, no sideways scroll after scrolling down, `<html lang>` and the navigation in
 the chosen language, and no English UI string on a Malay page. Times are on a shared, loaded build host. The first
 `next build` of the fork run hit the known transient Next error and passed on the second try.
+
+On the first CI runs (clean checkout) every receipt check failed: `.gitignore` rule `state/` matched the route folder
+`web/src/app/api/holds/[holdId]/state/`, so `GET /api/holds/<id>/state` had never been committed and the receipt
+page said the network did not answer. The rule is now `/state/` and the route is in git.
 
 ## H1 — Contracts (local, 2026-11-20)
 
