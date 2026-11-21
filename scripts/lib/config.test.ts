@@ -14,6 +14,16 @@ describe("config/cagar.json", () => {
     expect(validateConfig(config)).toEqual([]);
   });
 
+  it("rejects a recycle target below its threshold and a bad signature window", () => {
+    const c = clone();
+    c.recycle.guestBelow = "3.00";
+    c.recycle.guestTarget = "2.00";
+    c.recycle.signatureSeconds = 0;
+    const problems = validateConfig(c).join("\n");
+    expect(problems).toMatch(/recycle.guestTarget must not be below/);
+    expect(problems).toMatch(/recycle.signatureSeconds/);
+  });
+
   it("rejects a capture item without a Malay label", () => {
     const c = clone();
     c.captureItems[0]!.label.ms = "";

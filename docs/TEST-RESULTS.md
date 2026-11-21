@@ -194,6 +194,15 @@ linux/amd64), then `CAGAR_DEMO_IMAGE=<that image> bash demo/run.sh --check`: anv
 20 s from `docker run` to the check passing. The same script without `--check`, stopped with SIGINT after 45 s: no
 `cagar-demo` container left (`docker ps -a`). The image build itself took 2 min 22 s on a remote builder.
 
+## Testnet recycling (local, 2026-11-21)
+
+`scripts/recycle.ts` (ADR 0020). On anvil after cycle (a): forced run (`--below 100 --target 100`) moved the 0.35 tUSD8
+that `seri-pantai` captured back to the demo guest in one relayed `transferWithAuthorization` (guest 9.65 → 10); a run
+with the config threshold reported `"needed": false` and sent nothing. On a local fork of Aevum with the real tUSD8
+(domain `tUSD8` / `2`): a payout funded with 3 tUSD8 by `make deal`, forced run moved exactly 3 tUSD8 to the guest
+(tx `0x745d4c78…4ec354a` on the fork), payout balance 0 afterwards. Dry run against Aevum testnet itself: guest 0,
+demo merchants 0, shortfall 5 (faucet not yet received).
+
 ## H3 — Injection drill, real model on a local fork of Aevum (draft, 2026-11-21)
 
 `server/src/drill.ts` (ADR 0017; `make fork`, `make deploy-fork`, `make drill`) on a fork of Aevum testnet with the

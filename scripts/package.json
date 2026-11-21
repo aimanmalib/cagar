@@ -8,6 +8,7 @@
   "scripts": {
     "cycle-a": "tsx --env-file-if-exists=../.env cycle-a.ts",
     "cycle-api": "tsx --env-file-if-exists=../.env cycle-api.ts",
+    "recycle": "tsx --env-file-if-exists=../.env recycle.ts",
     "secret-scan": "tsx secret-scan.ts",
     "typecheck": "tsc --noEmit"
   },

@@ -142,6 +142,14 @@ cycle_local() {
   pnpm --filter @cagar/scripts cycle-api a b --network anvil --rpc "$rpc" \
     --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/cycle-api.json" || fail "API cycles on anvil"
   grep -q '"ok": true' "$LOG_DIR/cycle-api.json" || fail "API cycles did not report ok"
+  # Testnet recycling (PRD D17, ADR 0020): forced run moves every demo merchant's captures back to the guest with
+  # gasless EIP-3009 transfers; a run at the config threshold then moves nothing (the guest is well funded).
+  pnpm --filter @cagar/scripts recycle --network anvil --rpc "$rpc" --below 1000000 --target 1000000 \
+    --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/recycle-forced.json" >/dev/null || fail "forced recycle on anvil"
+  grep -q '"hash": "0x' "$LOG_DIR/recycle-forced.json" || fail "forced recycle sent no transfer"
+  pnpm --filter @cagar/scripts recycle --network anvil --rpc "$rpc" \
+    --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/recycle-idle.json" >/dev/null || fail "idle recycle on anvil"
+  grep -q '"needed": false' "$LOG_DIR/recycle-idle.json" || fail "recycle moved tUSD8 while the guest was funded"
   kill "$ANVIL_PID" && wait "$ANVIL_PID" 2>/dev/null || true
   ANVIL_PID=
 }

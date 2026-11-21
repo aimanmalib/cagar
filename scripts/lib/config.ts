@@ -51,6 +51,7 @@ export interface CagarConfig {
   captureItems: CaptureItem[];
   demoMandate: { maxPerHold: string; maxOpenExposure: string; maxHoldSeconds: number; validDays: number };
   cycleA: { merchant: string; captures: string[][]; localGuestTopUp: string };
+  recycle: { guestBelow: string; guestTarget: string; signatureSeconds: number };
   relayer: RelayerConfig;
   indexer: IndexerConfig;
   keeper: KeeperConfig;
@@ -222,6 +223,17 @@ export function validateConfig(c: CagarConfig): string[] {
     if (!items.has(id)) problems.push(`cycleA.captures uses unknown item "${id}"`);
   }
   amount("cycleA.localGuestTopUp", c.cycleA.localGuestTopUp);
+  amount("recycle.guestBelow", c.recycle?.guestBelow);
+  amount("recycle.guestTarget", c.recycle?.guestTarget);
+  if (problems.every((p) => !p.startsWith("recycle."))) {
+    const d = c.token.decimals;
+    if (parseUnits(c.recycle.guestTarget, d) < parseUnits(c.recycle.guestBelow, d)) {
+      problems.push("recycle.guestTarget must not be below recycle.guestBelow");
+    }
+  }
+  if (!Number.isInteger(c.recycle?.signatureSeconds) || c.recycle.signatureSeconds <= 0) {
+    problems.push("recycle.signatureSeconds must be a positive integer");
+  }
   problems.push(...validateRelayer(c), ...validateWorker(c), ...validateAgent(c));
   return problems;
 }
