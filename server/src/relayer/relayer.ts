@@ -1,6 +1,6 @@
 import type { Address, LocalAccount } from "viem";
 import type { CagarConfig, Deployment } from "../../../scripts/lib/config";
-import { HoldStatus } from "../../../scripts/lib/holds";
+import { HoldStatus } from "@cagar/sdk";
 import type { RelayChain } from "./chain";
 import { signDemoAuthorize } from "./demo";
 import { RelayError, bad, isOutOfGas, revertName } from "./errors";

@@ -7,10 +7,12 @@
   "description": "Operator scripts: on-chain cycles against a deployed Cagar (local fork, anvil or Aevum testnet).",
   "scripts": {
     "cycle-a": "tsx --env-file-if-exists=../.env cycle-a.ts",
+    "cycle-api": "tsx --env-file-if-exists=../.env cycle-api.ts",
     "secret-scan": "tsx secret-scan.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@cagar/sdk": "workspace:*",
     "viem": "2.57.12"
   },
   "devDependencies": {

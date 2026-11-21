@@ -1,6 +1,6 @@
 import type { Abi, Address, Hash, Hex, LocalAccount, PublicClient, WalletClient } from "viem";
-import { holdVaultAbi } from "../../../scripts/lib/holds";
-import { mandateBookAbi } from "../../../scripts/lib/mandates";
+import { holdVaultAbi } from "@cagar/sdk";
+import { mandateBookAbi } from "@cagar/sdk";
 import type { MandateArg } from "./requests";
 
 export interface ContractCall {

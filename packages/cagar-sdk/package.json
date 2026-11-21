@@ -1,0 +1,21 @@
+{
+  "name": "@cagar/sdk",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "description": "TypeScript SDK for Cagar: contract ABIs, typed EIP-3009 and EIP-712 data, a client for the gasless relayer and the merchant 402 API, and a receipt checker. Not published to npm.",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "viem": "2.57.12"
+  },
+  "devDependencies": {
+    "@types/node": "22.20.5",
+    "typescript": "5.9.3"
+  }
+}

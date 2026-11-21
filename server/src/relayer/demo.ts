@@ -1,11 +1,6 @@
 import { randomBytes } from "node:crypto";
 import { toHex, type Address, type Hex, type LocalAccount } from "viem";
-import {
-  authorizationNonce,
-  holdIdOf,
-  receiveWithAuthorizationTypes,
-  tusd8Domain,
-} from "../../../scripts/lib/holds";
+import { signGuestHold } from "@cagar/sdk";
 
 /**
  * "Use demo guest" (PRD D7): visitors hold no tUSD8, so the server signs the guest's EIP-3009 authorization
@@ -23,36 +18,15 @@ export interface DemoHold {
   now: number;
 }
 
-export async function signDemoAuthorize(guest: LocalAccount, d: DemoHold, merchantRef: Hex = toHex(randomBytes(32))) {
-  const expiresAt = BigInt(d.now + d.holdSeconds);
-  const validBefore = BigInt(d.now + d.signatureSeconds);
-  const holdId = holdIdOf(d.merchant, merchantRef);
-  const signature = await guest.signTypedData({
-    domain: tusd8Domain(d.chainId, d.token),
-    types: receiveWithAuthorizationTypes,
-    primaryType: "ReceiveWithAuthorization",
-    message: {
-      from: guest.address,
-      to: d.holdVault,
-      value: d.amount,
-      validAfter: 0n,
-      validBefore,
-      nonce: authorizationNonce(holdId, guest.address, d.amount, expiresAt),
-    },
+export function signDemoAuthorize(guest: LocalAccount, d: DemoHold, merchantRef: Hex = toHex(randomBytes(32))) {
+  return signGuestHold(guest, {
+    chainId: d.chainId,
+    token: d.token,
+    holdVault: d.holdVault,
+    merchant: d.merchant,
+    merchantRef,
+    amount: d.amount,
+    expiresAt: BigInt(d.now + d.holdSeconds),
+    validBefore: BigInt(d.now + d.signatureSeconds),
   });
-  return {
-    holdId,
-    body: {
-      terms: {
-        merchant: d.merchant,
-        merchantRef,
-        payer: guest.address,
-        amount: d.amount.toString(),
-        expiresAt: expiresAt.toString(),
-      },
-      validAfter: "0",
-      validBefore: validBefore.toString(),
-      signature,
-    },
-  };
 }

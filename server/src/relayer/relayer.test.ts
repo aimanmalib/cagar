@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HoldStatus } from "../../../scripts/lib/holds";
+import { HoldStatus } from "@cagar/sdk";
 import { signDemoAuthorize } from "./demo";
 import { DEPLOYMENT, fakeChain, fixtureConfig, guestAccount, revert } from "./fixtures";
 import { createRelayer } from "./relayer";

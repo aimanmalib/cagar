@@ -2,7 +2,7 @@ import { ContractFunctionRevertedError, encodeErrorResult, type Hash, type Hex }
 import { mnemonicToAccount } from "viem/accounts";
 import { loadConfig, type CagarConfig, type Deployment, type RelayerConfig } from "../../../scripts/lib/config";
 import { ANVIL_MNEMONIC } from "../../../scripts/lib/accounts";
-import { holdVaultAbi } from "../../../scripts/lib/holds";
+import { holdVaultAbi } from "@cagar/sdk";
 import type { ContractCall, RelayChain } from "./chain";
 
 /** Test-only values. Limits are frozen here so tests never depend on what the owner sets in the config. */

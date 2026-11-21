@@ -1,6 +1,6 @@
 import { getAddress, isAddress, isHex, parseSignature, parseUnits, type Abi, type Address, type Hex } from "viem";
-import { holdIdOf, holdVaultAbi } from "../../../scripts/lib/holds";
-import { mandateBookAbi } from "../../../scripts/lib/mandates";
+import { holdIdOf, holdVaultAbi } from "@cagar/sdk";
+import { mandateBookAbi } from "@cagar/sdk";
 import { bad } from "./errors";
 
 /**
