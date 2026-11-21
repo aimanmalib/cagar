@@ -15,7 +15,7 @@ describe("locales", () => {
   it("has no Malay text left untranslated in English form beyond names", () => {
     const same = leafKeys(messages.en).filter((k) => translate("en", k as never) === translate("ms", k as never));
     // Names, product terms and codes are the same in both languages; anything else must be translated.
-    expect(same.every((k) => /^(lang\.|docs\.network\.(holdVault|mandateBook|merchantRegistry|token))/.test(k))).toBe(true);
+    expect(same.every((k) => /^(lang\.|docs\.network\.(holdVault|mandateBook|merchantRegistry|token)|receipt\.lines\.hash$)/.test(k))).toBe(true);
   });
 });
 

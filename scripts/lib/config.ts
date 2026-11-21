@@ -66,6 +66,10 @@ export interface WebConfig {
   rpcTimeoutMs: number;
   indexerLagBlocks: number;
   activityPollSeconds: number;
+  /** Checkout: how often the page asks whether the hold's transaction is mined (ADR 0012). */
+  txPollSeconds: number;
+  /** Receipt /r/<holdId>: how often the page reads the hold state and its history again. */
+  receiptPollSeconds: number;
 }
 
 /** Indexer polling (ADR 0009). All values are integers. */
@@ -225,7 +229,7 @@ function validateWorker(c: CagarConfig): string[] {
   if (m.minRemainingSeconds >= c.guestHold.holdSeconds) problems.push("merchantApi.minRemainingSeconds must be below guestHold.holdSeconds");
   const w = c.web;
   if (!w) return [...problems, "web block is missing"];
-  for (const key of ["statusPollSeconds", "rpcTimeoutMs", "indexerLagBlocks", "activityPollSeconds"] as const) positive(`web.${key}`, w[key]);
+  for (const key of ["statusPollSeconds", "rpcTimeoutMs", "indexerLagBlocks", "activityPollSeconds", "txPollSeconds", "receiptPollSeconds"] as const) positive(`web.${key}`, w[key]);
   if (typeof w.repoUrl !== "string" || !/^https:\/\/\S+$/.test(w.repoUrl)) problems.push("web.repoUrl must be an https URL");
   if (!c.merchants.some((x) => x.id === w.judgeListing)) problems.push("web.judgeListing must be a merchant id");
   return problems;

@@ -1,3 +1,6 @@
+import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { statusGet } from "./http/routes";
 import { publicConfigFromEnv, readStatus } from "./web";
@@ -50,5 +53,19 @@ describe("publicConfigFromEnv", () => {
     const pub = publicConfigFromEnv({ CAGAR_NETWORK: "aevum" });
     expect(pub.network).toMatchObject({ name: "aevum", chainId: expect.any(Number) });
     expect(pub.network!.contracts === null || typeof pub.network!.contracts.holdVault === "string").toBe(true);
+  });
+
+  it("takes the contracts from CAGAR_DEPLOYMENT like the API does", () => {
+    const dir = mkdtempSync(join(tmpdir(), "cagar-web-"));
+    try {
+      const a = (n: number) => `0x${n.toString(16).padStart(40, "0")}`;
+      const file = join(dir, "deployment.json");
+      const d = { chainId: 31337, startBlock: 1, tusd8: a(1), merchantRegistry: a(2), holdVault: a(3), mandateBook: a(4) };
+      writeFileSync(file, JSON.stringify(d));
+      const pub = publicConfigFromEnv({ CAGAR_NETWORK: "anvil", CAGAR_DEPLOYMENT: file });
+      expect(pub.network!.contracts).toEqual({ holdVault: a(3), mandateBook: a(4), merchantRegistry: a(2) });
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
   });
 });

@@ -77,8 +77,8 @@ main.narrow { max-width: 720px; gap: 20px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; }
 .brand:hover { color: var(--ink); }
 .mark { color: var(--held); flex: none; }
-.nav { display: flex; gap: 4px; flex: 1; min-width: 0; }
-.nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; padding: 8px 12px; border-radius: var(--radius-sm); }
+.nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
+.nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; white-space: nowrap; padding: 8px 12px; border-radius: var(--radius-sm); }
 .nav a:hover { color: var(--ink); background: var(--paper); }
 .nav a[aria-current="page"] { color: var(--held); background: var(--held-soft); }
 .lang { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); overflow: hidden; flex: none; }

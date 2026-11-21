@@ -9,7 +9,8 @@
     "main": "Main",
     "source": "Source code",
     "language": "Language",
-    "skip": "Skip to content"
+    "skip": "Skip to content",
+    "stay": "Guest checkout"
   },
   "lang": {
     "en": "EN",
@@ -134,5 +135,134 @@
     "built": "Built for Aevum Builder Challenge #1 on QDay Aevum testnet.",
     "license": "MIT licensed.",
     "testnet": "Test tokens only."
+  },
+  "stay": {
+    "eyebrow": "Step 1 of 3 · Guest",
+    "title": "Place a deposit at {merchant}",
+    "lede": "Authorize a hold with one signature. The relayer pays the gas, and the money waits in the contract until the host charges it or the hold ends.",
+    "merchant": {
+      "label": "Merchant",
+      "demo": "Demo listing",
+      "checking": "Checking the merchant registry…",
+      "verified": "Verified on chain",
+      "verifiedBody": "MerchantRegistry lists this address as {name}, and it is active.",
+      "unverified": "Not verified",
+      "inactive": "The registry lists this merchant as inactive. The contract would refuse a hold.",
+      "unregistered": "This address is not in the merchant registry. Don't sign.",
+      "renamed": "The registry names this address \"{name}\", not the name shown here. Don't sign.",
+      "failed": "Couldn't reach the registry. The page tries again in a moment.",
+      "address": "Merchant address"
+    },
+    "terms": {
+      "title": "What you authorize",
+      "hold": "Hold",
+      "duration": "Hold lasts",
+      "minutes": "{n} minutes",
+      "returnsAt": "Returns by",
+      "gas": "Gas",
+      "gasFree": "Paid by the relayer",
+      "max": "You can be charged at most {amount} {symbol}. Anything not captured returns at {time}.",
+      "estimate": "The time is an estimate until the hold is on chain."
+    },
+    "pay": {
+      "title": "Who signs",
+      "demo": "Use demo guest",
+      "demoBody": "The server signs as a demo wallet that holds test tUSD8. Nothing to install.",
+      "wallet": "Use my wallet",
+      "walletBody": "Your wallet signs one EIP-3009 authorization. You need {amount} {symbol} on {network}; no gas.",
+      "connect": "Connect a wallet",
+      "sign": "Sign and hold {amount} {symbol}",
+      "switch": "Switch the wallet to {network}",
+      "balance": "Wallet balance: {amount} {symbol}",
+      "checkingBalance": "Checking the wallet balance…",
+      "empty": "This wallet has {amount} {symbol} on {network}, less than the {need} {symbol} hold. Use the demo guest, or get tUSD8 from the Aevum faucet first.",
+      "noContracts": "Cagar isn't deployed on this server's network yet, so holds are off.",
+      "unverified": "Holds are off for this listing until the registry check passes.",
+      "busy": "Working…"
+    },
+    "timeline": {
+      "title": "Progress",
+      "signed": "Signed",
+      "signedBody": "The authorization is signed. No gas is spent and no token has moved yet.",
+      "submitted": "Submitted",
+      "submittedBody": "The relayer sent the transaction and paid the gas.",
+      "confirmed": "Confirmed",
+      "confirmedBody": "The hold is on chain in block {block}.",
+      "pending": "Not yet",
+      "active": "In progress",
+      "done": "Done",
+      "tx": "Transaction",
+      "noExplorer": "local chain, no explorer"
+    },
+    "done": {
+      "title": "Deposit held",
+      "body": "{amount} {symbol} is held for {merchant}. Anything not captured returns at {time}.",
+      "receipt": "Open the receipt",
+      "host": "Next: charge it as the host",
+      "again": "Place another hold"
+    },
+    "notListed": "No stay with this name."
+  },
+  "receipt": {
+    "title": "Hold receipt",
+    "lede": "Everything that happened to this hold, read from the chain.",
+    "loading": "Reading the hold from the chain…",
+    "notFound": "No hold with this id on chain. Check the link, or wait a few seconds if you have just placed it.",
+    "badId": "This isn't a hold id. A hold id is 0x followed by 64 hex characters.",
+    "status": {
+      "open": "Open",
+      "closed": "Closed"
+    },
+    "held": "Held",
+    "charged": "Charged",
+    "returned": "Returned",
+    "remaining": "Still held",
+    "merchant": "Merchant",
+    "payer": "Paid by",
+    "ends": "Hold ends",
+    "endedAt": "Hold ended",
+    "holdId": "Hold id",
+    "byAgent": "Placed by an agent under mandate {id}",
+    "history": "History",
+    "indexing": "Waiting for the indexer. Events show once their block has {n} confirmations.",
+    "event": {
+      "authorized": "Authorized",
+      "captured": "Captured",
+      "releasedEarly": "Released by the host",
+      "releasedExpired": "Returned on expiry"
+    },
+    "lines": {
+      "verified": "These lines hash to the itemsHash stored on chain. Checked in your browser just now.",
+      "unmatched": "The lines of this capture aren't on the host's price list, so only the hash on chain is shown.",
+      "hash": "itemsHash"
+    },
+    "block": "Block {n}",
+    "tx": "Transaction"
+  },
+  "errors": {
+    "withName": "{text} (contract error: {name})",
+    "code": {
+      "generic": "Something went wrong. Try again.",
+      "rate_limited": "Too many requests from this network for now. Wait a minute; demo holds reset daily.",
+      "demo_off": "Demo guest mode is off on this server. Use your own wallet.",
+      "hold_exists": "This hold is already on chain.",
+      "in_flight": "This hold is already being sent. Wait a few seconds.",
+      "daily_limit": "The relayer reached today's limit. Try again tomorrow.",
+      "relayer_out_of_gas": "The relayer has run out of gas. Try again later.",
+      "unavailable": "The network didn't answer. Try again.",
+      "bad_request": "The request was refused as malformed. Reload the page and try again.",
+      "not_found": "Not found.",
+      "user_rejected": "You cancelled in your wallet. Nothing was signed or sent.",
+      "tx_reverted": "The transaction reverted on chain. Nothing was held."
+    },
+    "revert": {
+      "UnknownMerchant": "The merchant isn't registered.",
+      "MerchantInactive": "The merchant is switched off.",
+      "HoldExists": "A hold with this reference already exists.",
+      "ZeroAmount": "The amount must be above zero.",
+      "HoldExpired": "The hold has already ended.",
+      "HoldClosed": "The hold is already closed.",
+      "other": "The contract refused this request."
+    }
   }
 }

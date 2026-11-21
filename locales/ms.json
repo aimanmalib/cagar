@@ -9,7 +9,8 @@
     "main": "Utama",
     "source": "Kod sumber",
     "language": "Bahasa",
-    "skip": "Langkau ke kandungan"
+    "skip": "Langkau ke kandungan",
+    "stay": "Daftar masuk tetamu"
   },
   "lang": {
     "en": "EN",
@@ -134,5 +135,134 @@
     "built": "Dibina untuk Aevum Builder Challenge #1 di QDay Aevum testnet.",
     "license": "Berlesen MIT.",
     "testnet": "Token ujian sahaja."
+  },
+  "stay": {
+    "eyebrow": "Langkah 1 daripada 3 · Tetamu",
+    "title": "Letak deposit di {merchant}",
+    "lede": "Benarkan satu pegangan dengan satu tandatangan. Relayer membayar gas, dan wang menunggu dalam kontrak sehingga tuan rumah mengenakan caj atau pegangan tamat.",
+    "merchant": {
+      "label": "Peniaga",
+      "demo": "Penyenaraian demo",
+      "checking": "Menyemak daftar peniaga…",
+      "verified": "Disahkan di rantaian",
+      "verifiedBody": "MerchantRegistry menyenaraikan alamat ini sebagai {name}, dan ia aktif.",
+      "unverified": "Belum disahkan",
+      "inactive": "Daftar menyenaraikan peniaga ini sebagai tidak aktif. Kontrak akan menolak pegangan.",
+      "unregistered": "Alamat ini tiada dalam daftar peniaga. Jangan tandatangan.",
+      "renamed": "Daftar menamakan alamat ini \"{name}\", bukan nama yang dipapar di sini. Jangan tandatangan.",
+      "failed": "Tidak dapat menghubungi daftar. Halaman ini cuba lagi sebentar lagi.",
+      "address": "Alamat peniaga"
+    },
+    "terms": {
+      "title": "Apa yang anda benarkan",
+      "hold": "Pegangan",
+      "duration": "Tempoh pegangan",
+      "minutes": "{n} minit",
+      "returnsAt": "Pulang sebelum",
+      "gas": "Yuran gas",
+      "gasFree": "Dibayar oleh relayer",
+      "max": "Anda boleh dicaj paling banyak {amount} {symbol}. Apa-apa yang tidak dicaj pulang pada {time}.",
+      "estimate": "Masa ini anggaran sehingga pegangan berada di rantaian."
+    },
+    "pay": {
+      "title": "Siapa menandatangan",
+      "demo": "Guna tetamu demo",
+      "demoBody": "Pelayan menandatangan sebagai dompet demo yang memegang tUSD8 ujian. Tiada apa perlu dipasang.",
+      "wallet": "Guna dompet saya",
+      "walletBody": "Dompet anda menandatangan satu kebenaran EIP-3009. Anda perlukan {amount} {symbol} di {network}; tanpa gas.",
+      "connect": "Sambung dompet",
+      "sign": "Tandatangan dan pegang {amount} {symbol}",
+      "switch": "Tukar dompet ke {network}",
+      "balance": "Baki dompet: {amount} {symbol}",
+      "checkingBalance": "Menyemak baki dompet…",
+      "empty": "Dompet ini ada {amount} {symbol} di {network}, kurang daripada pegangan {need} {symbol}. Guna tetamu demo, atau dapatkan tUSD8 dari faucet Aevum dahulu.",
+      "noContracts": "Cagar belum dideploy di rangkaian pelayan ini, jadi pegangan dimatikan.",
+      "unverified": "Pegangan dimatikan untuk penyenaraian ini sehingga semakan daftar lulus.",
+      "busy": "Sedang diproses…"
+    },
+    "timeline": {
+      "title": "Kemajuan",
+      "signed": "Ditandatangan",
+      "signedBody": "Kebenaran sudah ditandatangan. Tiada gas digunakan dan tiada token bergerak lagi.",
+      "submitted": "Dihantar",
+      "submittedBody": "Relayer menghantar transaksi dan membayar gas.",
+      "confirmed": "Disahkan",
+      "confirmedBody": "Pegangan berada di rantaian dalam blok {block}.",
+      "pending": "Belum",
+      "active": "Sedang berjalan",
+      "done": "Selesai",
+      "tx": "Transaksi",
+      "noExplorer": "rantaian tempatan, tiada penjelajah"
+    },
+    "done": {
+      "title": "Deposit dipegang",
+      "body": "{amount} {symbol} dipegang untuk {merchant}. Apa-apa yang tidak dicaj pulang pada {time}.",
+      "receipt": "Buka resit",
+      "host": "Seterusnya: caj sebagai tuan rumah",
+      "again": "Letak pegangan lain"
+    },
+    "notListed": "Tiada penginapan dengan nama ini."
+  },
+  "receipt": {
+    "title": "Resit pegangan",
+    "lede": "Semua yang berlaku pada pegangan ini, dibaca dari rantaian.",
+    "loading": "Membaca pegangan dari rantaian…",
+    "notFound": "Tiada pegangan dengan id ini di rantaian. Semak pautan, atau tunggu beberapa saat jika anda baru meletakkannya.",
+    "badId": "Ini bukan id pegangan. Id pegangan ialah 0x diikuti 64 aksara heks.",
+    "status": {
+      "open": "Terbuka",
+      "closed": "Ditutup"
+    },
+    "held": "Dipegang",
+    "charged": "Dicaj",
+    "returned": "Dipulangkan",
+    "remaining": "Masih dipegang",
+    "merchant": "Peniaga",
+    "payer": "Dibayar oleh",
+    "ends": "Pegangan tamat",
+    "endedAt": "Pegangan sudah tamat",
+    "holdId": "Id pegangan",
+    "byAgent": "Diletak oleh ejen di bawah mandat {id}",
+    "history": "Sejarah",
+    "indexing": "Menunggu pengindeks. Peristiwa dipapar selepas bloknya mendapat {n} pengesahan.",
+    "event": {
+      "authorized": "Dibenarkan",
+      "captured": "Dicaj",
+      "releasedEarly": "Dilepaskan oleh tuan rumah",
+      "releasedExpired": "Dipulangkan bila tamat tempoh"
+    },
+    "lines": {
+      "verified": "Butiran ini menghasilkan itemsHash yang disimpan di rantaian. Disemak dalam pelayar anda sebentar tadi.",
+      "unmatched": "Butiran caj ini tiada dalam senarai harga tuan rumah, jadi hanya cincangan di rantaian dipapar.",
+      "hash": "itemsHash"
+    },
+    "block": "Blok {n}",
+    "tx": "Transaksi"
+  },
+  "errors": {
+    "withName": "{text} (ralat kontrak: {name})",
+    "code": {
+      "generic": "Ada yang tidak kena. Cuba lagi.",
+      "rate_limited": "Terlalu banyak permintaan dari rangkaian ini buat masa ini. Tunggu seminit; pegangan demo ditetapkan semula setiap hari.",
+      "demo_off": "Mod tetamu demo dimatikan di pelayan ini. Guna dompet anda sendiri.",
+      "hold_exists": "Pegangan ini sudah berada di rantaian.",
+      "in_flight": "Pegangan ini sedang dihantar. Tunggu beberapa saat.",
+      "daily_limit": "Relayer mencapai had hari ini. Cuba lagi esok.",
+      "relayer_out_of_gas": "Gas relayer sudah habis. Cuba lagi nanti.",
+      "unavailable": "Rangkaian tidak menjawab. Cuba lagi.",
+      "bad_request": "Permintaan ditolak kerana tidak sah. Muat semula halaman dan cuba lagi.",
+      "not_found": "Tidak dijumpai.",
+      "user_rejected": "Anda membatalkan dalam dompet. Tiada apa ditandatangan atau dihantar.",
+      "tx_reverted": "Transaksi dibalikkan di rantaian. Tiada apa dipegang."
+    },
+    "revert": {
+      "UnknownMerchant": "Peniaga ini tidak berdaftar.",
+      "MerchantInactive": "Peniaga ini dimatikan.",
+      "HoldExists": "Pegangan dengan rujukan ini sudah wujud.",
+      "ZeroAmount": "Amaun mesti lebih daripada sifar.",
+      "HoldExpired": "Pegangan sudah tamat.",
+      "HoldClosed": "Pegangan sudah ditutup.",
+      "other": "Kontrak menolak permintaan ini."
+    }
   }
 }

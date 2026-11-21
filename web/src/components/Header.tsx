@@ -7,15 +7,17 @@ import type { MessageKey } from "@/lib/i18n";
 import { LangToggle } from "./LangToggle";
 import { Mark } from "./Mark";
 
-// Each later screen adds its entry here when it ships (stay, host, agent, activity).
-const LINKS: { href: string; key: MessageKey }[] = [
-  { href: "/", key: "nav.home" },
-  { href: "/docs", key: "nav.docs" },
+// Each later screen adds its entry here when it ships (host, agent, activity). `match` = the path prefix it owns.
+type NavLink = { href: string; match: string; key: MessageKey };
+const links = (judgeListing: string): NavLink[] => [
+  { href: "/", match: "/", key: "nav.home" },
+  { href: `/stay/${judgeListing}`, match: "/stay", key: "nav.stay" },
+  { href: "/docs", match: "/docs", key: "nav.docs" },
 ];
 
 export function Header() {
   const pathname = usePathname();
-  const { t } = useApp();
+  const { t, config } = useApp();
   return (
     <>
     <a className="skip" href="#main">
@@ -28,8 +30,8 @@ export function Header() {
           <span>Cagar</span>
         </Link>
         <nav className="nav" aria-label={t("nav.main")}>
-          {LINKS.map((l) => {
-            const active = l.href === "/" ? pathname === "/" : pathname.startsWith(l.href);
+          {links(config.web.judgeListing).map((l) => {
+            const active = l.match === "/" ? pathname === "/" : pathname.startsWith(l.match);
             return (
               <Link key={l.href} href={l.href} prefetch={false} aria-current={active ? "page" : undefined}>
                 {t(l.key)}

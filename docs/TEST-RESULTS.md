@@ -91,6 +91,22 @@ Checked on every run: the 402 names this vault and chain and is signed by the co
 and paid by the relayer; balances move exactly as receipted; each receipt matches its `Captured` event as read back from
 `GET /api/holds/<holdId>`; the booking route answers a fresh 402 (`reason: closed`) once the hold is closed.
 
+## Guest checkout and receipt (local fork, 2026-11-21)
+
+`e2e/guest_path.py` (Python Playwright) against `next start` (`CAGAR_NETWORK=fork`, `CAGAR_WORKER=on`) on a fork of
+Aevum testnet with the real tUSD8 (`anvil --block-time 1`, `make deploy-fork`, demo guest funded with `make deal`):
+
+- `/stay/seri-pantai`: merchant badge "Verified on chain" from `GET /api/merchants/<id>` (MerchantRegistry read),
+  the sentence "You can be charged at most 1.00 tUSD8 …", "Use demo guest" → timeline Signed, Submitted, Confirmed
+  with the relayer's transaction hash.
+- `/r/<holdId>`: open hold, 1.00 held, the indexed `HoldAuthorized`; after two captures by the merchant's capture
+  key, the capture whose lines come from the price list shows the lines and a passing in-browser hash check, the
+  capture with an unlisted line shows the hash only.
+- No horizontal overflow (`scrollWidth <= clientWidth`) on Chromium 1440 px, Chromium 320 px and WebKit iPhone 13,
+  English and Malay, for `/stay/<listing>`, `/r/<holdId>` and a malformed `/r/` id: 23 checks passed, no page errors.
+  One earlier run on a loaded host reported two WebKit page errors that did not come back in three later runs.
+- Not covered here: "Use my wallet" needs a browser wallet; the full two-engine suite is W4.
+
 ## H1 — Contracts (local, 2026-11-20)
 
 Foundry 1.8.7, solc 0.8.24, `evm_version = "shanghai"`, commit with ADR 0005.

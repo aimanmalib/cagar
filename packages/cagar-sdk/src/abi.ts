@@ -41,3 +41,10 @@ export const holdVaultAbi = parseAbi([
 
 /** Hold.status values. */
 export const HoldStatus = { None: 0, Open: 1, Closed: 2 } as const;
+
+/** MerchantRegistry reads: what a wallet or page shows before the payer signs (the payee check). */
+export const merchantRegistryAbi = parseAbi([
+  "struct Merchant { string displayName; address payout; address captureKey; address quoteSigner; bool active; }",
+  "function merchantOf(address merchant) view returns (Merchant)",
+  "function isRegistered(address merchant) view returns (bool)",
+]);

@@ -3,7 +3,8 @@ import type { AddressInfo } from "node:net";
 import type { Store } from "../indexer/store";
 import type { MerchantApi } from "../merchant/book";
 import type { Relayer } from "../relayer/relayer";
-import { activityGet, bookPost, holdGet, relayPost, relayStatus } from "./routes";
+import type { ChainView } from "../view/chain-view";
+import { activityGet, bookPost, holdGet, relayPost, relayStatus, viewGet } from "./routes";
 
 /**
  * A plain node:http server for the same routes as the Next app (routes.ts), for scripts and smoke runs that need
@@ -14,6 +15,8 @@ export interface ApiParts {
   merchantApi: () => MerchantApi;
   store: () => Store;
   activityLimit: number;
+  /** Read-only chain views (ADR 0012). Absent = those routes answer 503. */
+  chainView?: () => ChainView;
 }
 
 export async function route(req: Request, parts: ApiParts, socketPeer?: string): Promise<Response> {
@@ -33,6 +36,15 @@ export async function route(req: Request, parts: ApiParts, socketPeer?: string):
     });
   }
   if (api === "api" && req.method === "GET" && first === "holds" && second && path.length === 3) return holdGet(second, parts.store);
+  const view = parts.chainView ?? (() => { throw new Error("no chain view"); });
+  if (api === "api" && req.method === "GET" && second && path.length === 3) {
+    if (first === "merchants") return viewGet(view, (v) => v.merchant(second));
+    if (first === "tx") return viewGet(view, (v) => v.tx(second));
+    if (first === "balance") return viewGet(view, (v) => v.balance(second));
+  }
+  if (api === "api" && req.method === "GET" && first === "holds" && second && third === "state" && path.length === 4) {
+    return viewGet(view, (v) => v.hold(second));
+  }
   return Response.json({ ok: false, error: "not_found" }, { status: 404 });
 }
 

@@ -20,3 +20,13 @@ describe("amount helpers", () => {
     expect(short("0x1234")).toBe("0x1234");
   });
 });
+
+describe("unit helpers", () => {
+  it("formats base units and parses display amounts", async () => {
+    const { formatUnits, parseAmount } = await import("./format");
+    expect(formatUnits("1000000", 6)).toBe("1.00");
+    expect(formatUnits(150_000n, 6)).toBe("0.15");
+    expect(formatUnits("1", 6)).toBe("0.000001");
+    expect(parseAmount("0.15", 6)).toBe(150_000n);
+  });
+});

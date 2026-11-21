@@ -2,7 +2,7 @@ import { isAbsolute, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import type { Address } from "viem";
 import { clientsFor } from "../../scripts/lib/chain";
-import { CONFIG_URL, deploymentFor, loadConfig, networkByName, type CagarConfig, type WebConfig } from "../../scripts/lib/config";
+import { CONFIG_URL, deploymentFor, loadConfig, networkByName, readDeployment, type CagarConfig, type WebConfig } from "../../scripts/lib/config";
 import { storeFromEnv } from "./env";
 
 /**
@@ -24,6 +24,8 @@ export interface PublicConfig {
   captureItems: CagarConfig["captureItems"];
   demoMandate: CagarConfig["demoMandate"];
   web: WebConfig;
+  /** Blocks on top before the indexer stores an event (the receipt page says so while it waits). */
+  confirmations: number;
   /** null when CAGAR_NETWORK is not set (e.g. during `next build`). */
   network: PublicNetwork | null;
 }
@@ -47,7 +49,8 @@ function networkFrom(config: CagarConfig, env: NodeJS.ProcessEnv): PublicNetwork
   const n = networkByName(config, name);
   let contracts: PublicNetwork["contracts"] = null;
   try {
-    const d = deploymentFor(n);
+    // Same lookup as the API (env.ts): CAGAR_DEPLOYMENT overrides the deployment file of the network.
+    const d = env.CAGAR_DEPLOYMENT ? readDeployment(env.CAGAR_DEPLOYMENT) : deploymentFor(n);
     contracts = { holdVault: d.holdVault, mandateBook: d.mandateBook, merchantRegistry: d.merchantRegistry };
   } catch {
     // Not deployed on this network yet: the pages say so instead of failing.
@@ -64,6 +67,7 @@ export function publicConfigFromEnv(env: NodeJS.ProcessEnv = process.env): Publi
     captureItems: c.captureItems,
     demoMandate: c.demoMandate,
     web: c.web,
+    confirmations: c.indexer.confirmations,
     network: networkFrom(c, env),
   };
 }

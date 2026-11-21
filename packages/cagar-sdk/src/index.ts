@@ -1,4 +1,4 @@
-export { HoldStatus, holdVaultAbi } from "./abi";
+export { HoldStatus, holdVaultAbi, merchantRegistryAbi } from "./abi";
 export { mandateBookAbi, mandateErrors } from "./mandate-abi";
 export * from "./typed-data";
 export { itemsHash, verifyReceipt, type ReceiptCheck, type ReceiptItem } from "./receipt";

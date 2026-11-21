@@ -10,6 +10,7 @@ import { AppProvider } from "@/lib/app-context";
 import { DEFAULT_LANG, isLang, LANG_COOKIE, translate, type Lang } from "@/lib/i18n";
 import { Providers } from "./providers";
 import "./globals.css";
+import "./stay.css";
 
 const sans = Schibsted_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-sans", display: "swap" });
 const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono-face", display: "swap" });

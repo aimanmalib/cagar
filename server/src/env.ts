@@ -12,6 +12,7 @@ import { createMerchantApi, type MerchantApi } from "./merchant/book";
 import { viemHoldReader } from "./merchant/chain";
 import { viemChain } from "./relayer/chain";
 import { createRelayer, type Relayer } from "./relayer/relayer";
+import { createChainView, viemChainReader, type ChainView } from "./view/chain-view";
 import { createWorker, type Worker } from "./worker";
 
 /**
@@ -36,6 +37,7 @@ interface Instances {
   activityLimit?: number;
   worker?: Worker;
   merchantApi?: MerchantApi;
+  chainView?: ChainView;
 }
 const KEY = Symbol.for("cagar.server");
 const shared = ((globalThis as Record<symbol, Instances>)[KEY] ??= {});
@@ -133,4 +135,12 @@ export function merchantApiFromEnv(env: NodeJS.ProcessEnv = process.env): Mercha
     readHold: viemHoldReader(publicClient, deployment.holdVault),
   });
   return shared.merchantApi;
+}
+
+/** Read-only chain views for the checkout and receipt pages (ADR 0012). No key involved. */
+export function chainViewFromEnv(env: NodeJS.ProcessEnv = process.env): ChainView {
+  if (shared.chainView) return shared.chainView;
+  const { config, net, deployment, publicClient } = context(env);
+  shared.chainView = createChainView({ config, addressSet: net.addressSet, reader: viemChainReader(publicClient, deployment) });
+  return shared.chainView;
 }

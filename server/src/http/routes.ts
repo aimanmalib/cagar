@@ -85,3 +85,19 @@ export async function statusGet(getStatus: () => Promise<unknown>): Promise<Resp
     return unavailable("Status");
   }
 }
+
+/**
+ * GET routes answered by the read-only chain view (ADR 0012): /api/merchants/<id>, /api/holds/<id>/state,
+ * /api/tx/<hash>, /api/balance/<address>. An RPC failure answers 503, never a stack trace.
+ */
+export async function viewGet<V>(getView: () => V, read: (view: V) => Promise<{ status: number; body: unknown }>): Promise<Response> {
+  const view = built(getView, "view");
+  if (!view) return unavailable("Chain reads");
+  try {
+    const res = await read(view);
+    return json(res.body, res.status);
+  } catch (e) {
+    console.error("[view] rpc:", e instanceof Error ? e.message.split("\n")[0] : e);
+    return unavailable("The network");
+  }
+}

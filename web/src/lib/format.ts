@@ -30,6 +30,21 @@ function fromUnits(units: bigint, decimals: number, scale: bigint): string {
   return `${units / scale}.${frac}`;
 }
 
+/** Base units (decimal string or bigint) as a display amount: "1000000" → "1.00". */
+export function formatUnits(units: string | bigint, decimals: number): string {
+  return fromUnits(BigInt(units), decimals, 10n ** BigInt(decimals));
+}
+
+/** Display amount to base units: "0.15" → 150000n. */
+export function parseAmount(v: string, decimals: number): bigint {
+  return toUnits(v, decimals);
+}
+
+/** Wall-clock time of a unix timestamp in the visitor's time zone, 24-hour: "14:05". */
+export function clockTime(unixSeconds: number, lang: string): string {
+  return new Date(unixSeconds * 1000).toLocaleTimeString(lang === "ms" ? "ms-MY" : "en-GB", { hour: "2-digit", minute: "2-digit", hour12: false });
+}
+
 /** 0x1234…cdef */
 export function short(hex: string, keep = 4): string {
   return hex.length <= keep * 2 + 2 ? hex : `${hex.slice(0, keep + 2)}…${hex.slice(-keep)}`;
