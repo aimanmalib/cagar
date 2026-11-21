@@ -6,9 +6,10 @@ export { openStore, type Store, type OpenHold, type Counts } from "./indexer/sto
 export type { EventRow, EventKind } from "./indexer/events";
 export { createKeeper, type Keeper, type KeeperRound } from "./keeper/keeper";
 export { createWorker, type Worker } from "./worker";
-export { chainViewFromEnv, merchantApiFromEnv } from "./env";
+export { chainViewFromEnv, hostDeskFromEnv, merchantApiFromEnv } from "./env";
+export { createHostDesk, type HostDesk, type HostAction } from "./host/desk";
 export { createChainView, viemChainReader, type ChainReader, type ChainView } from "./view/chain-view";
 export { createMerchantApi, type MerchantApi, type HoldView } from "./merchant/book";
-export { activityGet, bookPost, holdGet, relayPost, relayStatus, statusGet, viewGet } from "./http/routes";
+export { activityGet, bookPost, holdGet, hostHolds, hostPost, relayPost, relayStatus, statusGet, viewGet } from "./http/routes";
 export { publicConfigFromEnv, readStatus, statusFromEnv, type PublicConfig, type PublicNetwork, type Status } from "./web";
 export { route, serveApi, type ApiParts } from "./http/serve";

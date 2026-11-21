@@ -54,7 +54,7 @@ export function Checkout({ listing }: { listing: string }) {
               </p>
               <div className="done-actions">
                 <Link className="btn" href={`/r/${phase.holdId}`} prefetch={false}>{t("stay.done.receipt")}</Link>
-                <Link className="btn btn-quiet" href="/host" prefetch={false}>{t("stay.done.host")}</Link>
+                <Link className="btn btn-quiet" href={`/host?m=${encodeURIComponent(listing)}`} prefetch={false}>{t("stay.done.host")}</Link>
                 <button type="button" className="link-btn" onClick={reset}>{t("stay.done.again")}</button>
               </div>
             </section>

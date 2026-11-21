@@ -55,7 +55,13 @@ export interface CagarConfig {
   indexer: IndexerConfig;
   keeper: KeeperConfig;
   merchantApi: MerchantApiConfig;
+  host: HostConfig;
   web: WebConfig;
+}
+
+/** Host board /host (ADR 0013): capture/release requests per visitor per minute. */
+export interface HostConfig {
+  perIpPerMinute: number;
 }
 
 /** Web app settings (ADR 0011). Integers except judgeListing (a merchant id) and repoUrl. */
@@ -70,6 +76,8 @@ export interface WebConfig {
   txPollSeconds: number;
   /** Receipt /r/<holdId>: how often the page reads the hold state and its history again. */
   receiptPollSeconds: number;
+  /** Host board /host: how often it reads the merchant's open holds (ADR 0013). */
+  hostPollSeconds: number;
 }
 
 /** Indexer polling (ADR 0009). All values are integers. */
@@ -227,9 +235,11 @@ function validateWorker(c: CagarConfig): string[] {
   for (const key of ["quoteSeconds", "minRemainingSeconds", "perIpPerMinute"] as const) positive(`merchantApi.${key}`, m[key]);
   // A booking needs minRemainingSeconds left on the hold, so a fresh quoted hold must last longer than that.
   if (m.minRemainingSeconds >= c.guestHold.holdSeconds) problems.push("merchantApi.minRemainingSeconds must be below guestHold.holdSeconds");
+  if (!c.host) return [...problems, "host block is missing"];
+  positive("host.perIpPerMinute", c.host.perIpPerMinute);
   const w = c.web;
   if (!w) return [...problems, "web block is missing"];
-  for (const key of ["statusPollSeconds", "rpcTimeoutMs", "indexerLagBlocks", "activityPollSeconds", "txPollSeconds", "receiptPollSeconds"] as const) positive(`web.${key}`, w[key]);
+  for (const key of ["statusPollSeconds", "rpcTimeoutMs", "indexerLagBlocks", "activityPollSeconds", "txPollSeconds", "receiptPollSeconds", "hostPollSeconds"] as const) positive(`web.${key}`, w[key]);
   if (typeof w.repoUrl !== "string" || !/^https:\/\/\S+$/.test(w.repoUrl)) problems.push("web.repoUrl must be an https URL");
   if (!c.merchants.some((x) => x.id === w.judgeListing)) problems.push("web.judgeListing must be a merchant id");
   return problems;

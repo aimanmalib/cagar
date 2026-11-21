@@ -13,6 +13,8 @@ import { viemHoldReader } from "./merchant/chain";
 import { viemChain } from "./relayer/chain";
 import { createRelayer, type Relayer } from "./relayer/relayer";
 import { createChainView, viemChainReader, type ChainView } from "./view/chain-view";
+import { createHostDesk, type HostDesk } from "./host/desk";
+import type { RelayChain } from "./relayer/chain";
 import { createWorker, type Worker } from "./worker";
 
 /**
@@ -29,6 +31,8 @@ import { createWorker, type Worker } from "./worker";
  *   must derive to the configured addresses; local networks use anvil's public accounts.
  * - Merchant quote keys: `<merchant env>_QUOTE_SIGNER_PRIVATE_KEY` on non-local networks; a merchant whose key is
  *   missing answers 503 on its booking route while the others keep working.
+ * - Merchant capture keys (host board, ADR 0013): `<merchant env>_CAPTURE_PRIVATE_KEY` on non-local networks; a
+ *   merchant whose key is missing answers 503 on its host routes.
  * CAGAR_DEMO_GUEST=off turns demo guest mode off.
  */
 interface Instances {
@@ -38,6 +42,8 @@ interface Instances {
   worker?: Worker;
   merchantApi?: MerchantApi;
   chainView?: ChainView;
+  hostDesk?: HostDesk;
+  merchantIds?: Map<string, string>;
 }
 const KEY = Symbol.for("cagar.server");
 const shared = ((globalThis as Record<symbol, Instances>)[KEY] ??= {});
@@ -84,10 +90,19 @@ export function storeFromEnv(env: NodeJS.ProcessEnv = process.env): Store {
   return shared.store;
 }
 
-/** Activity feed for the app: live counts and the newest indexed events (at most indexer.activityLimit). */
+/**
+ * Activity feed for the app: live counts and the newest indexed events (at most indexer.activityLimit). Events that
+ * name a merchant address also carry its listing id, so the page can show the name without knowing addresses.
+ */
 export function activityFromEnv(env: NodeJS.ProcessEnv = process.env) {
   const store = storeFromEnv(env);
-  return { counts: store.counts(), events: store.recent(shared.activityLimit!) };
+  if (!shared.merchantIds) {
+    const { config, net } = context(env);
+    shared.merchantIds = new Map(config.merchants.map((m) => [m[net.addressSet].merchant.toLowerCase(), m.id] as const));
+  }
+  const ids = shared.merchantIds;
+  const events = store.recent(shared.activityLimit!).map((e) => ({ ...e, merchantId: e.merchant ? (ids.get(e.merchant.toLowerCase()) ?? null) : null }));
+  return { counts: store.counts(), events };
 }
 
 /** Indexer + keeper loop, sharing the relayer and store above. Call `.start()` once. */
@@ -143,4 +158,22 @@ export function chainViewFromEnv(env: NodeJS.ProcessEnv = process.env): ChainVie
   const { config, net, deployment, publicClient } = context(env);
   shared.chainView = createChainView({ config, addressSet: net.addressSet, reader: viemChainReader(publicClient, deployment) });
   return shared.chainView;
+}
+
+/** Host board (ADR 0013): capture and release with each demo merchant's capture key; open holds from the indexer. */
+export function hostDeskFromEnv(env: NodeJS.ProcessEnv = process.env): HostDesk {
+  if (shared.hostDesk) return shared.hostDesk;
+  const { config, net, deployment, publicClient, wallet } = context(env);
+  const store = storeFromEnv(env);
+  const chains = new Map<string, RelayChain>();
+  for (const m of config.merchants.filter((x) => x.demo)) {
+    try {
+      const account = signerFor(net, m[net.addressSet].captureSigner, `${m.env}_CAPTURE_PRIVATE_KEY`, env);
+      chains.set(m.id, viemChain(publicClient, wallet(account), account));
+    } catch (e) {
+      console.error(`[host] ${m.id} cannot capture:`, e instanceof Error ? e.message : e);
+    }
+  }
+  shared.hostDesk = createHostDesk({ config, addressSet: net.addressSet, deployment, chains, openHolds: () => store.openHolds() });
+  return shared.hostDesk;
 }

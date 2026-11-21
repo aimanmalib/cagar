@@ -1,4 +1,5 @@
 import { isHex } from "viem";
+import type { HostDesk } from "../host/desk";
 import type { Store } from "../indexer/store";
 import type { MerchantApi } from "../merchant/book";
 import type { Relayer } from "../relayer/relayer";
@@ -58,6 +59,24 @@ export async function bookPost(req: Request, merchantId: string, getApi: () => M
   const body = await jsonBody(req);
   if (body instanceof Response) return body;
   const res = await api.book(merchantId, { headers: req.headers, socketPeer });
+  return json(res.body, res.status);
+}
+
+/** GET /api/host/<merchantId>/holds: the merchant's open holds from the indexer (ADR 0013). */
+export function hostHolds(merchantId: string, getDesk: () => HostDesk): Response {
+  const desk = built(getDesk, "host");
+  if (!desk) return unavailable("The host board");
+  const res = desk.holds(merchantId);
+  return json(res.body, res.status);
+}
+
+/** POST /api/host/<merchantId>/<capture|release> with the merchant's capture key (ADR 0013). */
+export async function hostPost(req: Request, merchantId: string, action: string, getDesk: () => HostDesk, socketPeer?: string): Promise<Response> {
+  const desk = built(getDesk, "host");
+  if (!desk) return unavailable("The host board");
+  const body = await jsonBody(req);
+  if (body instanceof Response) return body;
+  const res = await desk.act(merchantId, action, body, { headers: req.headers, socketPeer });
   return json(res.body, res.status);
 }
 

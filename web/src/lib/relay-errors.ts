@@ -3,8 +3,11 @@ import type { MessageKey, Vars } from "./i18n";
 
 type T = (key: MessageKey, vars?: Vars) => string;
 
-const CODES = ["rate_limited", "demo_off", "hold_exists", "in_flight", "daily_limit", "relayer_out_of_gas", "unavailable", "bad_request", "not_found", "user_rejected", "tx_reverted"] as const;
-const REVERTS = ["UnknownMerchant", "MerchantInactive", "HoldExists", "ZeroAmount", "HoldExpired", "HoldClosed"] as const;
+const CODES = ["rate_limited", "demo_off", "hold_exists", "in_flight", "daily_limit", "relayer_out_of_gas", "unavailable", "bad_request", "not_found", "user_rejected", "tx_reverted", "tx_reverted_host", "merchant_out_of_gas"] as const;
+const REVERTS = [
+  "UnknownMerchant", "MerchantInactive", "HoldExists", "ZeroAmount", "HoldExpired", "HoldClosed",
+  "NotCaptureKey", "ExceedsRemaining", "UnknownHold", "HoldNotExpired",
+] as const;
 
 /**
  * One plain sentence for a refusal from the API or the wallet, in the page's language (PRD D12: plain language

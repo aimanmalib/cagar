@@ -82,3 +82,29 @@ export function isFailure(b: unknown): b is ApiFailure {
 export function txUrl(explorer: string | null | undefined, hash: string): string | null {
   return explorer ? `${explorer.replace(/\/+$/, "")}/tx/${hash}` : null;
 }
+
+/** One open hold on the host board (GET /api/host/<merchantId>/holds, ADR 0013). */
+export interface HostHold {
+  holdId: `0x${string}`;
+  payer: `0x${string}`;
+  amount: string;
+  captured: string;
+  remaining: string;
+  expiresAt: number;
+  expired: boolean;
+  mandateId: `0x${string}` | null;
+}
+
+/** One row of GET /api/activity (newest first). merchantId is set when the event names a listed merchant. */
+export interface ActivityEvent {
+  blockNumber: number;
+  logIndex: number;
+  blockTime: number;
+  txHash: `0x${string}`;
+  kind: "HoldAuthorized" | "Captured" | "Released" | "MandateRegistered" | "MandateRevokedBy" | "ExposureChanged";
+  holdId: `0x${string}` | null;
+  mandateId: `0x${string}` | null;
+  amount: string | null;
+  merchantId: string | null;
+  data: { expired?: boolean; openExposure?: string };
+}

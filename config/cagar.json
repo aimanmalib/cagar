@@ -153,7 +153,7 @@
     "perIpPerMinute": 20
   },
   "web": {
-    "$comment": "Web app (ADR 0011). judgeListing = the stay the judge path on / opens; repoUrl = where the source link points. statusPollSeconds = how often the RPC banner asks /api/status; rpcTimeoutMs = how long the server waits for eth_blockNumber before calling the RPC down; indexerLagBlocks = how far the indexer may trail the chain head before the banner says activity is behind. activityPollSeconds = how often / refreshes the live counts. txPollSeconds = how often the checkout asks whether the hold transaction is mined; receiptPollSeconds = how often the receipt page reads the hold again (ADR 0012).",
+    "$comment": "Web app (ADR 0011). judgeListing = the stay the judge path on / opens; repoUrl = where the source link points. statusPollSeconds = how often the RPC banner asks /api/status; rpcTimeoutMs = how long the server waits for eth_blockNumber before calling the RPC down; indexerLagBlocks = how far the indexer may trail the chain head before the banner says activity is behind. activityPollSeconds = how often / refreshes the live counts. txPollSeconds = how often the checkout asks whether the hold transaction is mined; receiptPollSeconds = how often the receipt page reads the hold again (ADR 0012). hostPollSeconds = how often the host board reads open holds (ADR 0013).",
     "judgeListing": "seri-pantai",
     "repoUrl": "https://github.com/aimanmalib/cagar",
     "statusPollSeconds": 15,
@@ -161,7 +161,12 @@
     "indexerLagBlocks": 60,
     "activityPollSeconds": 5,
     "txPollSeconds": 2,
-    "receiptPollSeconds": 5
+    "receiptPollSeconds": 5,
+    "hostPollSeconds": 4
+  },
+  "host": {
+    "$comment": "Host board /host (ADR 0013). The server signs capture and release with the capture key of each merchant marked demo; capture lines come from captureItems only. perIpPerMinute = capture and release requests per visitor per minute. The board reads open holds every web.hostPollSeconds.",
+    "perIpPerMinute": 6
   },
   "relayer": {
     "$comment": "Gasless relayer limits (ADR 0008). cloudflareRanges = https://www.cloudflare.com/ips-v4 and /ips-v6 (fetched 2026-11-21): cf-connecting-ip is trusted only when the peer is one of them. trustedProxyHops = our own proxies in front of the app that append to X-Forwarded-For (traefik = 1; 0 = no proxy).",

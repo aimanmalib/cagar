@@ -7,11 +7,13 @@ import type { MessageKey } from "@/lib/i18n";
 import { LangToggle } from "./LangToggle";
 import { Mark } from "./Mark";
 
-// Each later screen adds its entry here when it ships (host, agent, activity). `match` = the path prefix it owns.
+// Each later screen adds its entry here when it ships (agent next). `match` = the path prefix it owns.
 type NavLink = { href: string; match: string; key: MessageKey };
 const links = (judgeListing: string): NavLink[] => [
   { href: "/", match: "/", key: "nav.home" },
   { href: `/stay/${judgeListing}`, match: "/stay", key: "nav.stay" },
+  { href: "/host", match: "/host", key: "nav.host" },
+  { href: "/activity", match: "/activity", key: "nav.activity" },
   { href: "/docs", match: "/docs", key: "nav.docs" },
 ];
 

@@ -1,0 +1,46 @@
+/*
+ * Host board (/host) and activity (/activity) screens (ADR 0013). Tokens from globals.css only; no blur or
+ * backdrop filters. Money colors keep one meaning: held = blue, charged = amber, returned = green.
+ */
+.seg-pick { display: flex; flex-wrap: wrap; gap: 8px; }
+.seg-pick a { text-decoration: none; font-weight: 600; color: var(--ink-2); background: var(--card); border: 1px solid var(--line-strong); border-radius: 999px; padding: 8px 16px; min-height: 44px; display: inline-flex; align-items: center; max-width: 100%; overflow-wrap: anywhere; }
+.seg-pick a:hover { color: var(--ink); border-color: var(--ink-3); }
+.seg-pick a[aria-current="page"] { background: var(--held); border-color: var(--held); color: var(--on-held); }
+.host-note { max-width: 70ch; margin-top: -16px; font-size: 0.9375rem; }
+
+.host-list { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
+.host-list-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 4px 16px; }
+.host-list-head .muted { font-size: 0.875rem; }
+.host-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 20px; align-items: start; }
+.host-empty { align-items: flex-start; }
+.host-empty .btn { white-space: normal; text-align: center; }
+
+.hc-top { display: flex; justify-content: space-between; align-items: center; gap: 8px 12px; flex-wrap: wrap; }
+.hc-title { font-size: 1.0625rem; font-family: var(--font-code); font-weight: 500; overflow-wrap: anywhere; }
+.pill-ended { background: var(--charged-soft); color: var(--charged); }
+.hc-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.hc-totals dd { font-size: 1.375rem; }
+@media (max-width: 560px) { .hc-totals { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.hc-guest { font-size: 0.875rem; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; }
+
+.pick { border: 1px solid var(--line); border-radius: var(--radius); padding: 6px 14px 12px; display: flex; flex-direction: column; min-width: 0; }
+.pick legend { font-weight: 700; font-size: 0.9375rem; padding: 0 6px; margin-left: -6px; }
+.pick-line { display: grid; grid-template-columns: 24px minmax(0, 1fr) auto; align-items: center; gap: 10px; min-height: 44px; border-bottom: 1px solid var(--line); cursor: pointer; }
+.pick-line input { width: 20px; height: 20px; accent-color: var(--held); margin: 0; }
+.pick-label { overflow-wrap: anywhere; }
+.pick:disabled .pick-line { cursor: not-allowed; color: var(--ink-3); }
+.pick-total { display: flex; justify-content: space-between; gap: 12px; padding-top: 10px; font-weight: 700; }
+.pick-total .amount { color: var(--charged); }
+.pick-total small { font-size: 0.75em; color: var(--ink-3); }
+.pick .note-bad { margin-top: 8px; }
+.hc-actions { display: flex; flex-wrap: wrap; gap: 10px 14px; align-items: center; }
+.hc-actions .btn { white-space: normal; text-align: center; }
+
+.notice { border-left: 4px solid var(--held); background: var(--held-soft); color: var(--ink); border-radius: 0 var(--radius-sm) var(--radius-sm) 0; padding: 10px 14px; display: flex; flex-direction: column; gap: 4px; }
+.notice-ok { border-left-color: var(--returned); background: var(--returned-soft); }
+.notice-meta { font-size: 0.875rem; overflow-wrap: anywhere; }
+.host-list .note-bad { display: flex; flex-direction: column; gap: 4px; }
+
+.feed { display: flex; flex-direction: column; gap: 14px; }
+.ev-mandate { border-left-color: var(--ink-3); }
+.feed-who { font-weight: 500; color: var(--ink-2); }

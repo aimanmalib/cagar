@@ -10,7 +10,9 @@
     "source": "Kod sumber",
     "language": "Bahasa",
     "skip": "Langkau ke kandungan",
-    "stay": "Daftar masuk tetamu"
+    "stay": "Daftar masuk tetamu",
+    "host": "Papan tuan rumah",
+    "activity": "Aktiviti"
   },
   "lang": {
     "en": "EN",
@@ -253,7 +255,9 @@
       "bad_request": "Permintaan ditolak kerana tidak sah. Muat semula halaman dan cuba lagi.",
       "not_found": "Tidak dijumpai.",
       "user_rejected": "Anda membatalkan dalam dompet. Tiada apa ditandatangan atau dihantar.",
-      "tx_reverted": "Transaksi dibalikkan di rantaian. Tiada apa dipegang."
+      "tx_reverted": "Transaksi dibalikkan di rantaian. Tiada apa dipegang.",
+      "merchant_out_of_gas": "Kunci peniaga kehabisan gas. Cuba lagi nanti.",
+      "tx_reverted_host": "Transaksi dibatalkan di rantaian. Tiada wang bergerak."
     },
     "revert": {
       "UnknownMerchant": "Peniaga ini tidak berdaftar.",
@@ -262,7 +266,69 @@
       "ZeroAmount": "Amaun mesti lebih daripada sifar.",
       "HoldExpired": "Pegangan sudah tamat.",
       "HoldClosed": "Pegangan sudah ditutup.",
+      "NotCaptureKey": "Hanya kunci capture peniaga ini boleh berbuat begitu.",
+      "ExceedsRemaining": "Itu lebih daripada baki pada pegangan.",
+      "UnknownHold": "Tiada pegangan dengan id ini.",
+      "HoldNotExpired": "Pegangan belum tamat.",
       "other": "Kontrak menolak permintaan ini."
+    }
+  },
+  "host": {
+    "eyebrow": "Papan tuan rumah",
+    "title": "Caj kos sebenar penginapan, pulangkan bakinya",
+    "lede": "Kini anda tuan rumah. Pilih pegangan terbuka, caj baris daripada senarai harga anda, kemudian lepaskan bakinya. Setiap caj masuk ke rantaian bersama cincangan barisnya, jadi resit tetamu boleh menyemaknya.",
+    "merchant": "Peniaga",
+    "demoNote": "Peniaga demo: pelayan ini menyimpan kunci capture-nya supaya anda boleh menjadi tuan rumah tanpa dompet. Peniaga sebenar menyimpan kunci itu sendiri.",
+    "openHolds": "Pegangan terbuka",
+    "loading": "Membaca pegangan terbuka…",
+    "empty": "{merchant} tiada pegangan terbuka sekarang.",
+    "emptyCta": "Letak pegangan sebagai tetamu",
+    "indexing": "Pegangan baharu dipapar di sini selepas bloknya mendapat {n} pengesahan.",
+    "noContracts": "Kontrak belum dideploy di rangkaian ini, jadi tiada apa untuk dicaj.",
+    "hold": {
+      "title": "Pegangan {id}",
+      "guest": "Tetamu",
+      "held": "Dipegang",
+      "charged": "Dicaj",
+      "left": "Baki",
+      "ends": "Tamat pada {time}",
+      "expired": "Tamat pada {time}. Caj sudah ditutup; lepaskan sekarang, atau penjaga memulangkan bakinya dalam masa seminit.",
+      "byAgent": "Diletak oleh ejen",
+      "receipt": "Buka resit"
+    },
+    "form": {
+      "legend": "Caj daripada senarai harga",
+      "total": "Jumlah",
+      "over": "Itu lebih daripada baki {left} {symbol} pada pegangan ini.",
+      "pickOne": "Pilih baris untuk dicaj",
+      "capture": "Caj {amount} {symbol}",
+      "release": "Lepaskan baki",
+      "busy": "Menghantar…"
+    },
+    "tx": {
+      "capture": "Caj dihantar. Menunggu bloknya…",
+      "release": "Pelepasan dihantar. Menunggu bloknya…",
+      "captureDone": "Caj disahkan dalam blok {n}.",
+      "releaseDone": "Pelepasan disahkan dalam blok {n}. Bakinya kembali kepada tetamu.",
+      "view": "Transaksi"
+    }
+  },
+  "activity": {
+    "eyebrow": "Aktiviti",
+    "title": "Apa yang kontrak lakukan, terbaharu dahulu",
+    "lede": "Setiap pegangan, caj, pemulangan dan mandat yang pengindeks baca dari rantaian. Setiap baris memaut ke resit atau transaksinya.",
+    "loading": "Membaca aktiviti…",
+    "empty": "Belum ada apa-apa berlaku pada kontrak ini.",
+    "shown": "{n} peristiwa terbaharu.",
+    "receipt": "Resit",
+    "kind": {
+      "HoldAuthorized": "Pegangan diletak",
+      "Captured": "Dicaj",
+      "Released": "Dipulangkan oleh tuan rumah",
+      "ReleasedExpired": "Dipulangkan bila tamat tempoh",
+      "MandateRegistered": "Mandat dicipta",
+      "MandateRevokedBy": "Mandat ditarik balik",
+      "ExposureChanged": "Pegangan terbuka ejen berubah"
     }
   }
 }

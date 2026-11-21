@@ -10,7 +10,9 @@
     "source": "Source code",
     "language": "Language",
     "skip": "Skip to content",
-    "stay": "Guest checkout"
+    "stay": "Guest checkout",
+    "host": "Host board",
+    "activity": "Activity"
   },
   "lang": {
     "en": "EN",
@@ -253,7 +255,9 @@
       "bad_request": "The request was refused as malformed. Reload the page and try again.",
       "not_found": "Not found.",
       "user_rejected": "You cancelled in your wallet. Nothing was signed or sent.",
-      "tx_reverted": "The transaction reverted on chain. Nothing was held."
+      "tx_reverted": "The transaction reverted on chain. Nothing was held.",
+      "merchant_out_of_gas": "The merchant's key has run out of gas. Try again later.",
+      "tx_reverted_host": "The transaction reverted on chain. No money moved."
     },
     "revert": {
       "UnknownMerchant": "The merchant isn't registered.",
@@ -262,7 +266,69 @@
       "ZeroAmount": "The amount must be above zero.",
       "HoldExpired": "The hold has already ended.",
       "HoldClosed": "The hold is already closed.",
+      "NotCaptureKey": "Only this merchant's capture key can do that.",
+      "ExceedsRemaining": "That is more than is left on the hold.",
+      "UnknownHold": "There is no hold with this id.",
+      "HoldNotExpired": "The hold has not ended yet.",
       "other": "The contract refused this request."
+    }
+  },
+  "host": {
+    "eyebrow": "Host board",
+    "title": "Charge what the stay cost, return the rest",
+    "lede": "You are the host now. Pick an open hold, charge lines from your price list, then release what is left. Every charge goes on chain with a hash of its lines, so the guest's receipt can check it.",
+    "merchant": "Merchant",
+    "demoNote": "Demo merchant: this server keeps its capture key so you can play the host without a wallet. A real merchant keeps that key to itself.",
+    "openHolds": "Open holds",
+    "loading": "Reading open holds…",
+    "empty": "{merchant} has no open holds right now.",
+    "emptyCta": "Place a hold as a guest",
+    "indexing": "A new hold shows here once its block has {n} confirmations.",
+    "noContracts": "The contracts are not deployed on this network yet, so there is nothing to charge.",
+    "hold": {
+      "title": "Hold {id}",
+      "guest": "Guest",
+      "held": "Held",
+      "charged": "Charged",
+      "left": "Left",
+      "ends": "Ends at {time}",
+      "expired": "Ended at {time}. Charging is closed; release now, or the keeper returns the rest within a minute.",
+      "byAgent": "Placed by an agent",
+      "receipt": "Open receipt"
+    },
+    "form": {
+      "legend": "Charge from the price list",
+      "total": "Total",
+      "over": "That is more than the {left} {symbol} left on this hold.",
+      "pickOne": "Pick a line to charge",
+      "capture": "Charge {amount} {symbol}",
+      "release": "Release the rest",
+      "busy": "Sending…"
+    },
+    "tx": {
+      "capture": "Charge sent. Waiting for its block…",
+      "release": "Release sent. Waiting for its block…",
+      "captureDone": "Charge confirmed in block {n}.",
+      "releaseDone": "Release confirmed in block {n}. The rest is back with the guest.",
+      "view": "Transaction"
+    }
+  },
+  "activity": {
+    "eyebrow": "Activity",
+    "title": "What the contracts did, newest first",
+    "lede": "Every hold, charge, return and mandate the indexer has read from the chain. Each row links to its receipt or its transaction.",
+    "loading": "Reading activity…",
+    "empty": "Nothing has happened on these contracts yet.",
+    "shown": "The {n} newest events.",
+    "receipt": "Receipt",
+    "kind": {
+      "HoldAuthorized": "Hold placed",
+      "Captured": "Charged",
+      "Released": "Returned by the host",
+      "ReleasedExpired": "Returned on expiry",
+      "MandateRegistered": "Mandate created",
+      "MandateRevokedBy": "Mandate revoked",
+      "ExposureChanged": "Agent's open holds changed"
     }
   }
 }

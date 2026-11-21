@@ -38,3 +38,6 @@ playwright-report/
 
 # Next.js generated types
 next-env.d.ts
+
+# Python bytecode (e2e scripts)
+__pycache__/

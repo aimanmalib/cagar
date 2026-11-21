@@ -107,6 +107,25 @@ Aevum testnet with the real tUSD8 (`anvil --block-time 1`, `make deploy-fork`, d
   One earlier run on a loaded host reported two WebKit page errors that did not come back in three later runs.
 - Not covered here: "Use my wallet" needs a browser wallet; the full two-engine suite is W4.
 
+## Host board and activity (local fork, 2026-11-21)
+
+`e2e/host_path.py` (Python Playwright), same setup as the guest check above:
+
+- A demo guest hold (`POST /api/relay/demo-authorize`) is listed by `GET /api/host/seri-pantai/holds` once indexed.
+- `/host?m=seri-pantai`: Charge stays disabled with no line picked; "Late check-out" + "Extra cleaning" → Charge
+  0.35 tUSD8 → confirmed with its transaction; the board then shows 0.65 left (from the indexer); Release the rest →
+  confirmed and the hold leaves the board. On chain: status Closed, captured 350000, released 650000 (base units).
+- `/r/<holdId>`: the host's capture passes the in-browser hash check; the release is in the history.
+- `/activity`: the charge is listed and the hold row names the merchant.
+- API refusals: a capture on the closed hold → 422 `HoldClosed`; a line not on the price list → 400 before any
+  transaction.
+- No horizontal overflow on Chromium 1440 px, Chromium 320 px and WebKit iPhone 13, English and Malay, for `/host`
+  (with an open hold and a line ticked, after scrolling) and `/activity`: 32 checks passed, no page errors.
+- Unit: `server/src/host/desk.test.ts` 13 tests (lines in price-list order hashed with English labels, refusals
+  without a transaction, contract error by name, per-visitor limit, one request per hold at a time, out of gas);
+  `indexer.test.ts` regression: a hold captured in full (no `Released` event) is no longer listed as open or
+  counted as open, so the keeper does not try to release it.
+
 ## H1 — Contracts (local, 2026-11-20)
 
 Foundry 1.8.7, solc 0.8.24, `evm_version = "shanghai"`, commit with ADR 0005.
