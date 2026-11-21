@@ -34,6 +34,21 @@ describe("config/cagar.json", () => {
     expect(validateConfig(missing as CagarConfig).join()).toMatch(/relayer block is missing/);
   });
 
+  it("rejects indexer and keeper values the polling loop cannot use", () => {
+    const c = clone();
+    c.indexer.pollSeconds = 0;
+    c.indexer.confirmations = -1;
+    c.indexer.chunkBlocks = c.indexer.rescanBlocks;
+    c.keeper.alertAfterFailures = 2.5;
+    const problems = validateConfig(c).join("\n");
+    for (const re of [/indexer.pollSeconds/, /indexer.confirmations/, /chunkBlocks must be larger/, /keeper.alertAfterFailures/]) {
+      expect(problems).toMatch(re);
+    }
+    const missing = clone() as Partial<CagarConfig>;
+    delete missing.keeper;
+    expect(validateConfig(missing as CagarConfig).join()).toMatch(/indexer and keeper blocks are required/);
+  });
+
   it("rejects a cycle that captures an unknown item", () => {
     const c = clone();
     c.cycleA.captures = [["no-such-item"]];

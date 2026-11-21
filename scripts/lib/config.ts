@@ -52,6 +52,23 @@ export interface CagarConfig {
   demoMandate: { maxPerHold: string; maxOpenExposure: string; maxHoldSeconds: number; validDays: number };
   cycleA: { merchant: string; captures: string[][]; localGuestTopUp: string };
   relayer: RelayerConfig;
+  indexer: IndexerConfig;
+  keeper: KeeperConfig;
+}
+
+/** Indexer polling (ADR 0009). All values are integers. */
+export interface IndexerConfig {
+  pollSeconds: number;
+  chunkBlocks: number;
+  confirmations: number;
+  rescanBlocks: number;
+  activityLimit: number;
+}
+
+/** Keeper that releases expired holds (ADR 0009). */
+export interface KeeperConfig {
+  intervalSeconds: number;
+  alertAfterFailures: number;
 }
 
 /** Gasless relayer limits (ADR 0008). Seconds and counts are integers; amounts are tUSD8 decimal strings. */
@@ -144,7 +161,7 @@ export function validateConfig(c: CagarConfig): string[] {
     if (!items.has(id)) problems.push(`cycleA.captures uses unknown item "${id}"`);
   }
   amount("cycleA.localGuestTopUp", c.cycleA.localGuestTopUp);
-  problems.push(...validateRelayer(c));
+  problems.push(...validateRelayer(c), ...validateWorker(c));
   return problems;
 }
 
@@ -167,6 +184,21 @@ function validateRelayer(c: CagarConfig): string[] {
     if (!/^[0-9a-fA-F:.]+\/\d{1,3}$/.test(range)) problems.push(`relayer.cloudflareRanges "${range}" is not a CIDR`);
   }
   if (r.maxHoldSeconds < c.guestHold.holdSeconds) problems.push("relayer.maxHoldSeconds is below guestHold.holdSeconds");
+  return problems;
+}
+
+function validateWorker(c: CagarConfig): string[] {
+  const { indexer: i, keeper: k } = c;
+  if (!i || !k) return ["indexer and keeper blocks are required"];
+  const problems: string[] = [];
+  const positive = (label: string, v: number) => {
+    if (!Number.isInteger(v) || v <= 0) problems.push(`${label} must be a positive integer`);
+  };
+  for (const key of ["pollSeconds", "chunkBlocks", "rescanBlocks", "activityLimit"] as const) positive(`indexer.${key}`, i[key]);
+  for (const key of ["intervalSeconds", "alertAfterFailures"] as const) positive(`keeper.${key}`, k[key]);
+  if (!Number.isInteger(i.confirmations) || i.confirmations < 0) problems.push("indexer.confirmations must be 0 or more");
+  // Each chunk re-reads the rescan window, so a chunk no larger than it would never move forward.
+  if (i.chunkBlocks <= i.rescanBlocks) problems.push("indexer.chunkBlocks must be larger than indexer.rescanBlocks");
   return problems;
 }
 

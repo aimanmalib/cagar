@@ -133,6 +133,19 @@
     "captures": [["late-checkout"], ["extra-cleaning"]],
     "localGuestTopUp": "10.00"
   },
+  "indexer": {
+    "$comment": "Indexer and keeper (ADR 0009). The public RPC has no WebSocket and answers eth_getLogs for at most 1,000 blocks, so the indexer polls over HTTPS in chunks. A block counts once it has `confirmations` blocks on top; every poll reads the last `rescanBlocks` again and replaces their events, so a short reorg cannot leave stale rows.",
+    "pollSeconds": 3,
+    "chunkBlocks": 1000,
+    "confirmations": 2,
+    "rescanBlocks": 20,
+    "activityLimit": 50
+  },
+  "keeper": {
+    "$comment": "Every intervalSeconds the keeper asks the relayer to call releaseExpired for each open hold past its expiry. After alertAfterFailures failed rounds in a row it sends one warning through CAGAR_NOTIFY_CMD.",
+    "intervalSeconds": 60,
+    "alertAfterFailures": 3
+  },
   "relayer": {
     "$comment": "Gasless relayer limits (ADR 0008). cloudflareRanges = https://www.cloudflare.com/ips-v4 and /ips-v6 (fetched 2026-11-21): cf-connecting-ip is trusted only when the peer is one of them. trustedProxyHops = our own proxies in front of the app that append to X-Forwarded-For (traefik = 1; 0 = no proxy).",
     "perIpPerMinute": 10,
