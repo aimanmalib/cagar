@@ -1,0 +1,178 @@
+import type { Address, LocalAccount } from "viem";
+import type { CagarConfig, Deployment } from "../../../scripts/lib/config";
+import { HoldStatus } from "../../../scripts/lib/holds";
+import type { RelayChain } from "./chain";
+import { signDemoAuthorize } from "./demo";
+import { RelayError, bad, isOutOfGas, revertName } from "./errors";
+import { IdempotencyStore } from "./idempotency";
+import { createIpResolver } from "./ip";
+import { DailyCounter, SlidingWindow, type Clock } from "./limits";
+import { NonceManager } from "./nonce";
+import { parseSigned, toBaseUnits, type Action, type ParseContext, type RelayCall } from "./requests";
+import { realSleep, withRetry, type Sleep } from "./retry";
+
+/**
+ * The gasless relayer (PRD D6, D7; ADR 0008). It pays gas for the five allowlisted calls in requests.ts and
+ * nothing else. For each request, in order:
+ *   per-IP limit → parse + allowlist checks → (demo: sign as the demo guest, per-IP daily limit) →
+ *   per-payer limit → idempotency claim → daily cap → simulate → send (legacy tx, queued nonce, retried
+ *   with backoff on transient errors only) → remember the hash for replays.
+ */
+export interface RelayerOptions {
+  config: CagarConfig;
+  addressSet: "aevum" | "local";
+  deployment: Deployment;
+  chain: RelayChain;
+  /** Signs "Use demo guest" holds. Absent = demo mode off. */
+  demoGuest?: LocalAccount;
+  now?: Clock;
+  sleep?: Sleep;
+  log?: (line: string) => void;
+}
+
+export interface RelayContext {
+  headers: Headers;
+  /** Raw socket address, used only when `trustedProxyHops` is 0. */
+  socketPeer?: string;
+}
+
+export interface RelayResponse {
+  status: number;
+  body: Record<string, unknown>;
+}
+
+const MINUTE = 60_000;
+const DAY = 86_400_000;
+
+export function createRelayer(o: RelayerOptions) {
+  const r = o.config.relayer;
+  const now = o.now ?? Date.now;
+  const sleep = o.sleep ?? realSleep;
+  const log = o.log ?? ((line: string) => console.log(`[relay] ${line}`));
+  const ips = createIpResolver(r);
+  const perIp = new SlidingWindow(r.perIpPerMinute, MINUTE, now);
+  const perPayer = new SlidingWindow(r.perPayerPerMinute, MINUTE, now);
+  const demoPerIp = new SlidingWindow(r.demoGuestPerIpPerDay, DAY, now);
+  const daily = new DailyCounter(r.dailyTxLimit, now);
+  const keys = new IdempotencyStore(r.inFlightSeconds * 1000, r.replaySeconds * 1000, now);
+  const nonces = new NonceManager(() => o.chain.pendingNonce());
+  const decimals = o.config.token.decimals;
+  const merchants = new Map(o.config.merchants.map((m) => [m.id, m[o.addressSet].merchant] as const));
+  const parseContext = (): ParseContext => ({
+    now: Math.floor(now() / 1000),
+    limits: {
+      maxGuestHold: toBaseUnits(r.maxGuestHoldAmount, decimals),
+      maxSignatureSeconds: r.maxSignatureSeconds,
+      maxHoldSeconds: r.maxHoldSeconds,
+    },
+    contracts: { holdVault: o.deployment.holdVault, mandateBook: o.deployment.mandateBook },
+    merchants: new Set<Address>(merchants.values()),
+  });
+
+  async function demoBody(body: unknown, ip: string): Promise<unknown> {
+    if (!o.demoGuest) throw new RelayError(503, "demo_off", "Demo guest mode is not available on this server.");
+    const merchantId = (body as { merchantId?: unknown } | null)?.merchantId;
+    const merchant = typeof merchantId === "string" ? merchants.get(merchantId) : undefined;
+    if (!merchant) throw bad("merchantId must be one of the listed merchants");
+    if (!demoPerIp.take(ip)) {
+      throw new RelayError(429, "rate_limited", "This network used today's demo holds. Try again tomorrow or use your own wallet.");
+    }
+    const hold = o.config.guestHold;
+    const signed = await signDemoAuthorize(o.demoGuest, {
+      chainId: o.chain.chainId,
+      token: o.deployment.tusd8,
+      holdVault: o.deployment.holdVault,
+      merchant,
+      amount: toBaseUnits(hold.amount, decimals),
+      holdSeconds: hold.holdSeconds,
+      signatureSeconds: Math.min(hold.signatureSeconds, r.maxSignatureSeconds),
+      now: Math.floor(now() / 1000),
+    });
+    return signed.body;
+  }
+
+  async function keyOf(call: RelayCall): Promise<string> {
+    if ("mandate" in call.key) return `mandate:${await o.chain.mandateIdOf(o.deployment.mandateBook, call.key.mandate)}`;
+    return `${call.action === "release-expired" ? "release" : "hold"}:${call.key.holdId}`;
+  }
+
+  async function submit(call: RelayCall, key: string): Promise<RelayResponse> {
+    if (daily.reached()) throw new RelayError(503, "daily_limit", "The relayer reached its daily limit. Try again tomorrow.");
+    try {
+      await withRetry(r.retry, () => o.chain.simulate(call), sleep);
+    } catch (e) {
+      const name = revertName(e);
+      if (name) throw new RelayError(422, "reverted", `The contract refused this request: ${name}.`, name);
+      throw e;
+    }
+    const hash = await withRetry(
+      r.retry,
+      () => nonces.withNonce((nonce) => o.chain.send(call, nonce)),
+      sleep,
+      () => nonces.reset(),
+    );
+    keys.complete(key, hash);
+    daily.add();
+    log(`${call.action} ${key} sent ${hash}`);
+    const extra = key.startsWith("mandate:") ? { mandateId: key.slice(8) } : { holdId: key.slice(key.indexOf(":") + 1) };
+    return { status: 200, body: { ok: true, action: call.action, hash, ...extra } };
+  }
+
+  async function handle(action: Action | string, body: unknown, ctx: RelayContext): Promise<RelayResponse> {
+    const ip = ips.clientIp(ctx.headers, ctx.socketPeer);
+    let key: string | undefined;
+    try {
+      if (!perIp.take(`ip:${ip}`)) throw new RelayError(429, "rate_limited", "Too many requests. Wait a minute.");
+      const signedBody = action === "demo-authorize" ? await demoBody(body, ip) : body;
+      const call = parseSigned(action === "demo-authorize" ? "authorize" : action, signedBody, parseContext());
+      if (!perPayer.take(`payer:${call.payer}`)) {
+        throw new RelayError(429, "rate_limited", "Too many requests for this payer. Wait a minute.");
+      }
+      const candidate = await keyOf(call);
+      const claim = keys.claim(candidate);
+      if (claim.kind === "done") {
+        return { status: 200, body: { ok: true, action: call.action, hash: claim.sent.hash, replayed: true } };
+      }
+      if (claim.kind === "busy") throw new RelayError(409, "in_flight", "This request is already being submitted.");
+      key = candidate;
+      if (call.action === "authorize" || call.action === "agent-hold") {
+        const holdId = candidate.slice(5) as `0x${string}`;
+        if ((await o.chain.holdStatus(o.deployment.holdVault, holdId)) !== HoldStatus.None) {
+          throw new RelayError(409, "hold_exists", "A hold with this reference already exists.", "HoldExists");
+        }
+      }
+      return await submit(call, key);
+    } catch (e) {
+      if (key) keys.release(key);
+      return failure(e);
+    }
+  }
+
+  function failure(e: unknown): RelayResponse {
+    if (e instanceof RelayError) {
+      return { status: e.status, body: { ok: false, error: e.code, message: e.message, ...(e.revert ? { revert: e.revert } : {}) } };
+    }
+    if (isOutOfGas(e)) {
+      log(`relayer ${o.chain.relayer} is out of gas`);
+      return { status: 503, body: { ok: false, error: "relayer_out_of_gas", message: "The relayer is out of gas. Try again later." } };
+    }
+    log(`unexpected failure: ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`);
+    return { status: 502, body: { ok: false, error: "unavailable", message: "The network did not accept the request. Try again." } };
+  }
+
+  /** Public status for the app: is gasless mode on, and how much of today's cap is used. */
+  function info() {
+    return {
+      enabled: true,
+      chainId: o.chain.chainId,
+      relayer: o.chain.relayer,
+      demoGuest: o.demoGuest?.address ?? null,
+      sentToday: daily.sent,
+      dailyTxLimit: r.dailyTxLimit,
+    };
+  }
+
+  return { handle, info };
+}
+
+export type Relayer = ReturnType<typeof createRelayer>;

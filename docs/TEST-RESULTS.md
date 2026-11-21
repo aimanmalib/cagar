@@ -19,6 +19,24 @@ transaction. Fork transactions exist only on the local copy; the Aevum testnet c
 Checked by the script: hold `captured` 0.35 and `released` 0.65, guest balance down and merchant payout up by exactly
 0.35. The same cycle runs on every gate run on an empty anvil chain with MockUSD8 (`scripts/gerbang-ujian.sh`).
 
+## Relayer (local, 2026-11-21)
+
+`pnpm exec vitest run server` (fake chain, frozen limits): 38 tests in 4 files pass. They cover the allowlist (only the
+five relayed functions; unknown merchants, zero or oversized amounts, long holds and long signature windows refused),
+idempotency (a repeated request returns the first hash and sends nothing; a concurrent duplicate gets 409), per-IP,
+per-payer, demo and daily limits, `cf-connecting-ip` ignored from a peer outside Cloudflare, named reverts (HTTP 422),
+backoff with a nonce re-read after a transient send failure, and an empty relayer wallet. With the Cloudflare range
+check removed from `server/src/relayer/ip.ts`, 3 of these tests fail.
+
+`server/src/relay-smoke.ts` on an empty anvil chain (also run by every gate run, after cycle (a)):
+
+| Step | Result |
+|---|---|
+| "Use demo guest" hold, 1.00 | mined as a legacy transaction sent by the relayer; hold open; guest sent no transaction |
+| `release-expired` before expiry | HTTP 422 `HoldNotExpired`, no transaction |
+| `release-expired` after the hold length (chain time moved forward) | mined; hold closed; guest balance back to its start |
+| Same `release-expired` again | first hash returned with `replayed: true`, nothing sent |
+
 ## H1 — Contracts (local, 2026-11-20)
 
 Foundry 1.8.7, solc 0.8.24, `evm_version = "shanghai"`, commit with ADR 0005.

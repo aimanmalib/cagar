@@ -1,8 +1,8 @@
 import type { NextConfig } from "next";
 
 const config: NextConfig = {
-  // The shared config package ships TypeScript source.
-  transpilePackages: ["@aevum-kit/aevum"],
+  // Workspace packages ship TypeScript source.
+  transpilePackages: ["@aevum-kit/aevum", "@cagar/server"],
 };
 
 export default config;
