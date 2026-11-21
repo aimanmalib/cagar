@@ -51,6 +51,23 @@ export interface CagarConfig {
   captureItems: CaptureItem[];
   demoMandate: { maxPerHold: string; maxOpenExposure: string; maxHoldSeconds: number; validDays: number };
   cycleA: { merchant: string; captures: string[][]; localGuestTopUp: string };
+  relayer: RelayerConfig;
+}
+
+/** Gasless relayer limits (ADR 0008). Seconds and counts are integers; amounts are tUSD8 decimal strings. */
+export interface RelayerConfig {
+  perIpPerMinute: number;
+  perPayerPerMinute: number;
+  demoGuestPerIpPerDay: number;
+  dailyTxLimit: number;
+  maxGuestHoldAmount: string;
+  maxSignatureSeconds: number;
+  maxHoldSeconds: number;
+  inFlightSeconds: number;
+  replaySeconds: number;
+  retry: { attempts: number; baseMs: number; maxMs: number };
+  trustedProxyHops: number;
+  cloudflareRanges: string[];
 }
 
 /** Addresses written by `make deploy-*` (state/deployments/<chainId>.json) or pinned in the config. */
@@ -64,10 +81,18 @@ export interface Deployment {
 }
 
 export const CONFIG_URL = new URL("../../config/cagar.json", import.meta.url);
-const DEPLOYMENTS_URL = new URL("../../state/deployments/", import.meta.url);
+/**
+ * Where `make deploy-*` writes deployment files (state/deployments/, beside config/). Resolved from CONFIG_URL, not
+ * from `import.meta.url`: bundlers (Turbopack) treat `new URL("literal", import.meta.url)` as an asset to copy and
+ * fail on this folder, which is not in git. Bundled code passes explicit paths (CAGAR_CONFIG, CAGAR_DEPLOYMENT;
+ * ADR 0008); the ignore comments below keep these runtime reads out of the bundle's file tracing.
+ */
+function deploymentsDir(): URL {
+  return new URL("../state/deployments/", CONFIG_URL);
+}
 
 export function loadConfig(url: URL = CONFIG_URL): CagarConfig {
-  const config = JSON.parse(readFileSync(url, "utf8")) as CagarConfig;
+  const config = JSON.parse(readFileSync(/* turbopackIgnore: true */ url, "utf8")) as CagarConfig;
   const problems = validateConfig(config);
   if (problems.length > 0) throw new Error(`config/cagar.json is invalid:\n- ${problems.join("\n- ")}`);
   return config;
@@ -119,6 +144,29 @@ export function validateConfig(c: CagarConfig): string[] {
     if (!items.has(id)) problems.push(`cycleA.captures uses unknown item "${id}"`);
   }
   amount("cycleA.localGuestTopUp", c.cycleA.localGuestTopUp);
+  problems.push(...validateRelayer(c));
+  return problems;
+}
+
+function validateRelayer(c: CagarConfig): string[] {
+  const r = c.relayer;
+  if (!r) return ["relayer block is missing"];
+  const problems: string[] = [];
+  const counts = [
+    "perIpPerMinute", "perPayerPerMinute", "demoGuestPerIpPerDay", "dailyTxLimit",
+    "maxSignatureSeconds", "maxHoldSeconds", "inFlightSeconds", "replaySeconds",
+  ] as const;
+  for (const k of counts) if (!Number.isInteger(r[k]) || r[k] <= 0) problems.push(`relayer.${k} must be a positive integer`);
+  if (!Number.isInteger(r.trustedProxyHops) || r.trustedProxyHops < 0) problems.push("relayer.trustedProxyHops must be 0 or more");
+  for (const k of ["attempts", "baseMs", "maxMs"] as const) {
+    if (!Number.isInteger(r.retry?.[k]) || r.retry[k] <= 0) problems.push(`relayer.retry.${k} must be a positive integer`);
+  }
+  if (!/^\d+(\.\d+)?$/.test(r.maxGuestHoldAmount ?? "")) problems.push("relayer.maxGuestHoldAmount must be a decimal string");
+  if (!Array.isArray(r.cloudflareRanges) || r.cloudflareRanges.length === 0) problems.push("relayer.cloudflareRanges is empty");
+  for (const range of r.cloudflareRanges ?? []) {
+    if (!/^[0-9a-fA-F:.]+\/\d{1,3}$/.test(range)) problems.push(`relayer.cloudflareRanges "${range}" is not a CIDR`);
+  }
+  if (r.maxHoldSeconds < c.guestHold.holdSeconds) problems.push("relayer.maxHoldSeconds is below guestHold.holdSeconds");
   return problems;
 }
 
@@ -129,17 +177,17 @@ export function networkByName(c: CagarConfig, name: string): NetworkConfig {
 }
 
 /** Pinned addresses from the config win; otherwise the file the last `make deploy-*` wrote. */
-export function deploymentFor(n: NetworkConfig, dir: URL = DEPLOYMENTS_URL): Deployment {
+export function deploymentFor(n: NetworkConfig, dir: URL = deploymentsDir()): Deployment {
   if (n.contracts) return n.contracts;
   const file = new URL(`${n.chainId}.json`, dir);
-  if (!existsSync(file)) {
+  if (!existsSync(/* turbopackIgnore: true */ file)) {
     throw new Error(`No Cagar deployment for chain ${n.chainId}. Run the matching make deploy-* first.`);
   }
   return readDeployment(file);
 }
 
 export function readDeployment(file: URL | string): Deployment {
-  return JSON.parse(readFileSync(file, "utf8")) as Deployment;
+  return JSON.parse(readFileSync(/* turbopackIgnore: true */ file, "utf8")) as Deployment;
 }
 
 export function merchantById(c: CagarConfig, id: string): MerchantConfig {

@@ -20,6 +20,20 @@ describe("config/cagar.json", () => {
     expect(validateConfig(c).join()).toMatch(/en and an ms label/);
   });
 
+  it("rejects a missing relayer block, bad limits and non-CIDR ranges", () => {
+    const c = clone();
+    c.relayer.perIpPerMinute = 0;
+    c.relayer.trustedProxyHops = -1;
+    c.relayer.retry.attempts = 1.5;
+    c.relayer.cloudflareRanges = ["173.245.48.0"];
+    c.relayer.maxHoldSeconds = c.guestHold.holdSeconds - 1;
+    const problems = validateConfig(c).join("\n");
+    for (const re of [/perIpPerMinute/, /trustedProxyHops/, /retry.attempts/, /not a CIDR/, /below guestHold/]) expect(problems).toMatch(re);
+    const missing = clone() as Partial<CagarConfig>;
+    delete missing.relayer;
+    expect(validateConfig(missing as CagarConfig).join()).toMatch(/relayer block is missing/);
+  });
+
   it("rejects a cycle that captures an unknown item", () => {
     const c = clone();
     c.cycleA.captures = [["no-such-item"]];
