@@ -1,4 +1,5 @@
 import { isAbsolute, resolve } from "node:path";
+import type { LocalAccount } from "viem";
 import { fileURLToPath, pathToFileURL } from "node:url";
 import { signerFor } from "../../scripts/lib/accounts";
 import { clientsFor } from "../../scripts/lib/chain";
@@ -7,6 +8,8 @@ import { createIndexer, viemIndexerChain } from "./indexer/indexer";
 import { openStore, type Store } from "./indexer/store";
 import { createKeeper } from "./keeper/keeper";
 import { commandAlert } from "./keeper/notify";
+import { createMerchantApi, type MerchantApi } from "./merchant/book";
+import { viemHoldReader } from "./merchant/chain";
 import { viemChain } from "./relayer/chain";
 import { createRelayer, type Relayer } from "./relayer/relayer";
 import { createWorker, type Worker } from "./worker";
@@ -23,6 +26,8 @@ import { createWorker, type Worker } from "./worker";
  * - CAGAR_NOTIFY_CMD: executable the keeper runs with one alert message (ADR 0009). Unset = log only.
  * - Keys: on non-local networks the relayer and demo guest keys come from the .env names in the config and
  *   must derive to the configured addresses; local networks use anvil's public accounts.
+ * - Merchant quote keys: `<merchant env>_QUOTE_SIGNER_PRIVATE_KEY` on non-local networks; a merchant whose key is
+ *   missing answers 503 on its booking route while the others keep working.
  * CAGAR_DEMO_GUEST=off turns demo guest mode off.
  */
 interface Instances {
@@ -30,6 +35,7 @@ interface Instances {
   store?: Store;
   activityLimit?: number;
   worker?: Worker;
+  merchantApi?: MerchantApi;
 }
 const KEY = Symbol.for("cagar.server");
 const shared = ((globalThis as Record<symbol, Instances>)[KEY] ??= {});
@@ -103,4 +109,28 @@ export function workerFromEnv(env: NodeJS.ProcessEnv = process.env): Worker {
   });
   shared.worker = createWorker({ indexer, keeper, pollMs: config.indexer.pollSeconds * 1000, keeperMs: config.keeper.intervalSeconds * 1000 });
   return shared.worker;
+}
+
+/** Merchant 402 booking API (ADR 0010), one quote signer per listed merchant. */
+export function merchantApiFromEnv(env: NodeJS.ProcessEnv = process.env): MerchantApi {
+  if (shared.merchantApi) return shared.merchantApi;
+  const { config, net, deployment, publicClient } = context(env);
+  const set = net.addressSet;
+  const quoteSigners = new Map<string, LocalAccount>();
+  for (const m of config.merchants) {
+    try {
+      quoteSigners.set(m.id, signerFor(net, m[set].quoteSigner, `${m.env}_QUOTE_SIGNER_PRIVATE_KEY`, env));
+    } catch (e) {
+      console.error(`[merchant] ${m.id} cannot quote:`, e instanceof Error ? e.message : e);
+    }
+  }
+  shared.merchantApi = createMerchantApi({
+    config,
+    addressSet: set,
+    deployment,
+    chainId: net.chainId,
+    quoteSigners,
+    readHold: viemHoldReader(publicClient, deployment.holdVault),
+  });
+  return shared.merchantApi;
 }

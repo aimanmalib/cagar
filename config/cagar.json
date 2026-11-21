@@ -146,6 +146,12 @@
     "intervalSeconds": 60,
     "alertAfterFailures": 3
   },
+  "merchantApi": {
+    "$comment": "Merchant booking API, the x402-style hold handshake (PRD D10, ADR 0010). A booking without a hold gets 402 and a quote signed by the merchant's quoteSigner for guestHold.amount over guestHold.holdSeconds, valid for quoteSeconds. A retry with X-Cagar-Hold is booked when that hold is open on chain for this merchant, holds at least the quoted amount and has at least minRemainingSeconds left.",
+    "quoteSeconds": 300,
+    "minRemainingSeconds": 60,
+    "perIpPerMinute": 20
+  },
   "relayer": {
     "$comment": "Gasless relayer limits (ADR 0008). cloudflareRanges = https://www.cloudflare.com/ips-v4 and /ips-v6 (fetched 2026-11-21): cf-connecting-ip is trusted only when the peer is one of them. trustedProxyHops = our own proxies in front of the app that append to X-Forwarded-For (traefik = 1; 0 = no proxy).",
     "perIpPerMinute": 10,

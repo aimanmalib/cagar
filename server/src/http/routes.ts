@@ -1,0 +1,77 @@
+import { isHex } from "viem";
+import type { Store } from "../indexer/store";
+import type { MerchantApi } from "../merchant/book";
+import type { Relayer } from "../relayer/relayer";
+
+/**
+ * The HTTP API with no framework in it: each route takes a standard Request and returns a Response. The Next routes
+ * in web/src/app/api/ call these, and so does the in-process server the API cycle uses (http/serve.ts), so both run
+ * the same code. A getter that throws = the part is not configured → 503.
+ */
+const MAX_BODY_BYTES = 16_384;
+const noStore = { "cache-control": "no-store" };
+
+const json = (body: unknown, status = 200) => Response.json(body, { status, headers: noStore });
+const unavailable = (what: string) => json({ ok: false, error: "unavailable", message: `${what} is not available right now.` }, 503);
+
+function built<T>(get: () => T, label: string): T | undefined {
+  try {
+    return get();
+  } catch (e) {
+    console.error(`[${label}] not configured:`, e instanceof Error ? e.message : e);
+    return undefined;
+  }
+}
+
+/** Parse a small JSON body; a Response = refuse with it. */
+async function jsonBody(req: Request): Promise<unknown | Response> {
+  const text = await req.text();
+  if (text.length > MAX_BODY_BYTES) return json({ ok: false, error: "bad_request", message: "Request body is too large." }, 413);
+  if (text.trim() === "") return {};
+  try {
+    return JSON.parse(text);
+  } catch {
+    return json({ ok: false, error: "bad_request", message: "Invalid JSON." }, 400);
+  }
+}
+
+/** POST /api/relay/<action> (ADR 0008). */
+export async function relayPost(req: Request, action: string, getRelayer: () => Relayer, socketPeer?: string): Promise<Response> {
+  const r = built(getRelayer, "relay");
+  if (!r) return unavailable("Gasless mode");
+  const body = await jsonBody(req);
+  if (body instanceof Response) return body;
+  const res = await r.handle(action, body, { headers: req.headers, socketPeer });
+  return json(res.body, res.status);
+}
+
+/** GET /api/relay/status: is gasless mode on, and today's use. */
+export function relayStatus(getRelayer: () => Relayer): Response {
+  const r = built(getRelayer, "relay");
+  return json(r ? r.info() : { enabled: false });
+}
+
+/** POST /api/merchants/<id>/book: the x402-style hold handshake (ADR 0010). */
+export async function bookPost(req: Request, merchantId: string, getApi: () => MerchantApi, socketPeer?: string): Promise<Response> {
+  const api = built(getApi, "merchant");
+  if (!api) return unavailable("Booking");
+  const body = await jsonBody(req);
+  if (body instanceof Response) return body;
+  const res = await api.book(merchantId, { headers: req.headers, socketPeer });
+  return json(res.body, res.status);
+}
+
+/** GET /api/activity: live counts and the newest indexed events (ADR 0009). Reads SQLite only. */
+export function activityGet(getActivity: () => { counts: unknown; events: unknown }): Response {
+  const a = built(getActivity, "activity");
+  return a ? json(a) : unavailable("Activity");
+}
+
+/** GET /api/holds/<holdId>: every indexed event of one hold, oldest first (the receipt page). */
+export function holdGet(holdId: string, getStore: () => Store): Response {
+  if (!isHex(holdId) || holdId.length !== 66) return json({ ok: false, error: "bad_request", message: "Hold id must be 32 bytes of hex." }, 400);
+  const store = built(getStore, "activity");
+  if (!store) return unavailable("Hold history");
+  const events = store.holdEvents(holdId.toLowerCase() as `0x${string}`);
+  return events.length === 0 ? json({ ok: false, error: "not_found", message: "No indexed hold with this id." }, 404) : json({ holdId, events });
+}

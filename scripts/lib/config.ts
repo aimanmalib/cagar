@@ -54,6 +54,7 @@ export interface CagarConfig {
   relayer: RelayerConfig;
   indexer: IndexerConfig;
   keeper: KeeperConfig;
+  merchantApi: MerchantApiConfig;
 }
 
 /** Indexer polling (ADR 0009). All values are integers. */
@@ -63,6 +64,13 @@ export interface IndexerConfig {
   confirmations: number;
   rescanBlocks: number;
   activityLimit: number;
+}
+
+/** Merchant 402 booking API (ADR 0010). Integers. */
+export interface MerchantApiConfig {
+  quoteSeconds: number;
+  minRemainingSeconds: number;
+  perIpPerMinute: number;
 }
 
 /** Keeper that releases expired holds (ADR 0009). */
@@ -199,6 +207,11 @@ function validateWorker(c: CagarConfig): string[] {
   if (!Number.isInteger(i.confirmations) || i.confirmations < 0) problems.push("indexer.confirmations must be 0 or more");
   // Each chunk re-reads the rescan window, so a chunk no larger than it would never move forward.
   if (i.chunkBlocks <= i.rescanBlocks) problems.push("indexer.chunkBlocks must be larger than indexer.rescanBlocks");
+  const m = c.merchantApi;
+  if (!m) return [...problems, "merchantApi block is missing"];
+  for (const key of ["quoteSeconds", "minRemainingSeconds", "perIpPerMinute"] as const) positive(`merchantApi.${key}`, m[key]);
+  // A booking needs minRemainingSeconds left on the hold, so a fresh quoted hold must last longer than that.
+  if (m.minRemainingSeconds >= c.guestHold.holdSeconds) problems.push("merchantApi.minRemainingSeconds must be below guestHold.holdSeconds");
   return problems;
 }
 

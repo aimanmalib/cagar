@@ -49,6 +49,18 @@ describe("config/cagar.json", () => {
     expect(validateConfig(missing as CagarConfig).join()).toMatch(/indexer and keeper blocks are required/);
   });
 
+  it("rejects merchant API values the booking handshake cannot use", () => {
+    const c = clone();
+    c.merchantApi.quoteSeconds = 0;
+    c.merchantApi.perIpPerMinute = 1.5;
+    c.merchantApi.minRemainingSeconds = c.guestHold.holdSeconds;
+    const problems = validateConfig(c).join("\n");
+    for (const re of [/merchantApi.quoteSeconds/, /merchantApi.perIpPerMinute/, /minRemainingSeconds must be below/]) expect(problems).toMatch(re);
+    const missing = clone() as Partial<CagarConfig>;
+    delete missing.merchantApi;
+    expect(validateConfig(missing as CagarConfig).join()).toMatch(/merchantApi block is missing/);
+  });
+
   it("rejects a cycle that captures an unknown item", () => {
     const c = clone();
     c.cycleA.captures = [["no-such-item"]];

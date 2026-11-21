@@ -6,3 +6,7 @@ export { openStore, type Store, type OpenHold, type Counts } from "./indexer/sto
 export type { EventRow, EventKind } from "./indexer/events";
 export { createKeeper, type Keeper, type KeeperRound } from "./keeper/keeper";
 export { createWorker, type Worker } from "./worker";
+export { merchantApiFromEnv } from "./env";
+export { createMerchantApi, type MerchantApi, type HoldView } from "./merchant/book";
+export { activityGet, bookPost, holdGet, relayPost, relayStatus } from "./http/routes";
+export { route, serveApi, type ApiParts } from "./http/serve";
