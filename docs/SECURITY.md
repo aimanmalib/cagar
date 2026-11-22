@@ -129,5 +129,7 @@ three demo merchants, so a visitor needs no wallet (PRD D7). Anyone can therefor
 
 ## Reporting a problem
 
-This is a testnet project for a builder challenge. Open an issue in this repository; do not post private keys. Keys
-used by the demo are testnet-only and are rotated by deploying again.
+This is a testnet project for a builder challenge. Report a vulnerability privately through
+[private vulnerability reporting](https://github.com/aimanmalib/cagar/security/advisories/new), as described in
+[SECURITY.md](../SECURITY.md); other bugs can go in a public issue. Never post a private key. Keys used by the demo
+are testnet-only and are rotated by deploying again.

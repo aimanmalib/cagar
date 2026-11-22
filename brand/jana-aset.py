@@ -1,0 +1,20 @@
+#!/usr/bin/env python3
+"""jana-aset.py: brand/logo.svg -> brand/logo-512.png and brand/logo-64.png, rendered with Chromium through Playwright.
+
+    uv run --with playwright==1.58.0 python3 brand/jana-aset.py
+
+The PNGs are committed because not every README renderer trusts SVG images with gradients.
+The mark is the one in web/src/components/Mark.tsx, drawn on a dark tile with the returning corner in amber."""
+import os
+from playwright.sync_api import sync_playwright
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+svg = open(os.path.join(HERE, "logo.svg")).read()
+with sync_playwright() as p:
+    b = p.chromium.launch()
+    for size in (512, 64):
+        pg = b.new_page(viewport={"width": size, "height": size}, device_scale_factor=1)
+        inner = svg.replace('width="256" height="256"', f'width="{size}" height="{size}"', 1)
+        pg.set_content(f'<html><body style="margin:0;background:transparent">{inner}</body></html>')
+        pg.screenshot(path=os.path.join(HERE, f"logo-{size}.png"), omit_background=True)
+    b.close()

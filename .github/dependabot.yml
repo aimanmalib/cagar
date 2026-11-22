@@ -1,0 +1,17 @@
+version: 2
+updates:
+  # All workspace packages share one pnpm lockfile at the root. Versions are pinned exactly, so each bump is a
+  # reviewed change: one grouped pull request a month, minor and patch only.
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: monthly
+    open-pull-requests-limit: 1
+    groups:
+      npm-deps:
+        patterns: ["*"]
+    ignore:
+      - dependency-name: "*"
+        update-types: ["version-update:semver-major"]
+      # Pinned to the Node version in .nvmrc and the Docker image; a newer typing would allow APIs that runtime lacks.
+      - dependency-name: "@types/node"
