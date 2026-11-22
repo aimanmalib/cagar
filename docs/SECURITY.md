@@ -20,7 +20,7 @@ The vault (`HoldVault`) and the mandate book (`MandateBook`) have no owner, no a
 registry owner never touches funds: `MerchantRegistry` holds no tokens and has only `register` and `setActive`
 (`contracts/src/MerchantRegistry.sol`).
 
-## What the contracts guarantee
+## What the contracts enforce
 
 - **A hold's terms are the payer's.** The EIP-3009 nonce is `authorizationNonce(holdId, payer, amount, expiresAt)` and
   `holdId` is derived from the merchant and its reference, so whoever submits the signature cannot change the merchant,
