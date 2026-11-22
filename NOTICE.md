@@ -11,6 +11,13 @@ the Next.js app under `web/`; later commits change them. See `docs/decisions/000
 The project builds on the open-source projects below. None of their code is copied into this repository: the
 Solidity libraries are git submodules that keep their own LICENSE files, and the JavaScript packages are installed
 from npm.
+## Slide styles (`deck/`)
+
+`deck/studio.css` and `deck/studio.js` follow the layout of the "studio" template in
+[frontend-slides](https://github.com/zarazhangrui/frontend-slides) (MIT) at commit `9906a34`: a fixed 1920 × 1080
+stage, the type scale and the print rules. They were written from that template's description; no file from that
+repository is copied.
+
 ## Solidity libraries (`contracts/lib`, git submodules)
 
 | Project | Version | License | Source |
