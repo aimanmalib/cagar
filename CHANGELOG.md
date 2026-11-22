@@ -58,3 +58,5 @@ capture, release and expire there.
   Dependabot (monthly, grouped, minor and patch only), and a logo in `brand/`.
 - A unit test fails when a link in the README or docs no longer resolves, or a line link no longer lands on the code
   it names.
+- `docs/ARCHITECTURE.md` "When something fails": what a visitor sees and what the system does for each failure, with a
+  unit test that fails when a failure code, banner or config key is missing from the table or no longer exists.

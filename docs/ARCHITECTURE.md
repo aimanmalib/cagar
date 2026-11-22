@@ -141,3 +141,26 @@ model, including a merchant that colludes with an agent, is in [SECURITY.md](SEC
 | Indexed events, activity counts | SQLite file at `CAGAR_DB` | No; rebuilt from the chain if deleted |
 | Relayer idempotency keys and rate-limit windows | Memory | Yes; a repeat after a restart is stopped by the contract (`HoldExists`, `MandateExists`) |
 | Agent runs (transcript, tx hashes) | SQLite file at `CAGAR_AGENT_DB` | No |
+
+## When something fails
+
+Every refusal reaches the page as a code, and the page turns it into one sentence in its own language
+([`web/src/lib/relay-errors.ts`](../web/src/lib/relay-errors.ts), [ADR 0022](decisions/0022-failure-states-in-the-ui.md)).
+A contract revert also shows the error's name, for example "(contract error: `OverExposureCap`)". Limits named
+below are keys in [`config/cagar.json`](../config/cagar.json).
+
+| What fails | What the visitor sees | What the system does |
+|---|---|---|
+| The visitor's connection, or the app restarting | Banner `banner.serverDown` | The banner asks `/api/status` every `web.statusPollSeconds` and clears on the next good answer. |
+| The Aevum RPC | Banner `banner.rpcDown`; a send fails with `unavailable` | The relayer retries timeouts, dropped connections and stale nonces up to `relayer.retry.attempts` times with backoff. Reverts are never retried. |
+| The indexer trails the chain | Banner `banner.indexerBehind` | Shown past `web.indexerLagBlocks`. Every poll rereads the last `indexer.rescanBlocks` blocks, so a short reorg leaves no stale rows. |
+| A contract check | `tx_reverted`, `tx_reverted_host` or the revert name | The relayer simulates first, so a refused call usually costs no gas and nothing is held. |
+| The same hold sent twice | `hold_exists` or `in_flight` | Idempotency key per `holdId` (per mandate for registrations); after a restart the contract refuses the repeat. |
+| Too many requests | `rate_limited` or `daily_limit` | `relayer.perIpPerMinute`, `perPayerPerMinute`, `demoGuestPerIpPerDay` and `dailyTxLimit`. |
+| A server key without gas | `relayer_out_of_gas`, `merchant_out_of_gas` or `owner_out_of_gas` | Nothing is sent. The operator refills the key from the faucet. |
+| The keeper cannot release an expired hold | Nothing; the hold stays open | It tries again every `keeper.intervalSeconds`, and after `keeper.alertAfterFailures` failed rounds in a row sends one warning through `CAGAR_NOTIFY_CMD`. Anyone can still call `releaseExpired`. |
+| The wallet | `user_rejected` or `duplicate_rpc` | Nothing was signed. A failed balance read offers Try again. |
+| The agent | `busy`, `unknown_mandate`, `other_agent` or `not_demo` | The request is refused before the agent acts; no hold is placed. |
+| Demo or request problems | `demo_off`, `bad_request` or `not_found` | The request is refused before anything reaches the chain. |
+
+Anything else reads as `errors.code.generic`, "Something went wrong. Try again."
