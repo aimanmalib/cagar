@@ -147,6 +147,16 @@ On the first CI runs (clean checkout) every receipt check failed: `.gitignore` r
 `web/src/app/api/holds/[holdId]/state/`, so `GET /api/holds/<id>/state` had never been committed and the receipt
 page said the network did not answer. The rule is now `/state/` and the route is in git.
 
+## Failure states (local, 2026-11-22)
+
+ADR 0022. `bash scripts/e2e.sh --network anvil -- e2e/outage.spec.ts e2e/guest.spec.ts` on the build host: 20 passed,
+0 failed, 0 flaky, 0 skipped in 3.2 min. The outage spec answers `GET /api/status` itself, three cases (RPC down on
+the checkout, indexer behind on `/activity`, the request refused on `/` and then the real API again) × English and
+Malay × Chromium 1440, WebKit iPhone 13 and Chromium 320 = 18 tests; the guest flow on two engines = 2. Unit tests
+`web/src/lib/banner.test.ts` (4) and `web/src/lib/relay-errors.test.ts` (6) pass. Removing the server-down rule from
+`bannerFor` fails 1 banner test; the previous `walletFailure` fails 2 wallet tests (duplicate RPC address in the cause
+chain).
+
 ## Booking agent backend (local, 2026-11-21)
 
 `pnpm exec vitest run server/src/agent` (scripted model, fake chain, the real merchant 402 API, frozen limits): 31 tests

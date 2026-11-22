@@ -40,6 +40,8 @@ capture, release and expire there.
 - Host board `/host` and activity feed `/activity` (ADR 0013).
 - Agent console `/agent`: mandate card, preset tasks, the compromised-model switch and the transcript (ADR 0016).
 - Browser suite on Chromium 1440, WebKit iPhone 13 and Chromium 320 in both languages (ADR 0014).
+- Failure states: the banner also says when the app's API can't be reached; the wallet checkout shows a failed
+  balance read (with Try again) and a refused network switch in the page's language (ADR 0022).
 
 ### Tooling and docs
 
