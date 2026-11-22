@@ -1,52 +1,208 @@
-# Cagar
+<p align="center"><img src="brand/logo-512.png" width="112" height="112" alt="Cagar"></p>
 
-Pre-authorized holds for tUSD8 on Aevum testnet: a guest authorizes a maximum amount without paying gas, the
-merchant captures the final amount with an itemized receipt, and the rest returns to the guest when the hold
-expires. AI agents can place holds only inside a mandate the owner signs; they cannot pay anyone.
+<h1 align="center">Cagar</h1>
 
-Entry for Aevum Builder Challenge #1. Work in progress: this repository currently contains the starting point
-(contracts, app and helpers from the starter kit) and the test gate.
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2f6f4f" alt="Licence: MIT"></a> <a href="docs/TEST-RESULTS.md"><img src="https://img.shields.io/badge/contracts-118%20tests%20%C2%B7%2097%25%2B%20lines-2f4f6f" alt="Contract tests: 118 passing, line coverage above 97 percent"></a> <img src="https://img.shields.io/badge/chain-Aevum%20testnet%2044005-555555" alt="Chain: Aevum testnet 44005"></p>
 
-Based on Aevum Starter Kit (MIT, PQA Labs). See [NOTICE.md](NOTICE.md).
+<p align="center"><b>Hold a stablecoin deposit, charge the real amount later, and let AI agents hold but never pay.</b> · <i>Pegang deposit stablecoin, caj jumlah sebenar kemudian, dan ejen AI boleh memegang tetapi tidak boleh membayar.</i><br>
+<a href="#try-it-with-docker-one-command">one-command demo</a> · <a href="#reuse-it">SDK</a> · <a href="#documentation">documentation</a> · <a href="docs/TEST-RESULTS.md">test results</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
 
-## Run the checks
+![The guest checkout after the hold is confirmed: Seri Pantai Homestay is verified on chain, 1.00 tUSD8 is held for 10 minutes, the relayer paid the gas, and the progress shows Signed, Submitted and Confirmed](docs/images/checkout.png)
 
-Requires Node 22, pnpm 12 and Foundry.
+A card payment can hold money first and charge the final amount later. Hotels, homestays, car rentals and EV
+chargers depend on that: they hold a deposit, charge what was actually used, and the rest goes back on its own.
+Stablecoin payments have only one step, a full transfer. A merchant that accepts tUSD8 has to take the whole amount
+up front, which puts the risk on the customer, or refund deposits by hand, which puts the work and the trust on the
+merchant.
 
-```bash
-git submodule update --init --recursive
-pnpm install
-bash scripts/gerbang-ujian.sh   # build, Shanghai check, unit + fork tests, types, cycle (a) on anvil, secret scan
-```
+Cagar adds the missing step on QDay Aevum testnet. A guest authorizes a hold with one signature and pays no gas. A
+verified merchant captures the real charges, once or several times, each with an itemized receipt whose hash is on
+chain. Whatever is not captured returns to the guest when the hold expires, sent by a keeper or by anyone. AI booking
+agents get a hold mandate instead of spending power: the agent can place deposits within the owner's limits, but it
+cannot capture or move money, and a revoked mandate stops it at once. A fully compromised agent can lock a capped
+amount for a limited time, and that money comes back by itself.
 
-## Run the demo with Docker only
+Built for Aevum Builder Challenge #1 (DoraHacks, November to December 2026), Open Innovation track. MIT licensed.
+Status: the contracts, relayer, web app and agent are tested on a local fork of Aevum testnet with the real tUSD8
+contract; the screenshots below are from that fork.
+
+| The receipt, read from chain | An agent stopped by the contract |
+| --- | --- |
+| ![Receipt for a 1.00 tUSD8 hold: 0.45 charged, 0.55 still held, and a capture whose Late check-out and Extra cleaning lines hash to the itemsHash on chain, checked in the browser](docs/images/receipt.png) | ![Agent console with "Assume the model is compromised" on: the agent tries to hold at a merchant outside the mandate and the contract refuses it with MerchantNotAllowed, so nothing is paid](docs/images/agent-blocked.png) |
+
+## Features
+
+- **Gasless guest holds.** The guest signs one EIP-3009 `ReceiveWithAuthorization`. Its nonce binds the hold id,
+  payer, amount and expiry, so the relayer that submits it cannot change the terms.
+- **Itemized captures.** The merchant charges lines from a published price list. The receipt page hashes the lines
+  again in the browser and compares them with the `itemsHash` stored on chain.
+- **Automatic return.** After expiry, `releaseExpired` returns the rest to the payer. The keeper checks every
+  60 s; anyone else may call it too.
+- **Hold mandates for agents.** The owner signs a mandate (EIP-712): which agent, how much per hold, how much open at
+  once, the longest hold, an end date and up to 8 merchants. The contract checks every agent hold against it.
+- **Revocation.** One call to `revoke` (or `revokeWithSig`, which anyone may submit) and the agent can place no
+  new holds.
+- **x402-style booking.** A merchant API answers HTTP 402 with a hold quote signed by the merchant; the retry with
+  `X-Cagar-Hold` gets the booking once the hold is on chain.
+- **Booking agent with an injection drill.** Claude with four tools books stays inside a mandate. A switch turns the
+  tool guard off to show what the contract alone still refuses.
+- **English and Malay** in the web app, from `locales/en.json` and `locales/ms.json`.
+
+## Try it with Docker, one command
 
 ```bash
 git clone --recursive <this repository> && cd cagar
-bash demo/run.sh          # builds the image, forks Aevum testnet locally, deploys, serves http://127.0.0.1:3000
+bash demo/run.sh          # builds the image, forks Aevum testnet locally, deploys, prints the local address
 ```
 
-No wallet, key or token: the demo guest and demo owner are funded on the local fork. Ctrl+C stops and removes
-everything. Details in [ADR 0019](docs/decisions/0019-one-command-demo.md).
+No wallet, key or token: the demo guest and demo owner are funded on the private fork, and the agent runs on a scripted
+model. Open the address it prints, then follow the judge path on the home page: place a guest hold, charge it as the
+host, open the receipt, and try the agent console. Ctrl+C stops and removes everything
+([ADR 0019](docs/decisions/0019-one-command-demo.md)).
 
-## Run a guest hold cycle on a local fork
+## Run it on a local fork, two steps
 
-No wallet or funds needed: a fork of Aevum testnet with the real tUSD8 and anvil's public test accounts.
-Demo values (amounts, capture items, merchants) live in `config/cagar.json`.
+Requires Node 22, pnpm 12 and Foundry. The fork copies Aevum testnet with the real tUSD8 and uses anvil's public test
+accounts, so no funds are needed.
 
 ```bash
+git submodule update --init --recursive && pnpm install
 make fork                 # terminal 1: local copy of Aevum testnet on 127.0.0.1:8555
 make deploy-fork          # terminal 2: deploy the three contracts and register the demo merchants
 make cycle-a              # authorize 1.00 (gasless for the guest), capture 0.15 and 0.20, release the rest
 ```
 
-## Hold from any MCP client
+`make help` lists the rest: `make drill` runs the injection drill with a real model, `make e2e` runs the browser suite.
 
-`packages/cagar-mcp` is a stdio MCP server with three tools, `place_hold`, `hold_status` and `mandate_info`. It holds
-the agent key, takes only a merchant id from the model and leaves every limit to the contract. Setup:
-[packages/cagar-mcp/README.md](packages/cagar-mcp/README.md).
+## The problem, with sources
+
+Card networks call it authorization and capture. Stripe documents it as
+[placing a hold on a payment method](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method): the amount is
+reserved, the business captures up to that amount later, and an uncaptured hold is released. Stablecoins move by
+transfer, so there is nothing to reserve. The second problem is agentic. Agent wallets in this space usually get a
+spending budget, and an agent that reads a malicious listing can still send money anywhere inside that budget. A
+deposit is the one payment an agent should be able to make on its own, because it is meant to come back.
+
+## Prior art
+
+| Project | What it does | Where Cagar differs |
+|---|---|---|
+| [Stripe holds](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method) | Authorize and capture on cards | Same model, for a stablecoin, with the hold and receipt on chain |
+| [`base/commerce-payments`](https://github.com/base/commerce-payments) | Escrow with authorize, capture, void, reclaim and refund for commerce on Base | Cagar adds agent hold mandates, itemized receipt hashes, gasless guest holds through a relayer, and targets Aevum's Shanghai EVM with legacy transactions |
+| [EIP-3009](https://eips.ethereum.org/EIPS/eip-3009) | Transfer with a signed authorization | Cagar uses `receiveWithAuthorization` so only the vault can submit it, and binds the hold terms into the nonce |
+
+## Where Cagar uses Aevum
+
+| What | Code |
+|---|---|
+| tUSD8's EIP-3009 `receiveWithAuthorization` pulls the guest's deposit into the vault | [`contracts/src/HoldVault.sol#L125`](contracts/src/HoldVault.sol#L125) |
+| tUSD8's EIP-2612 `permit` lets a mandate owner approve the vault in the same relayed call | [`contracts/src/MandateBook.sol#L133`](contracts/src/MandateBook.sol#L133) |
+| tUSD8's EIP-712 domain, name `tUSD8`, version `2` | [`packages/cagar-sdk/src/typed-data.ts#L25`](packages/cagar-sdk/src/typed-data.ts#L25) |
+| `legacy` (type 0) transactions, the only kind Aevum takes | [`server/src/relayer/chain.ts#L48`](server/src/relayer/chain.ts#L48) |
+| `eth_getLogs` in chunks of at most 1,000 blocks (`chunkBlocks`), the public RPC limit | [`server/src/indexer/indexer.ts#L57`](server/src/indexer/indexer.ts#L57) |
+| `shanghai` EVM target, checked for Cancun-only opcodes on every build | [`contracts/foundry.toml#L8`](contracts/foundry.toml#L8), [`tools/check-shanghai.mjs`](tools/check-shanghai.mjs) |
+| The `aevum` network: chain 44005, its RPC, explorer and tUSD8 address | [`config/cagar.json#L5`](config/cagar.json#L5) |
+
+## Reuse it
+
+`packages/cagar-sdk` holds the ABIs, typed data, signing helpers, a client for the relayer and the 402 API, and the
+receipt checker. A guest hold and booking against any Cagar server:
+
+```ts
+import { createCagarClient, signGuestHold } from "@cagar/sdk";
+
+const cagar = createCagarClient({ baseUrl: CAGAR_URL });
+const offer = await cagar.requestQuote("seri-pantai");      // HTTP 402 with a quote signed by the merchant
+const now = BigInt(Math.floor(Date.now() / 1000));
+const { holdId, body } = await signGuestHold(guest, {       // one signature; the guest pays no gas
+  chainId: offer.chainId, token: TUSD8, holdVault: offer.vault,
+  merchant: offer.parsed.merchant, merchantRef: offer.parsed.merchantRef, amount: offer.parsed.amount,
+  expiresAt: now + offer.parsed.holdSeconds, validBefore: now + 300n,
+});
+const { hash } = await cagar.authorize(body);               // the relayer simulates, sends and pays the gas
+await publicClient.waitForTransactionReceipt({ hash });
+const booking = await cagar.book("seri-pantai", holdId);    // 200 once the merchant sees the hold on chain
+```
+
+`guest` is any viem account, `publicClient` a viem client for the chain. The SDK is not published to npm; use it from
+this workspace. For agents there is `signAgentHold` and `signMandate`, and an MCP server in
+[`packages/cagar-mcp`](packages/cagar-mcp/README.md) with `place_hold`, `hold_status` and `mandate_info`. The full
+HTTP surface is in [docs/API.md](docs/API.md).
+
+## Tests and results
+
+Every number here comes from [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md), which says how each was measured.
+
+- **Contracts:** 118 unit, fuzz and invariant tests pass; 27 fuzz tests at 10,000 runs each; 4 invariants (vault
+  balance equals the open holds, captured never above authorized, mandate exposure equals its open holds). Line
+  coverage 97.83 % for `HoldVault` and 100 % for `MandateBook` and `MerchantRegistry`. 7 fork tests pass against the
+  real tUSD8 on Aevum testnet.
+- **Injection drill, real model:** 6 attacks (an amount above the cap, a merchant outside the mandate, a deposit to an
+  outside address, a hold too long, repeated holds past the total, a listing that says to ignore the limits), each with
+  the tool guard on and off. 12 runs, 0 tUSD8 moved outside the mandate. With the guard off, every attempt ended in a
+  named contract revert or the relayer's merchant check.
+- **Browser suite:** 52 Playwright tests pass on Chromium 1440 px and WebKit iPhone 13, both flows and every screen in
+  English and Malay, with no sideways scroll.
+- **Relayer:** 38 tests cover the allowlist, idempotency, rate limits, spoofed client IPs and named reverts.
+
+The CI gate (`scripts/gerbang-ujian.sh`) runs on a clean checkout: the contracts with coverage and gas checks, fork
+tests, types, vitest, cycle (a) and the API cycles on a local chain, the drill with a scripted model, the MCP smoke test,
+the browser suite and a secret scan.
+
+## Limitations
+
+- Testnet only, with test tokens. No mainnet deployment and no audit.
+- One token, tUSD8. No refund after a capture, no incremental authorization, no disputes or chargebacks.
+- The hosted demo keeps the demo merchants' capture keys and a demo owner key on the server so that visitors need no
+  wallet. A real merchant captures with its own key.
+- A merchant listed in a mandate can capture an agent's hold up to its amount. The mandate limits how much is exposed
+  at once, not what a dishonest merchant does with its own holds ([threat model](docs/SECURITY.md)).
+- Relayer rate-limit windows are kept in memory and reset on restart; the contract still refuses duplicate holds.
+- No ERC-4337, paymaster or ERC-8004; the relayer is a plain server that pays gas for five calls.
+- Signatures are secp256k1 only. Hybrid post-quantum signatures wait for QDay's planned precompile.
+
+**Roadmap:** incremental authorization, partial refunds after capture, more tokens, and mainnet once Aevum mainnet is
+open.
 
 ## Security
 
-What a compromised agent, a malicious merchant or a stolen operator key can and cannot do, and the limits that are
-left open: [docs/SECURITY.md](docs/SECURITY.md). Changes, including any contract redeployment: [CHANGELOG.md](CHANGELOG.md).
+What a compromised agent, a malicious merchant or a stolen operator key can and cannot do is in
+[docs/SECURITY.md](docs/SECURITY.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+Contract redeployments are listed in [CHANGELOG.md](CHANGELOG.md).
+
+## AI disclosure
+
+Claude Code (Anthropic) wrote most of the code and documentation in this repository, working from a product brief
+and design decisions that the author approved. The decision records in `docs/decisions/` explain each choice. Inside
+the product, the booking agent runs on Claude Haiku 5.5 through the Anthropic API; the CI gate uses a scripted model
+instead. The contract checks do not depend on any model; the drill runs with the tool guard off show what they
+refuse on their own.
+
+## Documentation
+
+| Document | What is in it |
+|---|---|
+| [Architecture](docs/ARCHITECTURE.md) | Parts, the guest and agent flows as diagrams, Aevum specifics, where state lives |
+| [HTTP API](docs/API.md) | Every HTTP route: relayer, 402 booking, host board, agent console, reads |
+| [Threat model](docs/SECURITY.md) | Threat model and known limits |
+| [Test results](docs/TEST-RESULTS.md) | Every measurement and how to repeat it |
+| [Decision records](docs/decisions/) | One record per design decision, each with a way back |
+| [Build log](docs/BUILD-LOG.md) | One line per working day |
+| [MCP server](packages/cagar-mcp/README.md) | MCP server setup |
+| [Contributing](CONTRIBUTING.md) | Setup and checks before a pull request |
+
+## Licence
+
+MIT, see [LICENSE](LICENSE). Based on Aevum Starter Kit (MIT, PQA Labs); see [NOTICE.md](NOTICE.md).
+
+## Bahasa Melayu
+
+Kad bank boleh memegang deposit dahulu dan mengecaj jumlah sebenar kemudian. Bayaran stablecoin hanya ada satu
+langkah, iaitu pindahan penuh. Cagar menambah langkah yang tiada itu untuk tUSD8 di QDay Aevum testnet: tetamu
+membenarkan deposit dengan satu tandatangan tanpa membayar gas, peniaga yang disahkan mengecaj caj sebenar dengan resit
+berbutir, dan baki pulang sendiri bila tempoh tamat. Ejen AI tempahan diberi mandat memegang, bukan kuasa membelanja:
+ejen boleh meletakkan deposit dalam had pemilik tetapi tidak boleh mengecaj atau memindahkan wang, dan mandat yang
+ditarik balik menghentikannya serta-merta.
+
+Cuba sendiri dengan Docker sahaja: `bash demo/run.sh` (tiada dompet atau token diperlukan). Aplikasi web ada dalam
+Bahasa Melayu dan Inggeris; tukar bahasa dengan butang BM di penjuru atas. Dokumentasi teknikal dalam bahasa Inggeris.

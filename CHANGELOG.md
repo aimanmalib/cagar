@@ -49,3 +49,10 @@ capture, release and expire there.
 - `demo/run.sh`: one Docker command runs a local Aevum fork, deploys and serves the app (ADR 0019).
 - `docs/SECURITY.md`: threat model for a compromised agent, a malicious listed merchant, stolen operator keys and abuse of
   the hosted demo.
+- README for judges and builders: what Cagar does, the one-command demo, prior art, where it uses Aevum (with line
+  links), an SDK example, measured results, limitations and an AI disclosure; a short Malay section.
+- `docs/ARCHITECTURE.md` (parts and both flows as diagrams), `docs/API.md` (every HTTP route), `SECURITY.md`
+  (private vulnerability reporting), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates,
+  Dependabot (monthly, grouped, minor and patch only), and a logo in `brand/`.
+- A unit test fails when a link in the README or docs no longer resolves, or a line link no longer lands on the code
+  it names.
