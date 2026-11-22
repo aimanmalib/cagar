@@ -203,6 +203,17 @@ with the config threshold reported `"needed": false` and sent nothing. On a loca
 (tx `0x745d4c78…4ec354a` on the fork), payout balance 0 afterwards. Dry run against Aevum testnet itself: guest 0,
 demo merchants 0, shortfall 5 (faucet not yet received).
 
+## Secret scan of the whole history (local, 2026-11-22)
+
+```
+pnpm --dir scripts -s secret-scan "$PWD"   # the gate's step: gitleaks 8.30.1, default rules, every commit
+```
+
+- gitleaks: 45 commits scanned, 8 findings, all `generic-api-key` matches on checksummed public addresses in
+  `config/cagar.json` at commit `9bada62` (ADR 0007). Result: no leaks.
+- Extra check: each of the 14 values in the local `.env` that is 32 characters or longer was searched for in
+  `git log -p --all` (case-insensitive, without any `0x` prefix). Found: 0. Values were never printed.
+
 ## H3 — Injection drill, real model on a local fork of Aevum (draft, 2026-11-21)
 
 `server/src/drill.ts` (ADR 0017; `make fork`, `make deploy-fork`, `make drill`) on a fork of Aevum testnet with the

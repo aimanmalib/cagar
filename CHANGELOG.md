@@ -1,0 +1,51 @@
+# Changelog
+
+All notable changes to this project. Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions follow
+[Semantic Versioning](https://semver.org/).
+
+The contracts cannot be upgraded. When a contract defect is fixed, the new deployment's addresses go into
+`config/cagar.json` and an entry here names the network, the old and new addresses, and why. Holds in an old vault still
+capture, release and expire there.
+
+## [Unreleased]
+
+### Contracts
+
+- `MerchantRegistry`: merchants with a display name, payout address, capture key and quote signer; the owner registers
+  and switches merchants on or off and never holds funds (ADR 0003).
+- `HoldVault`: guest holds opened with an EIP-3009 `ReceiveWithAuthorization` bound to the hold's terms, itemised partial
+  captures, merchant release, and expiry release by anyone (ADR 0003).
+- `MandateBook` and `HoldVault.authorizeByAgent`: owner-signed mandates (agent, merchant list, per-hold, exposure and
+  length caps, expiry), permit + register in one call, revoke and revoke by signature; agent holds need a merchant-signed
+  quote and an agent-signed request (ADR 0004).
+- Fuzz, invariant and real-tUSD8 fork tests; the gate checks core line coverage and a gas snapshot (ADR 0005).
+- Config-driven deploy of the three contracts and three demo merchants (ADR 0006).
+- Not yet deployed to Aevum testnet (chain 44005); deployments so far are local forks.
+
+### Server and SDK
+
+- Gasless relayer with an allowlist of five calls, simulate-then-send, idempotency, per-IP, per-payer and daily limits,
+  and Cloudflare-aware client IPs (ADR 0008).
+- Polling indexer and expiry keeper inside the app process (ADR 0009).
+- `@cagar/sdk` and the merchant booking API that answers 402 with a hold quote (ADR 0010).
+- Booking agent with four tools, a mandate guard named after the contract errors, stored runs and replay (ADR 0015).
+- Prompt-injection drill: six variants, guard on and off, scored from the vault (ADR 0017).
+- `@cagar/mcp`: a stdio MCP server with `place_hold`, `hold_status` and `mandate_info` (ADR 0018).
+- `scripts/recycle.ts`: return demo merchants' captures to the demo guest when it runs low (ADR 0020).
+
+### Web
+
+- English and Malay text from `locales/`, the judge path on `/`, `/docs`, and an RPC status banner (ADR 0011).
+- Guest checkout `/stay/<listing>` and receipt `/r/<holdId>` with the itemised capture check in the browser (ADR 0012).
+- Host board `/host` and activity feed `/activity` (ADR 0013).
+- Agent console `/agent`: mandate card, preset tasks, the compromised-model switch and the transcript (ADR 0016).
+- Browser suite on Chromium 1440, WebKit iPhone 13 and Chromium 320 in both languages (ADR 0014).
+
+### Tooling and docs
+
+- Started from Aevum Starter Kit `e87bcff` (MIT) with a test gate on Depot CI (ADR 0001).
+- Fresh testnet wallets per role; secrets only in `.env` and an encrypted deployer keystore (ADR 0002).
+- Full-history secret scan in the gate; only checksummed public addresses pass (ADR 0007).
+- `demo/run.sh`: one Docker command runs a local Aevum fork, deploys and serves the app (ADR 0019).
+- `docs/SECURITY.md`: threat model for a compromised agent, a malicious listed merchant, stolen operator keys and abuse of
+  the hosted demo.

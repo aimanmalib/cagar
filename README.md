@@ -45,3 +45,8 @@ make cycle-a              # authorize 1.00 (gasless for the guest), capture 0.15
 `packages/cagar-mcp` is a stdio MCP server with three tools, `place_hold`, `hold_status` and `mandate_info`. It holds
 the agent key, takes only a merchant id from the model and leaves every limit to the contract. Setup:
 [packages/cagar-mcp/README.md](packages/cagar-mcp/README.md).
+
+## Security
+
+What a compromised agent, a malicious merchant or a stolen operator key can and cannot do, and the limits that are
+left open: [docs/SECURITY.md](docs/SECURITY.md). Changes, including any contract redeployment: [CHANGELOG.md](CHANGELOG.md).
