@@ -5,16 +5,18 @@ import { useEffect, useState } from "react";
 import { toHex } from "viem";
 import { useAccount, useSignTypedData, useSwitchChain } from "wagmi";
 import { signGuestHold, type AuthorizeBody, type TypedDataSigner } from "@cagar/sdk";
-import { callJson, isFailure } from "@/lib/api";
+import { callJson, isFailure, type ApiFailure } from "@/lib/api";
 import { useApp } from "@/lib/app-context";
 import { networkByChainId } from "@/lib/env";
 import { formatUnits, parseAmount } from "@/lib/format";
+import { failureText, walletFailure } from "@/lib/relay-errors";
 
 type Sign = () => Promise<{ holdId: `0x${string}`; body: AuthorizeBody }>;
 
 /**
  * "Use my wallet" (PRD D7): the visitor's wallet signs the EIP-3009 authorization in the browser and the relayer
- * submits it. The balance is read through the server first, so an empty wallet gets a clear message, not a revert.
+ * submits it. The balance is read through the server first, so an empty wallet gets a clear message, not a revert;
+ * a balance read or a network switch that fails says so in the page's language instead of waiting forever.
  */
 export function WalletPay({ merchant, disabled, onSign }: { merchant: `0x${string}` | null; disabled: boolean; onSign: (sign: Sign) => void }) {
   const { t, config } = useApp();
@@ -24,14 +26,32 @@ export function WalletPay({ merchant, disabled, onSign }: { merchant: `0x${strin
   const { switchChainAsync } = useSwitchChain();
   const { signTypedDataAsync } = useSignTypedData();
   const [balance, setBalance] = useState<string | null>(null);
+  const [balanceFailed, setBalanceFailed] = useState<ApiFailure | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const [switchFailed, setSwitchFailed] = useState<Pick<ApiFailure, "error"> | null>(null);
 
   useEffect(() => {
     setBalance(null);
+    setBalanceFailed(null);
     if (!address) return;
     let stop = false;
-    void callJson<{ balance: string }>(`/api/balance/${address}`).then((r) => !stop && !isFailure(r.body) && setBalance(r.body.balance));
+    void callJson<{ balance: string }>(`/api/balance/${address}`).then((r) => {
+      if (stop) return;
+      if (isFailure(r.body)) setBalanceFailed(r.body);
+      else setBalance(r.body.balance);
+    });
     return () => void (stop = true);
-  }, [address]);
+  }, [address, attempt]);
+
+  const switchNetwork = async () => {
+    if (!network) return;
+    setSwitchFailed(null);
+    try {
+      await switchChainAsync({ chainId: network.chainId });
+    } catch (e) {
+      setSwitchFailed(walletFailure(e));
+    }
+  };
 
   const need = parseAmount(guestHold.amount, token.decimals);
   const enough = balance !== null && BigInt(balance) >= need;
@@ -63,6 +83,13 @@ export function WalletPay({ merchant, disabled, onSign }: { merchant: `0x${strin
         <button type="button" className="btn btn-quiet" onClick={() => openConnectModal?.()} disabled={disabled}>
           {t("stay.pay.connect")}
         </button>
+      ) : balanceFailed !== null ? (
+        <div className="note-bad" role="alert" data-testid="wallet-balance-failed">
+          <p>{t("stay.pay.balanceFailed", { reason: failureText(t, balanceFailed) })}</p>
+          <button type="button" className="btn btn-quiet" onClick={() => setAttempt((n) => n + 1)}>
+            {t("stay.pay.retry")}
+          </button>
+        </div>
       ) : balance === null ? (
         <p className="muted">{t("stay.pay.checkingBalance")}</p>
       ) : !enough ? (
@@ -77,9 +104,16 @@ export function WalletPay({ merchant, disabled, onSign }: { merchant: `0x${strin
               {t("stay.pay.sign", { amount: guestHold.amount, symbol: token.symbol })}
             </button>
           ) : (
-            <button type="button" className="btn btn-quiet" disabled={disabled} onClick={() => network && void switchChainAsync({ chainId: network.chainId }).catch(() => undefined)}>
-              {t("stay.pay.switch", { network: networkName })}
-            </button>
+            <>
+              <button type="button" className="btn btn-quiet" disabled={disabled} onClick={() => void switchNetwork()}>
+                {t("stay.pay.switch", { network: networkName })}
+              </button>
+              {switchFailed !== null && (
+                <p className="note-bad" role="alert" data-testid="wallet-switch-failed">
+                  {t("stay.pay.switchFailed", { network: networkName, reason: failureText(t, switchFailed) })}
+                </p>
+              )}
+            </>
           )}
         </>
       )}

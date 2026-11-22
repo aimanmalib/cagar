@@ -3,7 +3,6 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from "react";
 import { useAccount, useSwitchChain } from "wagmi";
 import { defaultNetwork, networkByChainId, networkByKey, type Network, type NetworkKey } from "./env";
-import { explain } from "./errors";
 
 const STORAGE_KEY = "aevum-kit:network";
 
@@ -14,8 +13,6 @@ interface NetworkState {
   select: (key: NetworkKey) => void;
   /** The network we asked the wallet to switch to, while it's waiting for the user. */
   switchingTo: Network | null;
-  /** Why the last switch failed, in plain words. */
-  switchError: string | null;
 }
 
 const NetworkContext = createContext<NetworkState | null>(null);
@@ -40,7 +37,6 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
   const { switchChainAsync } = useSwitchChain();
   const [key, setKey] = useState<NetworkKey>(defaultNetwork.key);
   const [switchingTo, setSwitchingTo] = useState<Network | null>(null);
-  const [switchError, setSwitchError] = useState<string | null>(null);
 
   useEffect(() => {
     try {
@@ -57,14 +53,12 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
     setKey(walletNet.key);
     remember(walletNet.key);
     setSwitchingTo(null);
-    setSwitchError(null);
   }, [chainId, isConnected]);
 
   const select = useCallback(
     async (next: NetworkKey) => {
       const target = networkByKey(next);
       if (!target) return;
-      setSwitchError(null);
       if (!isConnected || chainId === target.chain.id) {
         setKey(target.key);
         remember(target.key);
@@ -75,8 +69,8 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
         // Adds the network to the wallet first if it doesn't know it yet.
         await switchChainAsync({ chainId: target.chain.id });
       } catch (e) {
+        // The checkout shows switch failures in the page's language (WalletPay); here the app just stays put.
         console.error("[network] switch failed", target.chain.id, e);
-        setSwitchError(`Couldn't switch to ${target.label}: ${explain(e)}`);
       } finally {
         setSwitchingTo(null);
       }
@@ -86,7 +80,7 @@ export function NetworkProvider({ children }: { children: ReactNode }) {
 
   const net = networkByKey(key) ?? defaultNetwork;
   return (
-    <NetworkContext.Provider value={{ net, select: (k) => void select(k), switchingTo, switchError }}>{children}</NetworkContext.Provider>
+    <NetworkContext.Provider value={{ net, select: (k) => void select(k), switchingTo }}>{children}</NetworkContext.Provider>
   );
 }
 

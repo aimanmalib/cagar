@@ -22,6 +22,7 @@
     "msName": "Bahasa Melayu"
   },
   "banner": {
+    "serverDown": "Pelayan Cagar tidak dapat dihubungi. Sambungan anda mungkin terputus, atau pelayan sedang dimulakan semula. Halaman ini menyemak semula setiap {seconds} saat.",
     "rpcDown": "RPC Aevum tidak menjawab. Langkah on-chain akan gagal sehingga ia pulih. Halaman ini menyemak semula setiap {seconds} saat.",
     "indexerBehind": "Aktiviti ketinggalan {blocks} blok di belakang rantaian. Hold baharu mungkin lambat sedikit muncul."
   },
@@ -176,8 +177,11 @@
       "connect": "Sambung dompet",
       "sign": "Tandatangan dan pegang {amount} {symbol}",
       "switch": "Tukar dompet ke {network}",
+      "switchFailed": "Dompet tidak bertukar ke {network}. {reason}",
       "balance": "Baki dompet: {amount} {symbol}",
       "checkingBalance": "Menyemak baki dompet…",
+      "balanceFailed": "Baki dompet tidak dapat dibaca. {reason}",
+      "retry": "Cuba lagi",
       "empty": "Dompet ini ada {amount} {symbol} di {network}, kurang daripada pegangan {need} {symbol}. Guna tetamu demo, atau dapatkan tUSD8 dari faucet Aevum dahulu.",
       "noContracts": "Cagar belum dideploy di rangkaian pelayan ini, jadi pegangan dimatikan.",
       "unverified": "Pegangan dimatikan untuk penyenaraian ini sehingga semakan daftar lulus.",
@@ -263,7 +267,8 @@
       "not_demo": "Hanya mandat pemilik demo boleh diubah di sini.",
       "busy": "Ejen sedang sibuk dengan larian lain. Cuba lagi dalam seminit.",
       "unknown_mandate": "Mandat itu tiada di rantaian ini. Cipta yang baharu.",
-      "other_agent": "Mandat itu menamakan ejen lain, jadi pelayan ini tidak boleh bertindak atasnya."
+      "other_agent": "Mandat itu menamakan ejen lain, jadi pelayan ini tidak boleh bertindak atasnya.",
+      "duplicate_rpc": "Dompet anda sudah ada rangkaian yang memakai alamat RPC yang sama. Sunting atau buang rangkaian itu dalam dompet anda, kemudian cuba lagi."
     },
     "revert": {
       "UnknownMerchant": "Peniaga ini tidak berdaftar.",

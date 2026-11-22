@@ -22,6 +22,7 @@
     "msName": "Bahasa Melayu"
   },
   "banner": {
+    "serverDown": "Can't reach the Cagar server. Your connection may be down, or the server is restarting. This page checks again every {seconds} seconds.",
     "rpcDown": "The Aevum RPC is not answering. On-chain steps will fail until it is back. This page checks again every {seconds} seconds.",
     "indexerBehind": "Activity is {blocks} blocks behind the chain. New holds can take a moment to show up."
   },
@@ -176,8 +177,11 @@
       "connect": "Connect a wallet",
       "sign": "Sign and hold {amount} {symbol}",
       "switch": "Switch the wallet to {network}",
+      "switchFailed": "The wallet didn't switch to {network}. {reason}",
       "balance": "Wallet balance: {amount} {symbol}",
       "checkingBalance": "Checking the wallet balance…",
+      "balanceFailed": "Couldn't read the wallet balance. {reason}",
+      "retry": "Try again",
       "empty": "This wallet has {amount} {symbol} on {network}, less than the {need} {symbol} hold. Use the demo guest, or get tUSD8 from the Aevum faucet first.",
       "noContracts": "Cagar isn't deployed on this server's network yet, so holds are off.",
       "unverified": "Holds are off for this listing until the registry check passes.",
@@ -263,7 +267,8 @@
       "not_demo": "Only the demo owner's mandates can be changed here.",
       "busy": "The agent is busy with another run. Try again in a minute.",
       "unknown_mandate": "That mandate isn't on this chain. Create a new one.",
-      "other_agent": "That mandate names another agent, so this server can't act on it."
+      "other_agent": "That mandate names another agent, so this server can't act on it.",
+      "duplicate_rpc": "Your wallet already has a network that uses the same RPC address. Edit or remove that network in your wallet, then try again."
     },
     "revert": {
       "UnknownMerchant": "The merchant isn't registered.",

@@ -2,7 +2,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 // Browser suite (ADR 0014). scripts/e2e.sh starts a local chain, deploys Cagar, starts the app and runs this suite
 // against it; E2E_BASE_URL points at that app. Every flow runs on Chromium 1440 and WebKit iPhone 13; the screen
-// checks also run on Chromium at 320 px. One worker: the tests share one chain and one relayer.
+// and status-banner checks also run on Chromium at 320 px. One worker: the tests share one chain and one relayer.
 export default defineConfig({
   testDir: "e2e",
   timeout: 180_000,
@@ -18,7 +18,7 @@ export default defineConfig({
     { name: "webkit-iphone13", use: { ...devices["iPhone 13"] } },
     {
       name: "chromium-320",
-      testMatch: /pages\.spec\.ts/,
+      testMatch: /(pages|outage)\.spec\.ts/,
       use: { ...devices["Desktop Chrome"], viewport: { width: 320, height: 720 } },
     },
   ],
