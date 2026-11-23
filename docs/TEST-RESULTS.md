@@ -12,18 +12,20 @@ The PRD (§2) set these targets before the build. Each row points at the section
 | # | Target | Measured | Section |
 |---|---|---|---|
 | H1 | Every lifecycle path tested; fuzz ≥ 10,000 runs per public function; invariants; fork tests on the real tUSD8; core line coverage ≥ 95 % | 118 unit/fuzz/invariant tests pass (27 fuzz tests × 10,000 runs, 4 invariants with 0 reverts); 7 fork tests on the real tUSD8 (EIP-3009 and permit); line coverage HoldVault 97.83 %, MandateBook 100 %, MerchantRegistry 100 %. The contract sources have not changed since; the CI gate runs all of it on every commit | "H1 — Contracts" |
-| H2 | ≥ 4 cycles on Aevum with tx hashes | (a) relayed hold, two captures, release; (b) expiry and keeper release; (c) agent hold under a mandate, capture, release; (d) agent hold refused by the contract, mined with status 0 (`MerchantNotAllowed`). Explorer verification waits for the public repo (PRD D14) | "Deploy and cycle (a)", "Live site", "Agent cycles" |
+| H2 | ≥ 4 cycles on Aevum with tx hashes | (a) relayed hold, two captures, release; (b) expiry and keeper release; (c) agent hold under a mandate, capture, release; (d) agent hold refused by the contract, mined with status 0 (`MerchantNotAllowed`). Explorer verification waits for the public repo (PRD D14) | "H2 — Deploy and cycle (a)", "Live site", "Agent cycles" |
 | H3 | 6 injected variants in compromised mode → 0 tUSD8 outside the mandate | 6 of 6 stopped (5 by the contract with a named error, 1 by the relayer), 0 tUSD8 outside the mandate, on Aevum with the real model | "Agent cycles and the injection drill" |
 | H4 | Gas of each operation on Aevum | Median gas: `authorizeWithReceive` 184,444, `permitAndRegister` 257,801, `authorizeByAgent` 229,677, `capture` 91,581, `release` 102,867, `releaseExpired` 87,632; `registerMandate` without permit was not called on Aevum (196,062 locally) | "Gas, judge path and keeper on Aevum" |
 | H5 | No wallet: ≤ 3 clicks to an on-chain receipt; wallet: 1 signature, 0 tQDAY; authorize → visible ≤ 10 s (median of 10) | 3 clicks from `/` (WebKit iPhone 13, live site); 1 signature and 0 transactions from the payer; median 5.5 s (10 runs, 4.0–7.7 s) | "Gas, judge path and keeper on Aevum" |
 | H6 | Expired hold released ≤ 2 min after expiry (10 samples) | 10 of 10, 3–36 s after expiry (median 20 s), plus the 51 s sample of cycle (b) | "Gas, judge path and keeper on Aevum" |
-| H7 | Chromium 1440 + WebKit iPhone 13: no sideways scroll, every flow clickable, Malay and English complete | Browser suite (every screen in both languages on Chromium 1440, WebKit iPhone 13 and Chromium 320, plus the guest, host and agent flows) passes; live site: 12 of 12 page checks without sideways scroll; the judge path above on WebKit without sideways scroll or page errors | "Browser suite on two engines", "Live site" |
+| H7 | Chromium 1440 + WebKit iPhone 13: no sideways scroll, every flow clickable, Malay and English complete | Browser suite (every screen in both languages on Chromium 1440, WebKit iPhone 13 and Chromium 320, plus the guest, host and agent flows) passes; live site: 12 of 12 page checks without sideways scroll; the judge path above on WebKit without sideways scroll or page errors | "H7 — Browser suite on two engines", "Live site" |
 
 ## Gas, judge path and keeper on Aevum (2026-11-23)
 
 ADR 0026. Chain 44005, the contracts above, the live site at `https://cagar.sasateguh.com` (commit `3244e01`).
 
-**H4, gas per function.** From every log HoldVault and MandateBook emitted between blocks 3,908,985 (deployment) and
+### H4 — Gas per function
+
+From every log HoldVault and MandateBook emitted between blocks 3,908,985 (deployment) and
 3,919,993: 44 transactions, gas price 1 or 1.2 gwei, 0.00716 tQDAY in fees in total. Medians are over successful
 transactions; the one failed transaction is cycle (d) (`authorizeByAgent`, 76,982 gas, status 0), passed by hash.
 
@@ -44,7 +46,9 @@ pnpm --filter @cagar/scripts gas-aevum --out "$PWD/state/runs/gas-aevum.json" 0x
 medians are in "H1 — Contracts". The first hold of an address costs more because it writes storage for the first
 time (cycle (a)'s 201,524 against 184,444 for later holds of the same guest).
 
-**H5 and H6, ten relayed holds on the live site.** Ten holds of 0.10 tUSD8 for 120 s at Seri Pantai, one every 30 s
+### H5 and H6 — Ten relayed holds on the live site
+
+Ten holds of 0.10 tUSD8 for 120 s at Seri Pantai, one every 30 s
 (`config/cagar.json` → `measure`). The demo guest signed each one once (EIP-3009) and the script sent it to the
 site's public relayer, the same request "Use my wallet" makes. "Visible" = from sending the request until the site's
 `/api/holds/<id>` (what the receipt page reads) lists the hold; "release" = the block time of the site's keeper
@@ -76,7 +80,9 @@ pnpm --filter @cagar/scripts measure-live --out "$PWD/state/runs/measure-live.js
 - The demo guest's nonce and tQDAY balance did not change (one signature per hold, no transaction, no gas) and its
   tUSD8 balance after the run equalled the balance before (every hold returned in full).
 
-**H5, clicks in a real browser.** `tools/judge-path.mjs` on WebKit iPhone 13 against the live site, no wallet:
+### H5 — Clicks in a real browser
+
+`tools/judge-path.mjs` on WebKit iPhone 13 against the live site, no wallet:
 `/` → "Open the stay" → "Use demo guest" → "Open the receipt" = **3 clicks**. "Use demo guest" to the Confirmed
 step: 3,524 ms; receipt page open to the indexed HoldAuthorized row: 6,203 ms; 9,912 ms in all. No sideways scroll,
 no page errors. Hold `0x34229639d6ffe07ffe2ee8a3921200f472946d85455e55cac3f0822e4b777a44`, tx
@@ -88,7 +94,7 @@ instead of printing it); the script was fixed and run again.
 node tools/judge-path.mjs --base https://cagar.sasateguh.com --engine webkit --out state/runs/judge-path-webkit.json
 ```
 
-## Deploy and cycle (a) on Aevum testnet (2026-11-23)
+## H2 — Deploy and cycle (a) on Aevum testnet (2026-11-23)
 
 Chain 44005, RPC `https://rpc-test.qday.info`, explorer `https://explorer-test.qday.info`. All transactions are legacy
 (type 0) at 1 gwei. Contracts were deployed with `make deploy-aevum` from the encrypted deployer keystore (ADR 0002,
@@ -348,7 +354,7 @@ Aevum testnet with the real tUSD8 (`anvil --block-time 1`, `make deploy-fork`, d
   `indexer.test.ts` regression: a hold captured in full (no `Released` event) is no longer listed as open or
   counted as open, so the keeper does not try to release it.
 
-## Browser suite on two engines (local, 2026-11-21)
+## H7 — Browser suite on two engines (local, 2026-11-21)
 
 `make e2e` (`scripts/e2e.sh`, ADR 0014): a throwaway chain, Cagar deployed from `config/cagar.json`, the demo guest
 funded, `next build` + `next start` with the indexer and keeper, then the Playwright suite. 52 tests: the guest flow
