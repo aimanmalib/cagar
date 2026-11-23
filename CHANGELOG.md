@@ -57,6 +57,10 @@ capture, release and expire there.
 
 ### Tooling and docs
 
+- Slide deck (`deck/index.html`, ten slides labelled with the five judging criteria) with its numbers from the Aevum
+  testnet runs and images from the live site, exported to `docs/deck.pdf`; `scripts/lib/deck.test.ts` fails on a
+  number that is not in the measured sources or a PDF whose page count differs from the slides (ADR 0021).
+  `tools/readme-shots.mjs --page` captures read-only pages.
 - README "On Aevum testnet": the pinned contract addresses and the transactions of cycles (a)–(d) linked to the
   explorer, the live site URL, and checkout and receipt screenshots taken from the live site by
   `tools/readme-shots.mjs`; `scripts/lib/readme-aevum.test.ts` fails when a linked address is not the pinned one or a

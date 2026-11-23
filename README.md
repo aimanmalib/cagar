@@ -213,7 +213,7 @@ refuse on their own.
 | [Threat model](docs/SECURITY.md) | Threat model and known limits |
 | [Test results](docs/TEST-RESULTS.md) | Every measurement and how to repeat it |
 | [Decision records](docs/decisions/) | One record per design decision, each with a way back |
-| [Slides](deck/index.html) | The judging deck, ten slides; open the file in a browser and use the arrow keys |
+| [Slides](deck/index.html) | The judging deck, ten slides; open the file in a browser and use the arrow keys, or read the [PDF](docs/deck.pdf) |
 | [Build log](docs/BUILD-LOG.md) | One line per working day |
 | [MCP server](packages/cagar-mcp/README.md) | MCP server setup |
 | [Contributing](CONTRIBUTING.md) | Setup and checks before a pull request |

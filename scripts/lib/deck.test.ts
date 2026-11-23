@@ -38,6 +38,9 @@ function slideText(slide: string): string {
 const numbersIn = (text: string) =>
   new Set([...text.matchAll(/\d[\d,]*(?:\.\d+)?/g)].map((m) => m[0].replace(/,+$/, "")));
 
+/** Page objects in a PDF written without object streams, as Chromium's print-to-PDF writes them. */
+const pdfPageCount = (pdf: Buffer) => pdf.toString("latin1").match(/\/Type\s*\/Page(?!s)/g)?.length ?? 0;
+
 describe("slide deck", () => {
   it(`has between 2 and ${MAX_SLIDES} slides`, () => {
     expect(slides.length).toBeGreaterThanOrEqual(2);
@@ -71,8 +74,18 @@ describe("slide deck", () => {
     }
   });
 
+  it("ships an exported PDF with one page per slide (rebuild docs/deck.pdf after editing the slides)", () => {
+    expect(pdfPageCount(readFileSync(join(ROOT, "docs/deck.pdf")))).toBe(slides.length);
+  });
+
   it("uses no em dash in slide text", () => {
     expect(slides.filter((s) => slideText(s).includes("—"))).toEqual([]);
+  });
+});
+
+describe("deck PDF page count", () => {
+  it("counts pages and not the page tree (regression guard for the check itself)", () => {
+    expect(pdfPageCount(Buffer.from("<< /Type /Pages /Count 2 >> << /Type /Page >> << /Type/Page >>", "latin1"))).toBe(2);
   });
 });
 

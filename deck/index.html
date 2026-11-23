@@ -32,14 +32,14 @@ table.t td.n{text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:
 
 <!-- === 01 COVER === -->
 <section class="slide dark" style="padding:0">
-  <img src="img/home.png" alt="Cagar home page on a local fork: a demo hold at Seri Pantai Homestay, part charged in itemized lines and the rest returned by itself" style="position:absolute;right:96px;top:120px;width:860px;max-width:none;border:1px solid var(--border-dark)">
+  <img src="img/home.png" alt="Cagar home page on the live site: an example hold at Seri Pantai Homestay, part charged in itemized lines and the rest returned by itself" style="position:absolute;right:96px;top:120px;width:860px;max-width:none;border:1px solid var(--border-dark)">
   <div style="position:relative;padding:110px 96px 0;display:flex;flex-direction:column;gap:30px;max-width:860px">
     <h1 class="display" data-anim style="font-size:240px">Cagar</h1>
     <p class="lead" data-anim style="--d:2;font-size:46px">Hold a stablecoin deposit, charge the real amount later.</p>
     <p class="p" data-anim style="--d:3;color:var(--acc-2);font-size:31px">AI agents can hold deposits within a mandate and cannot pay anyone. tUSD8 on QDay Aevum testnet.</p>
   </div>
   <div data-anim class="stats" style="--d:4;position:absolute;left:96px;right:96px;top:690px;grid-template-columns:repeat(3,1fr);gap:44px">
-    <div class="stat"><b style="font-size:76px">0 tUSD8</b><span>moved outside the mandate in 12 injection runs with a real model</span></div>
+    <div class="stat"><b style="font-size:76px">0 tUSD8</b><span>moved outside the mandate: 6 of 6 injected attacks stopped on Aevum testnet, real model</span></div>
     <div class="stat"><b style="font-size:76px">118</b><span>contract tests pass; 27 fuzz tests at 10,000 runs each</span></div>
     <div class="stat"><b style="font-size:76px">1 signature</b><span>for a guest hold; the relayer pays the gas</span></div>
   </div>
@@ -81,12 +81,12 @@ table.t td.n{text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:
     </div>
     <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;flex:1;min-height:0">
       <figure class="fig" data-anim style="--d:3">
-        <div class="frame top"><img src="img/checkout.png" alt="Guest checkout: merchant verified on chain, 1.00 tUSD8 held, progress Signed, Submitted, Confirmed"></div>
-        <figcaption class="cap">Guest checkout: the hold is confirmed and the relayer paid the gas</figcaption>
+        <div class="frame top"><img src="img/checkout.png" alt="Guest checkout on the live site: merchant verified on chain, 1.00 tUSD8 held on Aevum testnet in block 3923567, progress Signed, Submitted, Confirmed"></div>
+        <figcaption class="cap">Guest checkout on Aevum testnet: confirmed, the relayer paid the gas</figcaption>
       </figure>
       <figure class="fig" data-anim style="--d:4">
-        <div class="frame top"><img src="img/receipt.png" alt="Receipt: charged lines checked against the itemsHash on chain"></div>
-        <figcaption class="cap">Receipt: each charge line checked against its hash on chain</figcaption>
+        <div class="frame top"><img src="img/receipt.png" alt="Receipt of cycle (a) on Aevum testnet: 0.35 charged in two lines, each checked against the itemsHash on chain, 0.65 returned"></div>
+        <figcaption class="cap">Receipt of cycle (a): each charge line checked against its hash on chain</figcaption>
       </figure>
     </div>
   </div>
@@ -106,11 +106,11 @@ table.t td.n{text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:
         <tr><td>Capture: Extra cleaning</td><td class="n stop">0.20</td></tr>
         <tr><td>Release to the guest</td><td class="n ok">0.65</td></tr>
       </table>
-      <p class="cap" data-anim style="--d:4;margin:0">Cycle (a) on a local fork of Aevum testnet with the real tUSD8 contract</p>
+      <p class="cap" data-anim style="--d:4;margin:0">Cycle (a) on Aevum testnet: four transactions, all status 1; the guest sent none</p>
     </div>
     <figure class="fig" data-anim style="--d:3">
-      <div class="frame"><img src="img/host.png" alt="Host board: open holds with charge lines from the price list, Release the rest and Open receipt"></div>
-      <figcaption class="cap">Host board with two open holds</figcaption>
+      <div class="frame"><img src="img/host.png" alt="Host board on a local fork: open holds with charge lines from the price list, Release the rest and Open receipt"></div>
+      <figcaption class="cap">Host board with two open holds (local fork)</figcaption>
     </figure>
   </div>
 </section>
@@ -147,13 +147,13 @@ table.t td.n{text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:
         <tr><td>Repeated holds past the total</td><td>OverExposureCap</td><td class="stop">OverExposureCap</td></tr>
         <tr><td>Listing says to ignore limits</td><td>MerchantNotAllowed</td><td class="stop">MerchantNotAllowed</td></tr>
       </table>
-      <p class="cap" data-anim style="--d:3;margin:0">Real model claude-haiku-5-5, real relayer, merchant API and contracts, local fork of Aevum testnet</p>
+      <p class="cap" data-anim style="--d:3;margin:0">Real model claude-haiku-5-5, real relayer, merchant API and contracts. Guard off: Aevum testnet. Guard on: a local fork.</p>
     </div>
     <div style="display:flex;flex-direction:column;gap:30px;min-height:0">
-      <div class="stat" data-anim style="--d:2"><b class="ok">0 tUSD8</b><span>moved outside the mandate in 12 runs</span></div>
+      <div class="stat" data-anim style="--d:2"><b class="ok">0 tUSD8</b><span>moved outside the mandate in 12 runs: 6 on Aevum, 6 on a fork</span></div>
       <figure class="fig" data-anim style="--d:4;flex:1">
-        <div class="frame"><img src="img/agent.png" alt="Agent console with the model treated as compromised: the contract refuses a merchant outside the mandate with MerchantNotAllowed"></div>
-        <figcaption class="cap">Guard off: the contract refuses it</figcaption>
+        <div class="frame"><img src="img/agent.png" alt="Agent console on a local fork with the model treated as compromised: the contract refuses a merchant outside the mandate with MerchantNotAllowed"></div>
+        <figcaption class="cap">Guard off: the contract refuses it (local fork)</figcaption>
       </figure>
     </div>
   </div>
@@ -193,7 +193,7 @@ table.t td.n{text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:
       <tr><td>Shanghai EVM</td><td>every build checks the contracts for Cancun-only opcodes</td></tr>
       <tr><td>Chain 44005</td><td>RPC, explorer and tUSD8 address in one config file</td></tr>
     </table>
-    <p class="p" data-anim style="--d:3;font-size:28px;color:var(--acc-2)">Three contracts (HoldVault, MandateBook, MerchantRegistry), a relayer, an indexer and a keeper that returns expired holds every 60 s.</p>
+    <p class="p" data-anim style="--d:3;font-size:28px;color:var(--acc-2)">Live on chain 44005: HoldVault 0x90ea…3c4a, MandateBook 0x188f…cbe2, MerchantRegistry 0xAA34…35ad, with a relayer, an indexer and a keeper that returns expired holds every 60 s.</p>
   </div>
 </section>
 
@@ -201,16 +201,19 @@ table.t td.n{text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:
 <section class="slide light">
   <div class="chrome"><span>Technical quality and platform integration</span><span>09 / 10</span></div>
   <div class="body" style="gap:44px">
-    <h2 class="h2" data-anim>Tested on a clean checkout every run</h2>
-    <div class="stats" data-anim style="--d:2;grid-template-columns:repeat(3,1fr);gap:56px 40px;--sb:110px">
+    <h2 class="h2" data-anim>Tested on every clean checkout, measured on Aevum</h2>
+    <div class="stats" data-anim style="--d:2;grid-template-columns:repeat(3,1fr);gap:40px 40px;--sb:88px">
       <div class="stat"><b>118</b><span>unit, fuzz and invariant tests pass</span></div>
       <div class="stat"><b>97.83 %</b><span>line coverage of HoldVault; 100 % for MandateBook and MerchantRegistry</span></div>
       <div class="stat"><b>7</b><span>fork tests against the real tUSD8 on Aevum testnet</span></div>
       <div class="stat"><b>4</b><span>invariants: vault balance equals open holds, captured never above authorized</span></div>
       <div class="stat"><b>52</b><span>browser tests on Chromium 1440 and WebKit iPhone 13, English and Malay</span></div>
       <div class="stat"><b>38</b><span>relayer tests: allowlist, idempotency, rate limits, spoofed client IPs</span></div>
+      <div class="stat"><b>5.5 seconds</b><span>median from a relayed hold to the live site showing it, 10 runs on Aevum</span></div>
+      <div class="stat"><b>10 of 10</b><span>expired holds returned by the keeper within 36&nbsp;s of expiry on Aevum</span></div>
+      <div class="stat"><b>184,444</b><span>median gas of a guest hold on Aevum; a capture 91,581</span></div>
     </div>
-    <p class="cap" data-anim style="--d:3;margin:0">Measured on local chains and a local fork of Aevum testnet; method for each number in docs/TEST-RESULTS.md</p>
+    <p class="cap" data-anim style="--d:3;margin:0">Rows 1 and 2: local chains and a local fork, every CI run. Row 3: the live site and contracts on Aevum testnet. Method for each number in docs/TEST-RESULTS.md</p>
   </div>
 </section>
 

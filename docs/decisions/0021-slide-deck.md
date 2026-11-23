@@ -28,6 +28,19 @@ Aevum testnet.
 - **Link check later.** The deck links to the hosted demo and the repository. Both answer only after the hosted demo
   is deployed (A2) and the repository is public; the link check runs on the final export.
 
+## Update 2026-11-23: Aevum numbers and the PDF
+
+After A4 the deck took its numbers from the Aevum sections of `docs/TEST-RESULTS.md`: the cover counts the drill on
+Aevum (6 of 6 stopped), slide 4 is cycle (a) on Aevum, slide 8 lists the pinned addresses, and slide 9 adds a row
+measured on the live site (5.5 s median to show a hold, 10 of 10 expired holds returned within 36 s, median gas of a
+guest hold). The checkout, receipt and cover images come from the live site (`tools/readme-shots.mjs --page` for
+read-only pages); the host board and the agent console stay from the local fork, because the live host board has no
+open hold to show, and their captions say so. The PDF is now exported to `docs/deck.pdf` (vector, one page per
+slide, links kept), and `scripts/lib/deck.test.ts` fails when its page count differs from the slide count, which is
+the usual sign that the slides were edited without exporting again. The PPTX (one image per slide plus links and
+hidden text) is not committed; it is attached to the release. Link check: the repository link answers only once the
+repository is public, so it runs on the final export.
+
 ## Consequences
 
 - Editing a slide means editing HTML; the PDF and PPTX are built from it with a headless browser (vector PDF, one page
@@ -37,4 +50,5 @@ Aevum testnet.
 
 ## How to undo
 
-Delete `deck/` and `scripts/lib/deck.test.ts`; nothing else reads them.
+Delete `deck/`, `docs/deck.pdf` and `scripts/lib/deck.test.ts`, and the PDF link in the README's file table; nothing
+else reads them.

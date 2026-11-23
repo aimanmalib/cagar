@@ -1,11 +1,12 @@
 // README screenshots from a running Cagar site (Chromium, 1440 px wide, English), so the images show the real chain.
 //
 //   node tools/readme-shots.mjs --base https://cagar.sasateguh.com --out docs/images \
-//     [--receipt <holdId>] [--checkout <listing>]
+//     [--receipt <holdId>] [--checkout <listing>] [--page /path=file.png ...]
 //
 // --receipt only reads: it opens /r/<holdId> and waits for the indexed events and the in-browser itemsHash check.
 // --checkout places ONE demo guest hold (guestHold.amount for guestHold.holdSeconds; the site's keeper returns it)
-// and captures the page once the hold is Confirmed. Prints JSON (files written, hold id, tx hash); exits 1 on failure.
+// and captures the page once the hold is Confirmed. --page only reads: it opens the path, waits for the network to
+// settle and captures it (used for the deck's home and host images). Prints JSON (files written, hold id, tx hash); exits 1 on failure.
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { parseArgs } from "node:util";
@@ -17,10 +18,18 @@ const { values } = parseArgs({
     out: { type: "string", default: "docs/images" },
     receipt: { type: "string" },
     checkout: { type: "string" },
+    page: { type: "string", multiple: true, default: [] },
   },
 });
 if (!values.base) throw new Error("--base is required");
-if (!values.receipt && !values.checkout) throw new Error("give --receipt <holdId> and/or --checkout <listing>");
+if (!values.receipt && !values.checkout && values.page.length === 0) {
+  throw new Error("give --receipt <holdId>, --checkout <listing> and/or --page /path=file.png");
+}
+const pages = values.page.map((spec) => {
+  const m = spec.match(/^(\/[^=\s]*)=([\w.-]+\.png)$/);
+  if (!m) throw new Error(`--page must look like /path=file.png, got ${spec}`);
+  return { path: m[1], file: m[2] };
+});
 if (values.receipt && !/^0x[0-9a-f]{64}$/i.test(values.receipt)) throw new Error("--receipt must be a 32-byte hold id");
 const base = values.base.replace(/\/+$/, "");
 mkdirSync(values.out, { recursive: true });
@@ -58,6 +67,11 @@ try {
     // Itemized lines exist only when the capture came with them; record whether the page verified them.
     result.linesVerified = await page.getByTestId("lines-check").first().getAttribute("data-verified", { timeout: 15_000 }).catch(() => null);
     await shoot("receipt.png");
+  }
+  for (const { path, file } of pages) {
+    await page.goto(`${base}${path}`);
+    await page.waitForLoadState("networkidle");
+    await shoot(file);
   }
   result.ok = errors.length === 0;
 } catch (err) {
