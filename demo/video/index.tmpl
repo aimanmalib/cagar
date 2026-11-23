@@ -1,0 +1,119 @@
+<!doctype html>
+<!-- SOURCE (index.tmpl, engine method v2). index.html is GENERATED from this file, filem.json and skrip.json by the engine's
+     video build. Every frame is a pure function of time: one paused GSAP tween drives seek(t), so a render is the same frame
+     by frame. Every screen is a real capture of the live site (assets/shots/, tools/video-shots.mjs); every number on screen
+     comes from docs/TEST-RESULTS.md. Times (b_*, t_*) and on-screen text live in filem.json. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <!--TOKEN-->
+    <style>
+      /* Look: the deck's dark slides (deck/index.html) and the app's tokens (web/src/app/globals.css). */
+      @font-face { font-family: 'Barlow'; src: url(assets/fonts/barlow-500.woff2) format('woff2'); font-weight: 500; }
+      @font-face { font-family: 'Barlow'; src: url(assets/fonts/barlow-700.woff2) format('woff2'); font-weight: 700; }
+      @font-face { font-family: 'Barlow'; src: url(assets/fonts/barlow-900.woff2) format('woff2'); font-weight: 900; }
+      @font-face { font-family: 'IBM Plex Mono'; src: url(assets/fonts/plex-mono-500.woff2) format('woff2'); font-weight: 500; }
+      :root {
+        --latar: #18203a; --latar-2: #222b4a; --dakwat: #f2f4f7; --lembut: #b9c0cf; --garis: #323b5e; --kertas: #f2f4f7;
+        --held: #2f3fa8; --held-soft: #aeb7ee; --charged: #e08a2c; --returned: #8fd3c3; --bad: #ff8a80;
+        --fon-teks: 'Barlow', sans-serif; --fon-paparan: 'Barlow', sans-serif; --fon-mono: 'IBM Plex Mono', monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); color: var(--dakwat); font-family: var(--fon-teks); }
+      .scene { position: absolute; inset: 0; overflow: hidden; }
+      .w { display: inline-block; }
+      .kicker { font: 500 28px/1.2 var(--fon-mono); letter-spacing: .08em; color: var(--returned); margin-bottom: 26px; text-transform: uppercase; }
+      .papar { font-family: var(--fon-paparan); font-weight: 900; line-height: 1.04; letter-spacing: -.01em; font-size: 64px; }
+      .kiri { position: absolute; left: 96px; top: 300px; width: 410px; }
+      .nota { margin-top: 34px; font: 500 30px/1.35 var(--fon-teks); color: var(--lembut); }
+      .nota b { color: var(--returned); font-weight: 700; }
+      .pelayar { position: absolute; border-radius: 22px; background: var(--kertas); border: 1px solid var(--garis); box-shadow: 0 40px 120px rgba(0,0,0,.55); overflow: hidden; }
+      .pelayar .krom { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 20px; background: var(--latar-2); }
+      .pelayar .krom i { width: 13px; height: 13px; border-radius: 50%; background: var(--garis); display: block; }
+      .pelayar .url { margin-left: 18px; flex: 1; height: 32px; border-radius: 9px; background: var(--latar); color: var(--lembut); font: 500 24px/1 var(--fon-mono); display: flex; align-items: center; padding: 0 16px; }
+      .pelayar .url b { color: var(--dakwat); font-weight: 500; }
+      .skrin { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+      .skrin img { position: absolute; left: 0; top: 0; display: block; }
+      .cincin { position: absolute; border: 4px solid var(--charged); border-radius: 14px; z-index: 8; }
+      .lakar { position: absolute; left: 560px; top: 120px; width: 1264px; height: 760px; }
+      .lakar text { font-family: var(--fon-teks); }
+      .bukti { position: absolute; left: 560px; top: 170px; width: 1264px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+      .bukti .k { border-top: 6px solid var(--returned); background: var(--latar-2); padding: 34px 30px 36px; border-radius: 0 0 18px 18px; }
+      .bukti .n { font: 900 104px/1 var(--fon-paparan); }
+      .bukti .l { font: 500 28px/1.3 var(--fon-teks); color: var(--lembut); margin-top: 18px; }
+      .tx { position: absolute; left: 560px; top: 640px; width: 1264px; background: var(--latar-2); border-left: 6px solid var(--charged); border-radius: 0 18px 18px 0; padding: 30px 36px; }
+      .tx .a { font: 500 28px/1.2 var(--fon-mono); color: var(--lembut); letter-spacing: .06em; text-transform: uppercase; }
+      .tx .h { font: 500 27px/1.3 var(--fon-mono); margin-top: 14px; }
+      .tx .s { font: 500 30px/1.3 var(--fon-teks); color: var(--lembut); margin-top: 12px; }
+      .sumber { position: absolute; left: 560px; top: 870px; font: 500 28px/1.3 var(--fon-mono); color: var(--lembut); }
+      .akhir { position: absolute; left: 0; right: 0; top: 230px; text-align: center; }
+      .cap { position: absolute; left: 0; right: 0; top: 958px; text-align: center; z-index: 50; }
+      .cap span { display: inline-block; font: 700 38px/1.3 var(--fon-teks); color: var(--dakwat); background: rgba(12,16,32,.86); border: 1px solid var(--garis); padding: 10px 28px; border-radius: 16px; max-width: 1640px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="{{tempoh}}" data-width="1920" data-height="1080">
+      <div id="X" hidden data-hos="{{hos}}" data-t="{{t_json}}" data-b="{{b_json}}" data-k="{{k_json}}" data-h="{{h_json}}"></div>
+      <div id="s-hook" class="clip scene" data-start="0" data-duration="{{d_hook}}" data-track-index="1" data-track-kind="graphics">
+        <svg class="lakar" viewBox="0 0 1264 760" aria-hidden="true">
+          <g id="lk-1">
+            <rect x="40" y="70" width="270" height="140" rx="22" fill="none" stroke="#f2f4f7" stroke-width="4"/>
+            <text x="175" y="132" text-anchor="middle" font-size="36" font-weight="700" fill="#f2f4f7">{{lk_guest}}</text>
+            <text x="175" y="176" text-anchor="middle" font-size="30" fill="#b9c0cf">{{lk_wallet}}</text>
+            <rect x="954" y="70" width="270" height="140" rx="22" fill="none" stroke="#f2f4f7" stroke-width="4"/>
+            <text x="1089" y="150" text-anchor="middle" font-size="36" font-weight="700" fill="#f2f4f7">{{lk_host}}</text>
+            <path id="lk-a1" d="M330 120 L930 120" stroke="#e08a2c" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <path d="M906 100 L934 120 L906 140" stroke="#e08a2c" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="630" y="96" text-anchor="middle" font-size="30" font-weight="700" fill="#e08a2c">{{lk_whole}}</text>
+            <path id="lk-a2" d="M930 180 L330 180" stroke="#b9c0cf" stroke-width="5" stroke-dasharray="16 16" fill="none"/>
+            <text x="630" y="226" text-anchor="middle" font-size="28" fill="#b9c0cf">{{lk_back}}</text>
+          </g>
+          <g id="lk-2">
+            <rect x="40" y="430" width="270" height="170" rx="22" fill="none" stroke="#f2f4f7" stroke-width="4"/>
+            <text x="175" y="500" text-anchor="middle" font-size="36" font-weight="700" fill="#f2f4f7">{{lk_agent}}</text>
+            <text x="175" y="545" text-anchor="middle" font-size="30" fill="#b9c0cf">{{lk_open}}</text>
+            <g id="lk-fan" stroke="#ff8a80" stroke-width="6" fill="none" stroke-linecap="round">
+              <path d="M330 515 L930 400"/><path d="M330 515 L930 515"/><path d="M330 515 L930 630"/>
+            </g>
+            <text x="960" y="410" font-size="30" fill="#f2f4f7">{{lk_p1}}</text>
+            <text x="960" y="525" font-size="30" fill="#f2f4f7">{{lk_p2}}</text>
+            <text x="960" y="640" font-size="30" fill="#ff8a80" font-weight="700">{{lk_p3}}</text>
+          </g>
+        </svg>
+      </div>
+      <div id="s-home" class="clip scene" data-start="{{b_home_a}}" data-duration="{{d_home}}" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-guest" class="clip scene" data-start="{{b_guest_a}}" data-duration="{{d_guest}}" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-host" class="clip scene" data-start="{{b_host_a}}" data-duration="{{d_host}}" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-receipt" class="clip scene" data-start="{{b_receipt_a}}" data-duration="{{d_receipt}}" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-agent" class="clip scene" data-start="{{b_agent_a}}" data-duration="{{d_agent}}" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-proof" class="clip scene" data-start="{{b_proof_a}}" data-duration="{{d_proof}}" data-track-index="1" data-track-kind="graphics">
+        <div class="bukti">
+          <div class="k"><div class="n">{{pf_n1}}</div><div class="l">{{pf_l1}}</div></div>
+          <div class="k"><div class="n">{{pf_n2}}</div><div class="l">{{pf_l2}}</div></div>
+          <div class="k"><div class="n">{{pf_n3}}</div><div class="l">{{pf_l3}}</div></div>
+        </div>
+        <div class="tx"><div class="a">{{tx_a}}</div><div class="h">{{tx_h}}</div><div class="s">{{tx_s}}</div></div>
+        <div class="sumber">{{pf_src}}</div>
+      </div>
+      <div id="s-akhir" class="clip scene" data-start="{{b_akhir_a}}" data-duration="{{d_akhir}}" data-track-index="2" data-track-kind="graphics" style="background: var(--latar)">
+        <div class="akhir" data-layout-allow-overlap>
+          <img id="ak-logo" src="assets/logo.svg" alt="" style="width:128px;height:128px;display:block;margin:0 auto 28px;filter:invert(1)" />
+          <div class="papar" style="font-size:120px">Cagar</div>
+          <div id="ak-h" class="papar" style="font-size:58px;color:var(--returned);margin-top:18px;font-weight:700">{{akhir_h}}</div>
+          <div id="ak-u" style="font:500 36px/1.5 var(--fon-mono);margin-top:46px">{{akhir_url}}<br />{{akhir_repo}}</div>
+          <div id="ak-s" style="font-size:28px;color:var(--lembut);margin-top:18px;font-weight:500">{{akhir_sub}}</div>
+          <div style="font:500 28px/1.3 var(--fon-mono);color:var(--lembut);margin-top:56px">{{label_ai}}</div>
+        </div>
+      </div>
+      <div id="captions" data-track-kind="captions">
+        <!--SARI-->
+      </div>
+      <!--SUARA-->
+      <audio id="bgm" class="clip" src="assets/music/bed.mp3" data-start="{{b_home_a}}" data-duration="{{d_muzik}}" data-volume="{{muzik_vol}}" data-fade-in="1.2" data-fade-out="3" data-track-index="21"></audio>
+    </div>
+    <script src="filem.js"></script>
+  </body>
+</html>

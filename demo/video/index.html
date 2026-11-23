@@ -1,0 +1,160 @@
+<!doctype html>
+<!-- SOURCE (index.tmpl, engine method v2). index.html is GENERATED from this file, filem.json and skrip.json by the engine's
+     video build. Every frame is a pure function of time: one paused GSAP tween drives seek(t), so a render is the same frame
+     by frame. Every screen is a real capture of the live site (assets/shots/, tools/video-shots.mjs); every number on screen
+     comes from docs/TEST-RESULTS.md. Times (b_*, t_*) and on-screen text live in filem.json. -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1920, height=1080" />
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
+    <style>
+
+:root { --aksen: #e8c547; --dakwat: #f4f1ea; --fon-mono: ui-monospace, monospace; --fon-paparan: system-ui, sans-serif; --fon-teks: system-ui, sans-serif; --garis: rgba(244,241,234,.22); --latar: #0f1216; --lembut: rgba(244,241,234,.68); }
+</style>
+    <style>
+      /* Look: the deck's dark slides (deck/index.html) and the app's tokens (web/src/app/globals.css). */
+      @font-face { font-family: 'Barlow'; src: url(assets/fonts/barlow-500.woff2) format('woff2'); font-weight: 500; }
+      @font-face { font-family: 'Barlow'; src: url(assets/fonts/barlow-700.woff2) format('woff2'); font-weight: 700; }
+      @font-face { font-family: 'Barlow'; src: url(assets/fonts/barlow-900.woff2) format('woff2'); font-weight: 900; }
+      @font-face { font-family: 'IBM Plex Mono'; src: url(assets/fonts/plex-mono-500.woff2) format('woff2'); font-weight: 500; }
+      :root {
+        --latar: #18203a; --latar-2: #222b4a; --dakwat: #f2f4f7; --lembut: #b9c0cf; --garis: #323b5e; --kertas: #f2f4f7;
+        --held: #2f3fa8; --held-soft: #aeb7ee; --charged: #e08a2c; --returned: #8fd3c3; --bad: #ff8a80;
+        --fon-teks: 'Barlow', sans-serif; --fon-paparan: 'Barlow', sans-serif; --fon-mono: 'IBM Plex Mono', monospace;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); }
+      #root { position: relative; width: 1920px; height: 1080px; overflow: hidden; background: var(--latar); color: var(--dakwat); font-family: var(--fon-teks); }
+      .scene { position: absolute; inset: 0; overflow: hidden; }
+      .w { display: inline-block; }
+      .kicker { font: 500 28px/1.2 var(--fon-mono); letter-spacing: .08em; color: var(--returned); margin-bottom: 26px; text-transform: uppercase; }
+      .papar { font-family: var(--fon-paparan); font-weight: 900; line-height: 1.04; letter-spacing: -.01em; font-size: 64px; }
+      .kiri { position: absolute; left: 96px; top: 300px; width: 410px; }
+      .nota { margin-top: 34px; font: 500 30px/1.35 var(--fon-teks); color: var(--lembut); }
+      .nota b { color: var(--returned); font-weight: 700; }
+      .pelayar { position: absolute; border-radius: 22px; background: var(--kertas); border: 1px solid var(--garis); box-shadow: 0 40px 120px rgba(0,0,0,.55); overflow: hidden; }
+      .pelayar .krom { height: 52px; display: flex; align-items: center; gap: 10px; padding: 0 20px; background: var(--latar-2); }
+      .pelayar .krom i { width: 13px; height: 13px; border-radius: 50%; background: var(--garis); display: block; }
+      .pelayar .url { margin-left: 18px; flex: 1; height: 32px; border-radius: 9px; background: var(--latar); color: var(--lembut); font: 500 24px/1 var(--fon-mono); display: flex; align-items: center; padding: 0 16px; }
+      .pelayar .url b { color: var(--dakwat); font-weight: 500; }
+      .skrin { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+      .skrin img { position: absolute; left: 0; top: 0; display: block; }
+      .cincin { position: absolute; border: 4px solid var(--charged); border-radius: 14px; z-index: 8; }
+      .lakar { position: absolute; left: 560px; top: 120px; width: 1264px; height: 760px; }
+      .lakar text { font-family: var(--fon-teks); }
+      .bukti { position: absolute; left: 560px; top: 170px; width: 1264px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+      .bukti .k { border-top: 6px solid var(--returned); background: var(--latar-2); padding: 34px 30px 36px; border-radius: 0 0 18px 18px; }
+      .bukti .n { font: 900 104px/1 var(--fon-paparan); }
+      .bukti .l { font: 500 28px/1.3 var(--fon-teks); color: var(--lembut); margin-top: 18px; }
+      .tx { position: absolute; left: 560px; top: 640px; width: 1264px; background: var(--latar-2); border-left: 6px solid var(--charged); border-radius: 0 18px 18px 0; padding: 30px 36px; }
+      .tx .a { font: 500 28px/1.2 var(--fon-mono); color: var(--lembut); letter-spacing: .06em; text-transform: uppercase; }
+      .tx .h { font: 500 27px/1.3 var(--fon-mono); margin-top: 14px; }
+      .tx .s { font: 500 30px/1.3 var(--fon-teks); color: var(--lembut); margin-top: 12px; }
+      .sumber { position: absolute; left: 560px; top: 870px; font: 500 28px/1.3 var(--fon-mono); color: var(--lembut); }
+      .akhir { position: absolute; left: 0; right: 0; top: 230px; text-align: center; }
+      .cap { position: absolute; left: 0; right: 0; top: 958px; text-align: center; z-index: 50; }
+      .cap span { display: inline-block; font: 700 38px/1.3 var(--fon-teks); color: var(--dakwat); background: rgba(12,16,32,.86); border: 1px solid var(--garis); padding: 10px 28px; border-radius: 16px; max-width: 1640px; }
+    </style>
+  </head>
+  <body>
+    <div id="root" data-composition-id="main" data-start="0" data-duration="79" data-width="1920" data-height="1080">
+      <div id="X" hidden data-hos="cagar.sasateguh.com" data-t="{&quot;agent0&quot;: 4.66, &quot;hotel&quot;: 12.19, &quot;signs&quot;: 18.03, &quot;relayer&quot;: 19.16, &quot;line&quot;: 27.88, &quot;late&quot;: 28.89, &quot;zero&quot;: 29.62, &quot;releases&quot;: 30.95, &quot;checks&quot;: 35.58, &quot;browser&quot;: 36.94, &quot;nothing&quot;: 37.57, &quot;compromised&quot;: 47.5, &quot;tries&quot;: 51.0, &quot;refuses&quot;: 53.84, &quot;cannot&quot;: 56.73, &quot;six&quot;: 61.12, &quot;zero2&quot;: 63.46, &quot;shouldnt&quot;: 69.19}" data-b="{&quot;hook&quot;: [0, 9.6], &quot;home&quot;: [9.6, 17.0], &quot;guest&quot;: [17.0, 24.9], &quot;host&quot;: [24.9, 33.6], &quot;receipt&quot;: [33.6, 42.6], &quot;agent&quot;: [42.6, 59.4], &quot;proof&quot;: [59.4, 68.2], &quot;akhir&quot;: [67.6, 79.0]}" data-k="{&quot;cssWidth&quot;: 1280, &quot;scale&quot;: 3, &quot;home&quot;: {&quot;height&quot;: 1699, &quot;hero&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 126, &quot;w&quot;: 569, &quot;h&quot;: 235}}, &quot;stay&quot;: {&quot;height&quot;: 1105, &quot;pay&quot;: {&quot;x&quot;: 677, &quot;y&quot;: 471, &quot;w&quot;: 164, &quot;h&quot;: 45}}, &quot;receipt&quot;: {&quot;height&quot;: 886, &quot;lines&quot;: {&quot;x&quot;: 695, &quot;y&quot;: 532, &quot;w&quot;: 476, &quot;h&quot;: 59}, &quot;released&quot;: {&quot;x&quot;: 677, &quot;y&quot;: 660, &quot;w&quot;: 494, &quot;h&quot;: 60}}, &quot;agent&quot;: {&quot;height&quot;: 1747, &quot;mandate&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 458, &quot;w&quot;: 495, &quot;h&quot;: 469}, &quot;run&quot;: {&quot;x&quot;: 628, &quot;y&quot;: 523, &quot;w&quot;: 543, &quot;h&quot;: 947}, &quot;blocked&quot;: {&quot;x&quot;: 645, &quot;y&quot;: 1102, &quot;w&quot;: 526, &quot;h&quot;: 117}, &quot;toggle&quot;: {&quot;x&quot;: 114, &quot;y&quot;: 1387, &quot;w&quot;: 1, &quot;h&quot;: 1}}, &quot;stay-done&quot;: {&quot;height&quot;: 1069}, &quot;host-pick&quot;: {&quot;height&quot;: 1227}, &quot;host-captured&quot;: {&quot;height&quot;: 1313}}" data-h="{&quot;hook&quot;: {&quot;k&quot;: &quot;The problem&quot;, &quot;h&quot;: &quot;A deposit is a transfer. An agent wallet can pay anyone.&quot;}, &quot;home&quot;: {&quot;k&quot;: &quot;Cagar · Aevum testnet&quot;, &quot;h&quot;: &quot;Hold first. Charge what it cost.&quot;}, &quot;guest&quot;: {&quot;k&quot;: &quot;1 · Guest&quot;, &quot;h&quot;: &quot;One signature.&quot;, &quot;h2&quot;: &quot;The relayer pays the gas.&quot;}, &quot;host&quot;: {&quot;k&quot;: &quot;2 · Host&quot;, &quot;h&quot;: &quot;Charge itemized lines.&quot;, &quot;h2&quot;: &quot;Release the rest.&quot;}, &quot;receipt&quot;: {&quot;k&quot;: &quot;3 · Receipt&quot;, &quot;h&quot;: &quot;Checked in your browser.&quot;, &quot;url&quot;: &quot;/r/0x5419f3a7…b664ac&quot;, &quot;note&quot;: &quot;No charge? After expiry the keeper returns it: &lt;b&gt;10 of 10&lt;/b&gt; within &lt;b&gt;3–36 s&lt;/b&gt;.&quot;}, &quot;agent&quot;: {&quot;k&quot;: &quot;4 · Agent&quot;, &quot;h&quot;: &quot;A mandate, not a wallet.&quot;, &quot;h2&quot;: &quot;Refused by the contract.&quot;, &quot;h3&quot;: &quot;It can hold. It cannot pay.&quot;}, &quot;proof&quot;: {&quot;k&quot;: &quot;Measured on Aevum&quot;, &quot;h&quot;: &quot;Every claim has a transaction.&quot;}}"></div>
+      <div id="s-hook" class="clip scene" data-start="0" data-duration="9.6" data-track-index="1" data-track-kind="graphics">
+        <svg class="lakar" viewBox="0 0 1264 760" aria-hidden="true">
+          <g id="lk-1">
+            <rect x="40" y="70" width="270" height="140" rx="22" fill="none" stroke="#f2f4f7" stroke-width="4"/>
+            <text x="175" y="132" text-anchor="middle" font-size="36" font-weight="700" fill="#f2f4f7">Guest</text>
+            <text x="175" y="176" text-anchor="middle" font-size="30" fill="#b9c0cf">wallet</text>
+            <rect x="954" y="70" width="270" height="140" rx="22" fill="none" stroke="#f2f4f7" stroke-width="4"/>
+            <text x="1089" y="150" text-anchor="middle" font-size="36" font-weight="700" fill="#f2f4f7">Host</text>
+            <path id="lk-a1" d="M330 120 L930 120" stroke="#e08a2c" stroke-width="10" fill="none" stroke-linecap="round"/>
+            <path d="M906 100 L934 120 L906 140" stroke="#e08a2c" stroke-width="10" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
+            <text x="630" y="96" text-anchor="middle" font-size="30" font-weight="700" fill="#e08a2c">the whole deposit, up front</text>
+            <path id="lk-a2" d="M930 180 L330 180" stroke="#b9c0cf" stroke-width="5" stroke-dasharray="16 16" fill="none"/>
+            <text x="630" y="226" text-anchor="middle" font-size="28" fill="#b9c0cf">refund? by hand, maybe</text>
+          </g>
+          <g id="lk-2">
+            <rect x="40" y="430" width="270" height="170" rx="22" fill="none" stroke="#f2f4f7" stroke-width="4"/>
+            <text x="175" y="500" text-anchor="middle" font-size="36" font-weight="700" fill="#f2f4f7">AI agent</text>
+            <text x="175" y="545" text-anchor="middle" font-size="30" fill="#b9c0cf">spending wallet</text>
+            <g id="lk-fan" stroke="#ff8a80" stroke-width="6" fill="none" stroke-linecap="round">
+              <path d="M330 515 L930 400"/><path d="M330 515 L930 515"/><path d="M330 515 L930 630"/>
+            </g>
+            <text x="960" y="410" font-size="30" fill="#f2f4f7">the stay it booked</text>
+            <text x="960" y="525" font-size="30" fill="#f2f4f7">a listing&#x27;s &quot;booking notes&quot;</text>
+            <text x="960" y="640" font-size="30" fill="#ff8a80" font-weight="700">anyone it is told to</text>
+          </g>
+        </svg>
+      </div>
+      <div id="s-home" class="clip scene" data-start="9.6" data-duration="7.4" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-guest" class="clip scene" data-start="17.0" data-duration="7.9" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-host" class="clip scene" data-start="24.9" data-duration="8.7" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-receipt" class="clip scene" data-start="33.6" data-duration="9.0" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-agent" class="clip scene" data-start="42.6" data-duration="16.8" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-proof" class="clip scene" data-start="59.4" data-duration="8.8" data-track-index="1" data-track-kind="graphics">
+        <div class="bukti">
+          <div class="k"><div class="n">6 / 6</div><div class="l">injected attacks stopped with the tool guard off</div></div>
+          <div class="k"><div class="n">0</div><div class="l">tUSD8 moved outside the mandate</div></div>
+          <div class="k"><div class="n">5.5 s</div><div class="l">median, signature to the hold on screen (10 runs, live site)</div></div>
+        </div>
+        <div class="tx"><div class="a">Refused on chain · cycle (d) · status 0</div><div class="h">0x361b782c6ff7011fb3c48c4d5a6692397dc56692f921b6ea71cf0d5ced199179</div><div class="s">Agent hold at a stay outside its mandate: MerchantNotAllowed</div></div>
+        <div class="sumber">Source: docs/TEST-RESULTS.md · QDay Aevum testnet, chain 44005 · 2026-11-23</div>
+      </div>
+      <div id="s-akhir" class="clip scene" data-start="67.6" data-duration="11.4" data-track-index="2" data-track-kind="graphics" style="background: var(--latar)">
+        <div class="akhir" data-layout-allow-overlap>
+          <img id="ak-logo" src="assets/logo.svg" alt="" style="width:128px;height:128px;display:block;margin:0 auto 28px;filter:invert(1)" />
+          <div class="papar" style="font-size:120px">Cagar</div>
+          <div id="ak-h" class="papar" style="font-size:58px;color:var(--returned);margin-top:18px;font-weight:700">Agents shouldn&#x27;t pay. They should authorize.</div>
+          <div id="ak-u" style="font:500 36px/1.5 var(--fon-mono);margin-top:46px">cagar.sasateguh.com<br />github.com/aimanmalib/cagar</div>
+          <div id="ak-s" style="font-size:28px;color:var(--lembut);margin-top:18px;font-weight:500">Open source (MIT) · Aevum testnet · English and Bahasa Melayu</div>
+          <div style="font:500 28px/1.3 var(--fon-mono);color:var(--lembut);margin-top:56px">Narration: an AI clone of the author&#x27;s voice · Music: Sascha Ende, ende.app (CC BY 4.0)</div>
+        </div>
+      </div>
+      <div id="captions" data-track-kind="captions">
+        <div id="cap-hook-0" class="clip cap" data-start="0.75" data-duration="2.85" data-track-index="30"><span>Today a deposit means sending the whole amount</span></div>
+        <div id="cap-hook-1" class="clip cap" data-start="3.61" data-duration="1.10" data-track-index="30"><span>and hoping it comes back.</span></div>
+        <div id="cap-hook-2" class="clip cap" data-start="4.72" data-duration="1.76" data-track-index="30"><span>And an AI agent with a wallet can</span></div>
+        <div id="cap-hook-3" class="clip cap" data-start="6.49" data-duration="2.08" data-track-index="30"><span>pay anyone it is told to.</span></div>
+        <div id="cap-reveal-0" class="clip cap" data-start="9.75" data-duration="2.23" data-track-index="30"><span>Cagar holds the deposit instead,</span></div>
+        <div id="cap-reveal-1" class="clip cap" data-start="11.99" data-duration="1.79" data-track-index="30"><span>the way a hotel holds your card.</span></div>
+        <div id="cap-reveal-2" class="clip cap" data-start="13.79" data-duration="2.10" data-track-index="30"><span>In tUSD8, on Aevum testnet.</span></div>
+        <div id="cap-guest-0" class="clip cap" data-start="17.35" data-duration="1.55" data-track-index="30"><span>The guest signs once.</span></div>
+        <div id="cap-guest-1" class="clip cap" data-start="18.91" data-duration="1.67" data-track-index="30"><span>The relayer pays the gas,</span></div>
+        <div id="cap-guest-2" class="clip cap" data-start="20.59" data-duration="1.85" data-track-index="30"><span>and the money waits in the contract,</span></div>
+        <div id="cap-guest-3" class="clip cap" data-start="22.45" data-duration="1.52" data-track-index="30"><span>not with the host.</span></div>
+        <div id="cap-host-0" class="clip cap" data-start="25.35" data-duration="2.21" data-track-index="30"><span>The host charges what the stay cost,</span></div>
+        <div id="cap-host-1" class="clip cap" data-start="27.57" data-duration="2.78" data-track-index="30"><span>one itemized line: late check-out 0.15.</span></div>
+        <div id="cap-host-2" class="clip cap" data-start="30.36" data-duration="2.25" data-track-index="30"><span>Then it releases the rest.</span></div>
+        <div id="cap-receipt-0" class="clip cap" data-start="33.95" data-duration="2.22" data-track-index="30"><span>The receipt reads the chain and checks those</span></div>
+        <div id="cap-receipt-1" class="clip cap" data-start="36.18" data-duration="1.33" data-track-index="30"><span>lines in your browser.</span></div>
+        <div id="cap-receipt-2" class="clip cap" data-start="37.52" data-duration="1.66" data-track-index="30"><span>If the host does nothing,</span></div>
+        <div id="cap-receipt-3" class="clip cap" data-start="39.19" data-duration="2.10" data-track-index="30"><span>the rest comes back by itself.</span></div>
+        <div id="cap-agent-0" class="clip cap" data-start="43.15" data-duration="1.87" data-track-index="30"><span>Now give a booking agent a mandate: how</span></div>
+        <div id="cap-agent-1" class="clip cap" data-start="45.03" data-duration="0.64" data-track-index="30"><span>much it may hold,</span></div>
+        <div id="cap-agent-2" class="clip cap" data-start="45.68" data-duration="0.60" data-track-index="30"><span>for how long,</span></div>
+        <div id="cap-agent-3" class="clip cap" data-start="46.25" data-duration="0.61" data-track-index="30"><span>and where.</span></div>
+        <div id="cap-agent-4" class="clip cap" data-start="46.87" data-duration="2.90" data-track-index="30"><span>Then assume the model is compromised.</span></div>
+        <div id="cap-agent2-0" class="clip cap" data-start="50.95" data-duration="1.35" data-track-index="30"><span>It tries to hold at a stay outside</span></div>
+        <div id="cap-agent2-1" class="clip cap" data-start="52.31" data-duration="0.76" data-track-index="30"><span>the mandate.</span></div>
+        <div id="cap-agent2-2" class="clip cap" data-start="53.08" data-duration="1.83" data-track-index="30"><span>The contract refuses.</span></div>
+        <div id="cap-agent2-3" class="clip cap" data-start="54.92" data-duration="1.12" data-track-index="30"><span>An agent can hold a deposit.</span></div>
+        <div id="cap-agent2-4" class="clip cap" data-start="56.05" data-duration="2.24" data-track-index="30"><span>It cannot pay anyone.</span></div>
+        <div id="cap-proof-0" class="clip cap" data-start="59.95" data-duration="1.11" data-track-index="30"><span>On Aevum testnet,</span></div>
+        <div id="cap-proof-1" class="clip cap" data-start="61.07" data-duration="3.11" data-track-index="30"><span>six of six injected attacks were stopped.</span></div>
+        <div id="cap-proof-2" class="clip cap" data-start="64.19" data-duration="2.06" data-track-index="30"><span>Zero tUSD8 left the mandate.</span></div>
+      </div>
+      <audio id="vo-hook" class="clip" src="work/suara/hook.mp3" data-start="0.80" data-duration="7.55" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-reveal" class="clip" src="work/suara/reveal.mp3" data-start="9.80" data-duration="5.88" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-guest" class="clip" src="work/suara/guest.mp3" data-start="17.40" data-duration="6.35" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-host" class="clip" src="work/suara/host.mp3" data-start="25.40" data-duration="7.00" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-receipt" class="clip" src="work/suara/receipt.mp3" data-start="34.00" data-duration="7.08" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-agent" class="clip" src="work/suara/agent.mp3" data-start="43.20" data-duration="6.35" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-agent2" class="clip" src="work/suara/agent2.mp3" data-start="51.00" data-duration="7.08" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-proof" class="clip" src="work/suara/proof.mp3" data-start="60.00" data-duration="6.03" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-tutup" class="clip" src="work/suara/tutup.mp3" data-start="68.40" data-duration="3.24" data-volume="1" data-track-index="20"></audio>
+      <audio id="bgm" class="clip" src="assets/music/bed.mp3" data-start="9.6" data-duration="69.4" data-volume="0.12" data-fade-in="1.2" data-fade-out="3" data-track-index="21"></audio>
+    </div>
+    <script src="filem.js"></script>
+  </body>
+</html>

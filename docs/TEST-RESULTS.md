@@ -238,6 +238,29 @@ pnpm --filter @cagar/server drill --network aevum --modes compromised --out "$PW
 - The guard-on half of the drill was not repeated on Aevum: the guard is the same code on every chain and its 6 rows
   are in the fork section below.
 
+## Demo film captures and audio (live site, 2026-11-23)
+
+`node tools/video-shots.mjs --base https://cagar.sasateguh.com` (ADR 0027) walked one lifecycle on the live site with
+the demo keys and captured each state at 1280 CSS px × 3:
+
+| Step | Transaction |
+|---|---|
+| Guest hold 1.00 tUSD8 at Seri Pantai Homestay (hold `0x5419f3a7…b664ac`) | `0xf32438afc8e47dbaaa3cae0206006eb3865b8726cecf1b8f77b329ac9a8d6af4` |
+| Capture 0.15, one line (late check-out), lines verified on the receipt | `0x6ada1aeb1efb3307b5fb073957ae463fd402bcfd7bf138da63369c4a7983b8c9` |
+| Release 0.85 by the host | `0x673291a0fee4ae1ea076926bd35f62f3001431d1d56ebb9f7baad01f73e46d73` |
+| Agent console, compromised mode, "A merchant outside the mandate": stopped by the contract in simulation, `MerchantNotAllowed`, no transaction | — |
+
+Two demo mandates were registered on the way (`0xf608b8634160dc68f40a02d6d17e6ed00d55dfe3efd0fdd9902b6df59e488700`,
+`0xb16023ed50a0cbb21ad4b43a48900c02af27e924eb27b844308ba641a6d630c3`): the previous demo mandate had ended, and the
+second run of the tool clicked "create" before the first mandate had loaded on the page. The tool now waits up to
+30 s for an active mandate first. A second guest hold in the same hour was not relayed: the demo guest's per-IP daily
+cap (`relayer.demoGuestPerIpPerDay`) had been reached by the earlier live-site runs, as intended.
+
+Film (`demo/video/`, engine build, `demo/video/JANA.json`): 1920 × 1080, video 79.0 s, audio 78.997 s,
+−16.5 LUFS integrated, true peak −3.6 dBTP. Music alone (41.3–43.1 s, 58.2–59.9 s): −35.2 and −38.4 LUFS; narration
+with music (25.4–32.4 s, 43.2–49.5 s): −16.7 and −16.3 LUFS, so the music sits 19–22 dB under the voice.
+`scripts/lib/film.test.ts` checks that every number on screen is in this file, the README or the config.
+
 ## Cycle (a) on a local fork of Aevum testnet (2026-11-20)
 
 Real tUSD8 contract on `make fork` (chain 440050), contracts from `make deploy-fork`, then `make cycle-a NETWORK=fork`.

@@ -39,3 +39,14 @@ repository is copied.
 | typescript | 5.9.3 | Apache-2.0 | all (dev) |
 
 Their own dependencies carry their own licenses. To list them all, run `pnpm licenses list` in the repo root.
+
+## Demo film (`demo/video/`)
+
+| Asset | Author | License |
+|---|---|---|
+| Music `assets/music/bed.mp3` | Sascha Ende, [ende.app](https://ende.app) | CC BY 4.0 (credited on the film's end card) |
+| Barlow `assets/fonts/barlow-*.woff2` | Jeremy Tribby | SIL Open Font License 1.1 |
+| IBM Plex Mono `assets/fonts/plex-mono-500.woff2` | IBM | SIL Open Font License 1.1 (`assets/fonts/OFL-ibm-plex-mono.txt`) |
+
+The film is rendered with [Hyperframes](https://hyperframes.heygen.com) and animated with GSAP (loaded at render time,
+not stored here).

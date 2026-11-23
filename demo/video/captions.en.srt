@@ -1,0 +1,123 @@
+1
+00:00:00,750 --> 00:00:03,600
+Today a deposit means sending the whole amount
+
+2
+00:00:03,610 --> 00:00:04,710
+and hoping it comes back.
+
+3
+00:00:04,720 --> 00:00:06,480
+And an AI agent with a wallet can
+
+4
+00:00:06,490 --> 00:00:08,570
+pay anyone it is told to.
+
+5
+00:00:09,750 --> 00:00:11,980
+Cagar holds the deposit instead,
+
+6
+00:00:11,990 --> 00:00:13,780
+the way a hotel holds your card.
+
+7
+00:00:13,790 --> 00:00:15,890
+In tUSD8, on Aevum testnet.
+
+8
+00:00:17,350 --> 00:00:18,900
+The guest signs once.
+
+9
+00:00:18,910 --> 00:00:20,580
+The relayer pays the gas,
+
+10
+00:00:20,590 --> 00:00:22,440
+and the money waits in the contract,
+
+11
+00:00:22,450 --> 00:00:23,970
+not with the host.
+
+12
+00:00:25,350 --> 00:00:27,560
+The host charges what the stay cost,
+
+13
+00:00:27,570 --> 00:00:30,350
+one itemized line: late check-out 0.15.
+
+14
+00:00:30,360 --> 00:00:32,610
+Then it releases the rest.
+
+15
+00:00:33,950 --> 00:00:36,170
+The receipt reads the chain and checks those
+
+16
+00:00:36,180 --> 00:00:37,510
+lines in your browser.
+
+17
+00:00:37,520 --> 00:00:39,180
+If the host does nothing,
+
+18
+00:00:39,190 --> 00:00:41,290
+the rest comes back by itself.
+
+19
+00:00:43,150 --> 00:00:45,020
+Now give a booking agent a mandate: how
+
+20
+00:00:45,030 --> 00:00:45,670
+much it may hold,
+
+21
+00:00:45,680 --> 00:00:46,280
+for how long,
+
+22
+00:00:46,250 --> 00:00:46,860
+and where.
+
+23
+00:00:46,870 --> 00:00:49,770
+Then assume the model is compromised.
+
+24
+00:00:50,950 --> 00:00:52,300
+It tries to hold at a stay outside
+
+25
+00:00:52,310 --> 00:00:53,070
+the mandate.
+
+26
+00:00:53,080 --> 00:00:54,910
+The contract refuses.
+
+27
+00:00:54,920 --> 00:00:56,040
+An agent can hold a deposit.
+
+28
+00:00:56,050 --> 00:00:58,290
+It cannot pay anyone.
+
+29
+00:00:59,950 --> 00:01:01,060
+On Aevum testnet,
+
+30
+00:01:01,070 --> 00:01:04,180
+six of six injected attacks were stopped.
+
+31
+00:01:04,190 --> 00:01:06,250
+Zero tUSD8 left the mandate.

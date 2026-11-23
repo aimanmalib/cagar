@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256" role="img" aria-labelledby="t">
+  <title id="t">Cagar</title>
+  <defs>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c1f26"/>
+      <stop offset="1" stop-color="#121418"/>
+    </linearGradient>
+  </defs>
+  <rect x="16" y="16" width="224" height="224" rx="56" fill="url(#tile)"/>
+  <rect x="17" y="17" width="222" height="222" rx="55" fill="none" stroke="url(#rim)" stroke-width="2"/>
+  <!-- mark: a coin held inside a bracket; the open corner, in amber, is the part that returns -->
+  <g transform="translate(64 64) scale(4)" fill="none" stroke-width="3.25" stroke-linecap="round">
+    <path d="M12 4H6a2 2 0 0 0-2 2v20a2 2 0 0 0 2 2h6" stroke="#f4f4f1"/>
+    <path d="M20 4h6a2 2 0 0 1 2 2v7" stroke="#f4f4f1"/>
+    <path d="M28 20v6a2 2 0 0 1-2 2h-6" stroke="#e8b04a"/>
+    <circle cx="16" cy="16" r="5" fill="#f4f4f1" stroke="none"/>
+  </g>
+</svg>

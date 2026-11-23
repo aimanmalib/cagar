@@ -1,0 +1,45 @@
+{
+ "_nota": "Narration (engine voice step): sari = on-screen subtitle, baca = the text read aloud when it differs (numbers, token name). Every claim traces to docs/TEST-RESULTS.md or a capture in assets/shots/.",
+ "baris": [
+  {
+   "id": "hook",
+   "sari": "Today a deposit means sending the whole amount and hoping it comes back. And an AI agent with a wallet can pay anyone it is told to."
+  },
+  {
+   "id": "reveal",
+   "sari": "Cagar holds the deposit instead, the way a hotel holds your card. In tUSD8, on Aevum testnet.",
+   "baca": "Chah-gar holds the deposit instead, the way a hotel holds your card. In tee U S D eight, on Aevum testnet."
+  },
+  {
+   "id": "guest",
+   "sari": "The guest signs once. The relayer pays the gas, and the money waits in the contract, not with the host."
+  },
+  {
+   "id": "host",
+   "sari": "The host charges what the stay cost, one itemized line: late check-out 0.15. Then it releases the rest.",
+   "baca": "The host charges what the stay cost, one itemized line: late check-out, zero point one five. Then it releases the rest."
+  },
+  {
+   "id": "receipt",
+   "sari": "The receipt reads the chain and checks those lines in your browser. If the host does nothing, the rest comes back by itself."
+  },
+  {
+   "id": "agent",
+   "sari": "Now give a booking agent a mandate: how much it may hold, for how long, and where. Then assume the model is compromised."
+  },
+  {
+   "id": "agent2",
+   "sari": "It tries to hold at a stay outside the mandate. The contract refuses. An agent can hold a deposit. It cannot pay anyone."
+  },
+  {
+   "id": "proof",
+   "sari": "On Aevum testnet, six of six injected attacks were stopped. Zero tUSD8 left the mandate.",
+   "baca": "On Aevum testnet, six of six injected attacks were stopped. Zero tee U S D eight left the mandate."
+  },
+  {
+   "id": "tutup",
+   "sari": "Cagar. Agents shouldn't pay. They should authorize.",
+   "baca": "Chah-gar. Agents shouldn't pay. They should authorize."
+  }
+ ]
+}

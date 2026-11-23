@@ -36,6 +36,9 @@ CLAUDE.local.md
 .autopilot/
 
 # Test and video artifacts
+# Demo film build output (the engine writes these; the film's source in demo/video/ is tracked)
+/demo/video/demo.mp4
+/demo/video/.hyperframes/
 test-results/
 playwright-report/
 *.log

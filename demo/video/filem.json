@@ -1,0 +1,98 @@
+{
+ "_nota": "Film values (engine method v2) that change without touching code: length, start second of each narration line, subtitle limits, and the {{key}} values in index.tmpl. b_json = scene windows [start, end]; t_json = moments the picture follows (a word of the narration, measured from the voice timings); h_json = on-screen headlines; k_json = element boxes from tools/video-shots.mjs (assets/shots/boxes.json). After a change: run the engine's video build.",
+ "tempoh": 79.0,
+ "sari": {
+  "maks_perkataan": 8,
+  "tanpa": [
+   "tutup"
+  ]
+ },
+ "suara": [
+  {
+   "id": "hook",
+   "mula": 0.8
+  },
+  {
+   "id": "reveal",
+   "mula": 9.8
+  },
+  {
+   "id": "guest",
+   "mula": 17.4
+  },
+  {
+   "id": "host",
+   "mula": 25.4
+  },
+  {
+   "id": "receipt",
+   "mula": 34.0
+  },
+  {
+   "id": "agent",
+   "mula": 43.2
+  },
+  {
+   "id": "agent2",
+   "mula": 51.0
+  },
+  {
+   "id": "proof",
+   "mula": 60.0
+  },
+  {
+   "id": "tutup",
+   "mula": 68.4
+  }
+ ],
+ "teks": {
+  "hos": "cagar.sasateguh.com",
+  "label_ai": "Narration: an AI clone of the author's voice · Music: Sascha Ende, ende.app (CC BY 4.0)",
+  "t_json": "{\"agent0\": 4.66, \"hotel\": 12.19, \"signs\": 18.03, \"relayer\": 19.16, \"line\": 27.88, \"late\": 28.89, \"zero\": 29.62, \"releases\": 30.95, \"checks\": 35.58, \"browser\": 36.94, \"nothing\": 37.57, \"compromised\": 47.5, \"tries\": 51.0, \"refuses\": 53.84, \"cannot\": 56.73, \"six\": 61.12, \"zero2\": 63.46, \"shouldnt\": 69.19}",
+  "b_json": "{\"hook\": [0, 9.6], \"home\": [9.6, 17.0], \"guest\": [17.0, 24.9], \"host\": [24.9, 33.6], \"receipt\": [33.6, 42.6], \"agent\": [42.6, 59.4], \"proof\": [59.4, 68.2], \"akhir\": [67.6, 79.0]}",
+  "h_json": "{\"hook\": {\"k\": \"The problem\", \"h\": \"A deposit is a transfer. An agent wallet can pay anyone.\"}, \"home\": {\"k\": \"Cagar · Aevum testnet\", \"h\": \"Hold first. Charge what it cost.\"}, \"guest\": {\"k\": \"1 · Guest\", \"h\": \"One signature.\", \"h2\": \"The relayer pays the gas.\"}, \"host\": {\"k\": \"2 · Host\", \"h\": \"Charge itemized lines.\", \"h2\": \"Release the rest.\"}, \"receipt\": {\"k\": \"3 · Receipt\", \"h\": \"Checked in your browser.\", \"url\": \"/r/0x5419f3a7…b664ac\", \"note\": \"No charge? After expiry the keeper returns it: <b>10 of 10</b> within <b>3–36 s</b>.\"}, \"agent\": {\"k\": \"4 · Agent\", \"h\": \"A mandate, not a wallet.\", \"h2\": \"Refused by the contract.\", \"h3\": \"It can hold. It cannot pay.\"}, \"proof\": {\"k\": \"Measured on Aevum\", \"h\": \"Every claim has a transaction.\"}}",
+  "k_json": "{\"cssWidth\": 1280, \"scale\": 3, \"home\": {\"height\": 1699, \"hero\": {\"x\": 84, \"y\": 126, \"w\": 569, \"h\": 235}}, \"stay\": {\"height\": 1105, \"pay\": {\"x\": 677, \"y\": 471, \"w\": 164, \"h\": 45}}, \"receipt\": {\"height\": 886, \"lines\": {\"x\": 695, \"y\": 532, \"w\": 476, \"h\": 59}, \"released\": {\"x\": 677, \"y\": 660, \"w\": 494, \"h\": 60}}, \"agent\": {\"height\": 1747, \"mandate\": {\"x\": 84, \"y\": 458, \"w\": 495, \"h\": 469}, \"run\": {\"x\": 628, \"y\": 523, \"w\": 543, \"h\": 947}, \"blocked\": {\"x\": 645, \"y\": 1102, \"w\": 526, \"h\": 117}, \"toggle\": {\"x\": 114, \"y\": 1387, \"w\": 1, \"h\": 1}}, \"stay-done\": {\"height\": 1069}, \"host-pick\": {\"height\": 1227}, \"host-captured\": {\"height\": 1313}}",
+  "lk_guest": "Guest",
+  "lk_wallet": "wallet",
+  "lk_host": "Host",
+  "lk_whole": "the whole deposit, up front",
+  "lk_back": "refund? by hand, maybe",
+  "lk_agent": "AI agent",
+  "lk_open": "spending wallet",
+  "lk_p1": "the stay it booked",
+  "lk_p2": "a listing's \"booking notes\"",
+  "lk_p3": "anyone it is told to",
+  "pf_n1": "6 / 6",
+  "pf_l1": "injected attacks stopped with the tool guard off",
+  "pf_n2": "0",
+  "pf_l2": "tUSD8 moved outside the mandate",
+  "pf_n3": "5.5 s",
+  "pf_l3": "median, signature to the hold on screen (10 runs, live site)",
+  "tx_a": "Refused on chain · cycle (d) · status 0",
+  "tx_h": "0x361b782c6ff7011fb3c48c4d5a6692397dc56692f921b6ea71cf0d5ced199179",
+  "tx_s": "Agent hold at a stay outside its mandate: MerchantNotAllowed",
+  "pf_src": "Source: docs/TEST-RESULTS.md · QDay Aevum testnet, chain 44005 · 2026-11-23",
+  "akhir_h": "Agents shouldn't pay. They should authorize.",
+  "akhir_url": "cagar.sasateguh.com",
+  "akhir_repo": "github.com/aimanmalib/cagar",
+  "akhir_sub": "Open source (MIT) · Aevum testnet · English and Bahasa Melayu",
+  "muzik_vol": 0.12,
+  "d_muzik": 69.4,
+  "b_hook_a": 0,
+  "d_hook": 9.6,
+  "b_home_a": 9.6,
+  "d_home": 7.4,
+  "b_guest_a": 17.0,
+  "d_guest": 7.9,
+  "b_host_a": 24.9,
+  "d_host": 8.7,
+  "b_receipt_a": 33.6,
+  "d_receipt": 9.0,
+  "b_agent_a": 42.6,
+  "d_agent": 16.8,
+  "b_proof_a": 59.4,
+  "d_proof": 8.8,
+  "b_akhir_a": 67.6,
+  "d_akhir": 11.4
+ }
+}

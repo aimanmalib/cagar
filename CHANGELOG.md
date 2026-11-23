@@ -9,6 +9,13 @@ capture, release and expire there.
 
 ## [Unreleased]
 
+### Demo film
+
+- `demo/video/`: source of the 79 s narrated demo film (engine method v2, ADR 0027): nine narration lines, scene and
+  camera timings, captures of the live site on Aevum testnet, credited music. `tools/video-shots.mjs` captures the
+  real states (guest hold, itemized capture, release, receipt, agent refused); `scripts/lib/film.test.ts` keeps its
+  numbers and transaction hash in step with `docs/TEST-RESULTS.md`.
+
 ### Contracts
 
 - Deployed to QDay Aevum testnet (chain 44005), 2026-11-23: MerchantRegistry
