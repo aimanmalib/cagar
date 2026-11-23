@@ -24,7 +24,6 @@ capture, release and expire there.
   quote and an agent-signed request (ADR 0004).
 - Fuzz, invariant and real-tUSD8 fork tests; the gate checks core line coverage and a gas snapshot (ADR 0005).
 - Config-driven deploy of the three contracts and three demo merchants (ADR 0006).
-- Not yet deployed to Aevum testnet (chain 44005); deployments so far are local forks.
 
 ### Server and SDK
 
@@ -44,6 +43,11 @@ capture, release and expire there.
 - Host board `/host` and activity feed `/activity` (ADR 0013).
 - Agent console `/agent`: mandate card, preset tasks, the compromised-model switch and the transcript (ADR 0016).
 - Browser suite on Chromium 1440, WebKit iPhone 13 and Chromium 320 in both languages (ADR 0014).
+- Live site on Aevum testnet: one container with the relayer, indexer and keeper, its own production image, a proxy
+  route with `X-Robots-Tag` and `no-transform`, `deploy/deploy.sh` with public checks and rollback, and an uptime
+  monitor that also forwards keeper alerts (ADR 0024).
+- Fixed: pages on the live site said the contracts were not deployed, because the lookup worked out a local folder
+  (which the bundled app cannot resolve) before it read the pinned addresses.
 - Failure states: the banner also says when the app's API can't be reached; the wallet checkout shows a failed
   balance read (with Try again) and a refused network switch in the page's language (ADR 0022).
 

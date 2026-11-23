@@ -46,6 +46,39 @@ sent no transaction. Balances read on chain afterwards: demo guest 1.65 tUSD8 (2
 0.35 tUSD8, HoldVault 0. Both receipts were checked against the indexer (`itemsHash` `0x6a5405…0cc8` and
 `0xcc5b70…9524`, the same as on the fork, because the items are the same).
 
+## Live site on Aevum testnet (2026-11-23)
+
+`https://cagar.sasateguh.com`, deployed with `deploy/deploy.sh` (ADR 0024) from commit `3244e01`. Image 1.42 GB.
+The deploy script's public checks passed on the first try: `/api/status` reported
+`{"rpc":"up","head":3913628,"indexedBlock":3913625,"indexer":"ok"}`; `/`, `/docs`, `/activity`, `/host`, `/agent`
+and `/stay/seri-pantai` answered 200; the stay page carried the pinned contract addresses; HTML came back gzip with
+`Cache-Control: no-store, no-transform` and `X-Robots-Tag: noindex, nofollow`; `/_next/static/` files kept
+`public, max-age=31536000, immutable`; `/sw.js` answered 404. The previous image is held for `--rollback`.
+
+The first deploy (`9308ddd`) passed the same checks but every hold button was disabled: the bundled app could not
+resolve the local deployments folder, and the lookup computed it before reading the pinned addresses, so pages
+received `"contracts":null`. Fixed in `0019738` with a regression test (`scripts/lib/deployment-lookup.test.ts`, red on the
+old code); the deploy script now fails when the stay page carries no addresses.
+
+Browser check of the public URL (Playwright, WebKit iPhone 13 and Chromium 320, the six pages above, scrolled to the
+bottom): `scrollWidth <= clientWidth` on all 12. With a page left open for 20 s on `/`, `/stay/seri-pantai` and
+`/activity`, WebKit logged no errors and no failed requests.
+
+Keeper on the live site: one demo guest hold through the page (1.00 tUSD8, 600 s):
+
+| Step | Tx hash | Block time (UTC) |
+|---|---|---|
+| Hold authorized (relayed) | `0x551aa8b4e86c326f19666b783268fc7eee15f2815457c066dae31991b4a7e29e` | 11:19:05 |
+| Hold expires | — | 11:29:05 |
+| `releaseExpired` sent by the keeper | `0xa1b0c64c584a21d603b57c1f02e47b77580d03603c24b10de0c1ca9cfab01b2c` | 11:29:56 |
+
+Released 51 s after expiry (keeper `intervalSeconds` 60); `/api/holds/<id>/state` then reported `closed`, released
+1.00, captured 0.
+
+Uptime monitor (`deploy/monitor.sh`, cron every 5 min, run once with `env -i PATH=/usr/bin:/bin`): with a copy pointed
+at a name that does not resolve and `MONITOR_FAILS=2`, it warned once after two failed checks and sent one recovery
+note; a keeper alert line written by `deploy/alert-file.sh` inside the container was forwarded once and not repeated.
+
 ## Cycle (a) on a local fork of Aevum testnet (2026-11-20)
 
 Real tUSD8 contract on `make fork` (chain 440050), contracts from `make deploy-fork`, then `make cycle-a NETWORK=fork`.
