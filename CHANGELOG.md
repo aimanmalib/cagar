@@ -9,6 +9,12 @@ capture, release and expire there.
 
 ## [Unreleased]
 
+### Link previews
+
+- Tab icon (`/favicon.ico`, `icon.png`), a 1200 × 630 share card, and `og:*` / `twitter:*` tags with an absolute
+  image URL taken from the request; images made by `brand/jana-aset.py` (ADR 0028).
+- `docs/AI_USAGE.md`: where AI wrote code, runs inside the product, and is not used.
+
 ### Demo film
 
 - `demo/video/`: source of the 79 s narrated demo film (engine method v2, ADR 0027): nine narration lines, scene and
