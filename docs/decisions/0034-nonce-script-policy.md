@@ -26,7 +26,8 @@ therefore costs no static rendering.
 - **Not matched**: `/api/*`, `/_next/static`, `/_next/image`, the icon files and router prefetches. They carry no HTML
   and keep the base policy from `next.config`.
 - **No `style-src` or `connect-src`.** Next and the fonts inline styles, and the checkout talks to the configured RPC,
-  the relayer and browser wallets; restricting those is a separate change with its own risk.
+  the relayer and browser wallets; restricting those is a separate change with its own risk. (`connect-src` was added
+  later by ADR 0035.)
 - **Browser wallets** are not affected: extension wallets inject their provider from the extension, which a page policy
   does not govern.
 

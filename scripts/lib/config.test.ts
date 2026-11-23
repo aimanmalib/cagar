@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { privateKeyToAccount } from "viem/accounts";
 import { encodeAbiParameters, keccak256, parseUnits } from "viem";
 import { signerFor } from "./accounts";
-import { loadConfig, scriptPolicyProblems, securityHeaderProblems, validateConfig, type CagarConfig } from "./config";
+import { connectPolicyProblems, loadConfig, scriptPolicyProblems, securityHeaderProblems, validateConfig, type CagarConfig } from "./config";
 import { authorizationNonce, holdIdOf, itemsHash } from "./holds";
 
 // Checks the SHAPE of config/cagar.json and the rules scripts rely on, never the owner's values.
@@ -65,6 +65,16 @@ describe("config/cagar.json", () => {
     expect(validateConfig(c).join()).toMatch(/must set frame-ancestors/);
     expect(securityHeaderProblems({ "Bad Name": "x", "X-Ok": "a\r\nSet-Cookie: y" }).join("\n")).toMatch(/not a header name[\s\S]*one-line/);
     expect(securityHeaderProblems(["x"]).join()).toMatch(/must be an object/);
+  });
+
+  it("limits pages to their own server and the RPC origins (ADR 0035)", () => {
+    const c = clone();
+    expect(connectPolicyProblems(c.web.connectPolicy)).toEqual([]);
+    c.web.connectPolicy = "connect-src 'self'";
+    expect(validateConfig(c).join()).toMatch(/must contain 'self' and \{rpc\}/);
+    for (const wide of ["*", "https:", "wss:"]) expect(connectPolicyProblems(`connect-src 'self' {rpc} ${wide}`).join()).toMatch(/any host/);
+    expect(connectPolicyProblems("connect-src 'self' {rpc}; img-src *").join()).toMatch(/one connect-src/);
+    expect(connectPolicyProblems(undefined).join()).toMatch(/one connect-src/);
   });
 
   it("requires a nonce script policy without inline or eval escape hatches (ADR 0034)", () => {

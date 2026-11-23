@@ -1,12 +1,16 @@
 import cagar from "@config/cagar.json";
 import { NextResponse, type NextRequest } from "next/server";
-import { newNonce, pagePolicy } from "./lib/csp";
+import { newNonce, pagePolicy, rpcOrigins } from "./lib/csp";
+import { networks, walletConnectProjectId } from "./lib/env";
 
 const CSP = "Content-Security-Policy";
 
+// The browser only calls this server and the RPC of the networks the build offers (ADR 0035).
+const RPC = walletConnectProjectId ? null : rpcOrigins(networks.map((n) => n.chain));
+
 /** Pages only: a fresh nonce script policy on the request (Next reads it) and on the answer (ADR 0034). */
 export function proxy(request: NextRequest): NextResponse {
-  const policy = pagePolicy(cagar.web, newNonce(), process.env.NODE_ENV === "development");
+  const policy = pagePolicy(cagar.web, newNonce(), process.env.NODE_ENV === "development", RPC);
   const headers = new Headers(request.headers);
   headers.set(CSP, policy);
   const response = NextResponse.next({ request: { headers } });

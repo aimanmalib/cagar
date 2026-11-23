@@ -118,6 +118,8 @@ export interface WebConfig {
   scriptPolicy: string;
   /** Appended to scriptPolicy under `next dev` only. */
   scriptPolicyDevExtra: string;
+  /** connect-src directive for pages; {rpc} becomes the offered networks' RPC origins (ADR 0035). */
+  connectPolicy: string;
 }
 
 /** Indexer polling (ADR 0009). All values are integers. */
@@ -302,7 +304,7 @@ function validateWorker(c: CagarConfig): string[] {
     if (typeof w[key] !== "string" || !/^https:\/\/\S+$/.test(w[key])) problems.push(`web.${key} must be an https URL`);
   }
   if (!c.merchants.some((x) => x.id === w.judgeListing)) problems.push("web.judgeListing must be a merchant id");
-  problems.push(...securityHeaderProblems(w.securityHeaders), ...scriptPolicyProblems(w.scriptPolicy, w.scriptPolicyDevExtra));
+  problems.push(...securityHeaderProblems(w.securityHeaders), ...scriptPolicyProblems(w.scriptPolicy, w.scriptPolicyDevExtra), ...connectPolicyProblems(w.connectPolicy));
   return problems;
 }
 
@@ -327,6 +329,15 @@ export function scriptPolicyProblems(policy: unknown, devExtra: unknown): string
   else if (!(policy as string).includes("'nonce-{nonce}'")) problems.push("web.scriptPolicy must contain 'nonce-{nonce}'");
   if (typeof policy === "string" && /'unsafe-(inline|eval)'/.test(policy)) problems.push("web.scriptPolicy must not allow unsafe-inline or unsafe-eval");
   if (!oneLine(devExtra)) problems.push("web.scriptPolicyDevExtra must be a one-line string without ;");
+  return problems;
+}
+
+/** One connect-src directive: the page's own origin plus the RPC origins, never any host (ADR 0035). */
+export function connectPolicyProblems(policy: unknown): string[] {
+  if (typeof policy !== "string" || /[\r\n;]/.test(policy) || !/^connect-src\s/.test(policy)) return ["web.connectPolicy must be one connect-src directive"];
+  const problems: string[] = [];
+  if (!/\s'self'(\s|$)/.test(policy) || !/\s\{rpc\}(\s|$)/.test(policy)) problems.push("web.connectPolicy must contain 'self' and {rpc}");
+  if (/(^|\s)(\*|https?:|wss?:|data:|blob:)(\s|$)/.test(policy)) problems.push("web.connectPolicy must not allow any host or a whole scheme");
   return problems;
 }
 

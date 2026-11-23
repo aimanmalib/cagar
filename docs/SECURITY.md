@@ -119,6 +119,8 @@ three demo merchants, so a visitor needs no wallet (PRD D7). Anyone can therefor
   `X-Frame-Options: DENY` (`web.securityHeaders`, ADR 0033), so the one-click demo buttons cannot be clickjacked.
 - pages run only scripts that carry the per-request nonce or that those scripts load (`script-src` with `'nonce-…'`
   and `'strict-dynamic'`, `web.scriptPolicy`, ADR 0034): markup injected into a page cannot start its own script.
+- pages can only send requests to their own server and to the RPC of the networks the build offers (`connect-src`,
+  `web.connectPolicy`, ADR 0035), so even a script that did run could not post page data to another host.
 - the server keys hold small testnet balances only. Captured demo funds are moved back to the demo guest by
   `scripts/recycle.ts` only when the guest runs low (PRD D17).
 

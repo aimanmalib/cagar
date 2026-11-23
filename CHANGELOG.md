@@ -17,6 +17,8 @@ capture, release and expire there.
 - Pages also carry `script-src 'self' 'nonce-…' 'strict-dynamic'` with a fresh nonce per request, set by `web/src/proxy.ts`
   from `web.scriptPolicy`; Next puts the nonce on its own inline scripts, so an injected inline script does not run.
   The deploy check fails without it (ADR 0034).
+- Pages also carry `connect-src 'self'` plus the RPC origins of the networks the build offers (`web.connectPolicy`), so
+  a page can send data only to this server and the chain's RPC. The deploy check fails without it (ADR 0035).
 
 ### Slide deck
 

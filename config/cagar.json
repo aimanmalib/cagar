@@ -174,7 +174,7 @@
     "perIpPerMinute": 20
   },
   "web": {
-    "$comment": "Web app (ADR 0011). judgeListing = the stay the judge path on / opens; repoUrl = where the source link points; sdkUrl = where the home page's SDK link points (ADR 0032). statusPollSeconds = how often the RPC banner asks /api/status; rpcTimeoutMs = how long the server waits for eth_blockNumber before calling the RPC down; indexerLagBlocks = how far the indexer may trail the chain head before the banner says activity is behind. activityPollSeconds = how often / refreshes the live counts. txPollSeconds = how often the checkout asks whether the hold transaction is mined; receiptPollSeconds = how often the receipt page reads the hold again (ADR 0012). hostPollSeconds = how often the host board reads open holds (ADR 0013). securityHeaders = response headers on every page and API answer (ADR 0033): the Content-Security-Policy must keep frame-ancestors so no other site can frame the checkout or host board. scriptPolicy = the script-src directive added to every page's policy with a fresh nonce per request in place of {nonce} (ADR 0034); scriptPolicyDevExtra is appended only under next dev, which needs eval.",
+    "$comment": "Web app (ADR 0011). judgeListing = the stay the judge path on / opens; repoUrl = where the source link points; sdkUrl = where the home page's SDK link points (ADR 0032). statusPollSeconds = how often the RPC banner asks /api/status; rpcTimeoutMs = how long the server waits for eth_blockNumber before calling the RPC down; indexerLagBlocks = how far the indexer may trail the chain head before the banner says activity is behind. activityPollSeconds = how often / refreshes the live counts. txPollSeconds = how often the checkout asks whether the hold transaction is mined; receiptPollSeconds = how often the receipt page reads the hold again (ADR 0012). hostPollSeconds = how often the host board reads open holds (ADR 0013). securityHeaders = response headers on every page and API answer (ADR 0033): the Content-Security-Policy must keep frame-ancestors so no other site can frame the checkout or host board. scriptPolicy = the script-src directive added to every page's policy with a fresh nonce per request in place of {nonce} (ADR 0034); scriptPolicyDevExtra is appended only under next dev, which needs eval. connectPolicy = the connect-src directive added to every page's policy (ADR 0035); {rpc} becomes the origins of the RPC URLs of the networks the build offers (NEXT_PUBLIC_NETWORKS). With a WalletConnect project id the pages send no connect-src, because the WalletConnect relay hosts are not pinned here.",
     "judgeListing": "seri-pantai",
     "repoUrl": "https://github.com/aimanmalib/cagar",
     "sdkUrl": "https://github.com/aimanmalib/cagar/tree/main/packages/cagar-sdk",
@@ -191,7 +191,8 @@
       "Permissions-Policy": "camera=(), microphone=(), geolocation=(), payment=(), usb=()"
     },
     "scriptPolicy": "script-src 'self' 'nonce-{nonce}' 'strict-dynamic'",
-    "scriptPolicyDevExtra": "'unsafe-eval'"
+    "scriptPolicyDevExtra": "'unsafe-eval'",
+    "connectPolicy": "connect-src 'self' {rpc}"
   },
   "host": {
     "$comment": "Host board /host (ADR 0013). The server signs capture and release with the capture key of each merchant marked demo; capture lines come from captureItems only. perIpPerMinute = capture and release requests per visitor per minute. The board reads open holds every web.hostPollSeconds.",

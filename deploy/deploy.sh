@@ -43,6 +43,8 @@ verify() {
   ! grep -q '^x-powered-by: ' <<<"$hdr" || { echo "FAIL X-Powered-By is still sent"; bad=1; }
   # Pages add a nonce script policy from config web.scriptPolicy (ADR 0034).
   grep -q "^content-security-policy: .*script-src .*'nonce-" <<<"$hdr" || { echo "FAIL pages have no nonce script-src"; bad=1; }
+  # ... and a connect-src with the Aevum RPC from config web.connectPolicy (ADR 0035).
+  grep -q "^content-security-policy: .*connect-src 'self' https://" <<<"$hdr" || { echo "FAIL pages have no connect-src with the RPC"; bad=1; }
   # The page carries the public config: pinned addresses that fail to load leave every button disabled.
   curl -s -m 30 "$URL/stay/$(listing)" | grep '\\"contracts\\":{' >/dev/null || { echo "FAIL the page has no contract addresses"; bad=1; }
   code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL/sw.js" || true)
