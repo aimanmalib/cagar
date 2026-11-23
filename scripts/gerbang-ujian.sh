@@ -24,6 +24,9 @@ SOLC_BUILD=solc-linux-amd64-v0.8.24+commit.e11b9ed9
 SOLC_SHA256=fb03a29a517452b9f12bcf459ef37d0a543765bb3bbc911e70a87d6a37c30d5f
 AEVUM_RPC=${AEVUM_RPC:-https://rpc-test.qday.info}
 AEVUM_CHAIN_ID=44005
+# Fork-suite runs allowed when every failure is an RPC transport error, and the pause between them (ADR 0036).
+FORK_ATTEMPTS=3
+FORK_RETRY_WAIT=15
 # Line and statement coverage every core contract must keep (ADR 0005).
 COVERAGE_MIN=95
 COVERAGE_CORE=(src/HoldVault.sol src/MandateBook.sol src/MerchantRegistry.sol)
@@ -81,10 +84,30 @@ ensure_tools() {
 # forge_counted <label> <max skipped> <forge test args…>: run forge test, then require ≥ 1 passed test,
 # 0 failed and at most <max skipped> skipped, read from forge's final summary line.
 forge_counted() {
-  local label=$1 max_skip=$2 log summary passed failed skipped
+  local label=$1 max_skip=$2
   shift 2
-  log="$LOG_DIR/$label.log"
-  (cd contracts && forge test "$@") 2>&1 | tee "$log"
+  (cd contracts && forge test "$@") 2>&1 | tee "$LOG_DIR/$label.log"
+  forge_summary "$label" "$max_skip" "$LOG_DIR/$label.log"
+}
+
+# fork_counted <forge test args…>: the fork suite reads chain state from the public Aevum RPC, which sometimes
+# resets a connection mid-run. A run where every failing test failed on such a transport error is retried, up to
+# FORK_ATTEMPTS runs; any failure on a test's own assertion fails the gate at once (ADR 0036).
+fork_counted() {
+  local log="$LOG_DIR/fork.log" attempt=1
+  until (cd contracts && forge test "$@") 2>&1 | tee "$log"; do
+    scripts/fork-rpc-flake.sh "$log" || fail "fork: a test failed on its own assertion, not on the RPC"
+    [ "$attempt" -lt "$FORK_ATTEMPTS" ] || fail "fork: the Aevum RPC dropped requests on all $FORK_ATTEMPTS runs"
+    echo "fork: run $attempt failed only on RPC transport errors; retrying in ${FORK_RETRY_WAIT}s"
+    attempt=$((attempt + 1))
+    sleep "$FORK_RETRY_WAIT"
+  done
+  forge_summary fork 0 "$log"
+}
+
+# forge_summary <label> <max skipped> <log>: check forge's final summary line in <log>.
+forge_summary() {
+  local label=$1 max_skip=$2 log=$3 summary passed failed skipped
   summary=$(grep -E '^Ran [0-9]+ test suites?' "$log" | tail -n 1 || true)
   [ -n "$summary" ] || fail "$label: no forge summary line (did any test run?)"
   passed=$(sed -nE 's/.*: ([0-9]+) tests passed.*/\1/p' <<<"$summary")
@@ -188,7 +211,7 @@ step coverage;  coverage_check
 step gas;       make snapshot-check
 step fork
 if rpc_ok; then
-  forge_counted fork 0 --match-path 'test/fork/*' --fork-url "$AEVUM_RPC"
+  fork_counted --match-path 'test/fork/*' --fork-url "$AEVUM_RPC"
 else
   echo "fork: SKIPPED — $AEVUM_RPC unreachable or wrong chain id (allowed skip, ADR 0001)"
 fi
