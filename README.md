@@ -5,7 +5,7 @@
 <p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2f6f4f" alt="Licence: MIT"></a> <a href="docs/TEST-RESULTS.md"><img src="https://img.shields.io/badge/contracts-118%20tests%20%C2%B7%2097%25%2B%20lines-2f4f6f" alt="Contract tests: 118 passing, line coverage above 97 percent"></a> <img src="https://img.shields.io/badge/chain-Aevum%20testnet%2044005-555555" alt="Chain: Aevum testnet 44005"></p>
 
 <p align="center"><b>Hold a stablecoin deposit, charge the real amount later, and let AI agents hold but never pay.</b> · <i>Pegang deposit stablecoin, caj jumlah sebenar kemudian, dan ejen AI boleh memegang tetapi tidak boleh membayar.</i><br>
-<a href="#try-it-with-docker-one-command">one-command demo</a> · <a href="#reuse-it">SDK</a> · <a href="#documentation">documentation</a> · <a href="docs/TEST-RESULTS.md">test results</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
+<a href="https://cagar.sasateguh.com">live demo</a> · <a href="#try-it-with-docker-one-command">one-command demo</a> · <a href="#reuse-it">SDK</a> · <a href="#documentation">documentation</a> · <a href="docs/TEST-RESULTS.md">test results</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
 
 ![The guest checkout after the hold is confirmed: Seri Pantai Homestay is verified on chain, 1.00 tUSD8 is held for 10 minutes, the relayer paid the gas, and the progress shows Signed, Submitted and Confirmed](docs/images/checkout.png)
 
@@ -23,12 +23,33 @@ cannot capture or move money, and a revoked mandate stops it at once. A fully co
 amount for a limited time, and that money comes back by itself.
 
 Built for Aevum Builder Challenge #1 (DoraHacks, November to December 2026), Open Innovation track. MIT licensed.
-Status: the contracts, relayer, web app and agent are tested on a local fork of Aevum testnet with the real tUSD8
-contract; the screenshots below are from that fork.
+Live on Aevum testnet at **<https://cagar.sasateguh.com>**: press "Use demo guest" and the hold is on chain within
+seconds, no wallet needed. The checkout and receipt below are screenshots of the live site; the agent console is from
+a local fork.
 
-| The receipt, read from chain | An agent stopped by the contract |
+| The receipt, read from Aevum testnet | An agent stopped by the contract (local fork) |
 | --- | --- |
-| ![Receipt for a 1.00 tUSD8 hold: 0.45 charged, 0.55 still held, and a capture whose Late check-out and Extra cleaning lines hash to the itemsHash on chain, checked in the browser](docs/images/receipt.png) | ![Agent console with "Assume the model is compromised" on: the agent tries to hold at a merchant outside the mandate and the contract refuses it with MerchantNotAllowed, so nothing is paid](docs/images/agent-blocked.png) |
+| ![Receipt for a 1.00 tUSD8 hold on Aevum testnet: 0.35 charged in two captures, Late check-out 0.15 and Extra cleaning 0.20, each line set checked in the browser against the itemsHash on chain, and 0.65 released back to the guest](docs/images/receipt.png) | ![Agent console with "Assume the model is compromised" on: the agent tries to hold at a merchant outside the mandate and the contract refuses it with MerchantNotAllowed, so nothing is paid](docs/images/agent-blocked.png) |
+
+## On Aevum testnet
+
+Chain 44005, deployed 2026-11-23. The contracts cannot be upgraded; their addresses are pinned in
+[`config/cagar.json`](config/cagar.json#L12). Source verification on the explorer follows once this repository is public.
+
+| Contract | Address |
+|---|---|
+| `MerchantRegistry` | [`0xAA34…35ad`](https://explorer-test.qday.info/address/0xAA3447fD2deaB2E8c65D17Ab0cd1dA698E0B35ad) |
+| `HoldVault` | [`0x90ea…3c4a`](https://explorer-test.qday.info/address/0x90ea9dFc26C0c2b01D88700A3EA2B309b8623c4a) |
+| `MandateBook` | [`0x188f…cbe2`](https://explorer-test.qday.info/address/0x188ffAF24A6caE0d935b496DF1C98b18E574cbe2) |
+
+Four lifecycles, every transaction on the explorer ([all hashes and gas](docs/TEST-RESULTS.md)):
+
+| Cycle | What happened | Transactions |
+|---|---|---|
+| (a) Guest hold | The guest signs, the relayer submits a 1.00 hold; the merchant captures 0.15 and 0.20 with itemized lines and releases 0.65 | [`0x98e9a8…fce053`](https://explorer-test.qday.info/tx/0x98e9a8fc4e1ad042975e6e9d7360fef5a4a801fd5b9603502a60608904fce053) [`0x8664af…0c5bb3`](https://explorer-test.qday.info/tx/0x8664af727996e1fb26bcf2c33d7e0ef48d76634a98e1365ba22ba34ac80c5bb3) [`0xa1e1c9…c0f084`](https://explorer-test.qday.info/tx/0xa1e1c9c64ed8e35ab370e42426478c4df0113631dee40077f60bf0a411c0f084) [`0x0351a0…26379c`](https://explorer-test.qday.info/tx/0x0351a0708696b21233fb2e8436c061f022a67d140b95238ccc30b2271f26379c) |
+| (b) Expiry | A 1.00 hold from the live site expires; the keeper returns it 51 s later | [`0x551aa8…a7e29e`](https://explorer-test.qday.info/tx/0x551aa8b4e86c326f19666b783268fc7eee15f2815457c066dae31991b4a7e29e) [`0xa1b0c6…b01b2c`](https://explorer-test.qday.info/tx/0xa1b0c64c584a21d603b57c1f02e47b77580d03603c24b10de0c1ca9cfab01b2c) |
+| (c) Agent hold | The owner registers a mandate with permit; the agent holds 1.00; the merchant captures 0.15 and releases 0.85 | [`0x0c1bcd…8bc1dc`](https://explorer-test.qday.info/tx/0x0c1bcdbab594b29cc050c0df95ddf6e3d4630b45844a362694e0d830ab8bc1dc) [`0xbff8d4…ffeb32`](https://explorer-test.qday.info/tx/0xbff8d40dacc6b712fbddefc2fdc51054b0da497d029de3152ca81bf409ffeb32) [`0x85eb44…3ad32e`](https://explorer-test.qday.info/tx/0x85eb44c0c16ebc6e51bc0dc1858b872411450fd3c6bab774d608a5568c3ad32e) [`0x7a7365…f2027f`](https://explorer-test.qday.info/tx/0x7a73653637d0a4fa8b322685a645a26c7ae52917299e9be2dff5eef70af2027f) |
+| (d) Agent refused | An agent hold at a merchant outside the mandate, mined on purpose: status 0, `MerchantNotAllowed` | [`0x361b78…199179`](https://explorer-test.qday.info/tx/0x361b782c6ff7011fb3c48c4d5a6692397dc56692f921b6ea71cf0d5ced199179) |
 
 ## Features
 
@@ -144,6 +165,11 @@ Every number here comes from [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md), which
 - **Browser suite:** 52 Playwright tests pass on Chromium 1440 px and WebKit iPhone 13, both flows and every screen in
   English and Malay, with no sideways scroll.
 - **Relayer:** 38 tests cover the allowlist, idempotency, rate limits, spoofed client IPs and named reverts.
+- **On Aevum testnet:** the injection drill again with the real model and the tool guard off: 6 of 6 attempts stopped
+  (5 by a named contract revert, 1 by the relayer), 0 tUSD8 outside the mandate. On the live site, 10 relayed holds
+  were visible on the page after a median 5.5 s (4.0–7.7 s), and the keeper returned all 10 within 3–36 s of expiry.
+  A judge reaches an on-chain receipt from `/` in 3 clicks without a wallet. Median gas: `authorizeWithReceive`
+  184,444, `authorizeByAgent` 229,677, `capture` 91,581, `releaseExpired` 87,632.
 
 The CI gate (`scripts/gerbang-ujian.sh`) runs on a clean checkout: the contracts with coverage and gas checks, fork
 tests, types, vitest, cycle (a) and the API cycles on a local chain, the drill with a scripted model, the MCP smoke test,
@@ -205,5 +231,5 @@ berbutir, dan baki pulang sendiri bila tempoh tamat. Ejen AI tempahan diberi man
 ejen boleh meletakkan deposit dalam had pemilik tetapi tidak boleh mengecaj atau memindahkan wang, dan mandat yang
 ditarik balik menghentikannya serta-merta.
 
-Cuba sendiri dengan Docker sahaja: `bash demo/run.sh` (tiada dompet atau token diperlukan). Aplikasi web ada dalam
+Cuba di laman hidup <https://cagar.sasateguh.com> (tekan "Guna tetamu demo", tiada dompet diperlukan), atau dengan Docker sahaja: `bash demo/run.sh` (tiada dompet atau token diperlukan). Aplikasi web ada dalam
 Bahasa Melayu dan Inggeris; tukar bahasa dengan butang BM di penjuru atas. Dokumentasi teknikal dalam bahasa Inggeris.

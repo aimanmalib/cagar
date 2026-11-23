@@ -170,6 +170,13 @@ Uptime monitor (`deploy/monitor.sh`, cron every 5 min, run once with `env -i PAT
 at a name that does not resolve and `MONITOR_FAILS=2`, it warned once after two failed checks and sent one recovery
 note; a keeper alert line written by `deploy/alert-file.sh` inside the container was forwarded once and not repeated.
 
+README screenshots (`node tools/readme-shots.mjs --base https://cagar.sasateguh.com --out docs/images --checkout
+seri-pantai --receipt <cycle (a) hold>`, Chromium 1440 px): the receipt of cycle (a) only reads the chain, and both
+capture line sets showed as verified against their `itemsHash`. The checkout image took one demo guest hold through the
+page (1.00 tUSD8, 600 s): hold `0x9cd1506e4be720694335e855aabd356f94ad7193d0a88b2f45bca7d41b4a8b4f`, authorized in tx
+`0xec28b58bcc2b6dd3aa0c8c81416c8c24168360c32f44af8af8a281544b505ab8` (block 3923567), returned by the keeper in tx
+`0xa49efcb36a851573bb22dd515e4c09f822fc08bf64aad1e237ac2aaa933ee133` (block 3924215), 56 s after expiry.
+
 ## Agent cycles and the injection drill on Aevum testnet (2026-11-23)
 
 ADR 0025. Same chain, contracts and model as above (`claude-haiku-5-5`, effort `low`, `config/agent-system.md`); the

@@ -57,6 +57,10 @@ capture, release and expire there.
 
 ### Tooling and docs
 
+- README "On Aevum testnet": the pinned contract addresses and the transactions of cycles (a)–(d) linked to the
+  explorer, the live site URL, and checkout and receipt screenshots taken from the live site by
+  `tools/readme-shots.mjs`; `scripts/lib/readme-aevum.test.ts` fails when a linked address is not the pinned one or a
+  linked transaction is not in the test results.
 - PRD H1–H7 measured and summarised in `docs/TEST-RESULTS.md`: `scripts/gas-aevum.ts` (gas per function from the
   contracts' logs on Aevum), `scripts/measure-live.ts` (10 relayed holds on the live site: time until shown, keeper
   release after expiry) and `tools/judge-path.mjs` (clicks to the receipt in a real browser) (ADR 0026).
