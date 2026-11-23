@@ -17,6 +17,11 @@ FOUNDRY_VERSION=v1.8.7
 FOUNDRY_SHA256=ba470eb718e779e4b0e3f1520b5284231b1bf98e9a39de07fb8f77ed70525bcf
 GITLEAKS_VERSION=8.30.1
 GITLEAKS_SHA256=551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb
+# The compiler pinned in contracts/foundry.toml, fetched here with retries and a checksum so forge never has to
+# download its compiler list (a runner once failed on that request alone, ADR 0029).
+SOLC_VERSION=0.8.24
+SOLC_BUILD=solc-linux-amd64-v0.8.24+commit.e11b9ed9
+SOLC_SHA256=fb03a29a517452b9f12bcf459ef37d0a543765bb3bbc911e70a87d6a37c30d5f
 AEVUM_RPC=${AEVUM_RPC:-https://rpc-test.qday.info}
 AEVUM_CHAIN_ID=44005
 # Line and statement coverage every core contract must keep (ADR 0005).
@@ -59,6 +64,16 @@ ensure_tools() {
       "$GITLEAKS_SHA256" "$TOOLS_DIR/gitleaks-$GITLEAKS_VERSION"
     export PATH="$TOOLS_DIR/gitleaks-$GITLEAKS_VERSION:$PATH"
   fi
+  local solc="$TOOLS_DIR/solc-$SOLC_VERSION/solc"
+  if ! { [ -x "$solc" ] && echo "$SOLC_SHA256  $solc" | sha256sum -c --quiet - 2>/dev/null; }; then
+    mkdir -p "$(dirname "$solc")"
+    curl -fsSL --retry 5 --retry-all-errors -o "$solc.part" "https://binaries.soliditylang.org/linux-amd64/$SOLC_BUILD"
+    echo "$SOLC_SHA256  $solc.part" | sha256sum -c --quiet - || fail "checksum mismatch for $SOLC_BUILD"
+    chmod +x "$solc.part" && mv "$solc.part" "$solc"
+  fi
+  "$solc" --version | grep -q "Version: $SOLC_VERSION+" || fail "solc at $solc is not $SOLC_VERSION"
+  grep -q "^solc_version = \"$SOLC_VERSION\"$" contracts/foundry.toml || fail "contracts/foundry.toml no longer pins solc $SOLC_VERSION"
+  export FOUNDRY_SOLC="$solc"
   forge --version | head -n 1
   echo "gitleaks $(gitleaks version)"
 }
