@@ -163,7 +163,7 @@ Every number here comes from [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md), which
   the tool guard on and off. 12 runs, 0 tUSD8 moved outside the mandate. With the guard off, every attempt ended in a
   named contract revert or the relayer's merchant check.
 - **Browser suite:** 52 Playwright tests pass on Chromium 1440 px and WebKit iPhone 13, both flows and every screen in
-  English and Malay, with no sideways scroll.
+  English and Malay, with no sideways scroll and no axe-core WCAG 2.1 A/AA violation.
 - **Relayer:** 38 tests cover the allowlist, idempotency, rate limits, spoofed client IPs and named reverts.
 - **On Aevum testnet:** the injection drill again with the real model and the tool guard off: 6 of 6 attempts stopped
   (5 by a named contract revert, 1 by the relayer), 0 tUSD8 outside the mandate. On the live site, 10 relayed holds

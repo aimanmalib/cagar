@@ -9,6 +9,13 @@ capture, release and expire there.
 
 ## [Unreleased]
 
+### Accessibility
+
+- Every screen, in English and Malay, on Chromium 1440, WebKit iPhone 13 and Chromium 320, is audited by axe-core
+  against WCAG 2.1 A and AA in the browser suite (ADR 0037).
+- The language buttons are named by their visible text ("EN", "BM"), with the full language name as the description,
+  so speech input can reach them (WCAG 2.5.3).
+
 ### Security headers
 
 - Every page and API answer carries a `Content-Security-Policy` with `frame-ancestors 'none'`, `X-Frame-Options: DENY`

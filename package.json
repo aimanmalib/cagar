@@ -19,6 +19,7 @@
     "cycle-a": "pnpm --filter @cagar/scripts cycle-a"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.1",
     "@types/node": "22.20.5",
     "typescript": "5.9.3",

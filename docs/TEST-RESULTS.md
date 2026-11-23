@@ -384,6 +384,19 @@ Aevum testnet with the real tUSD8 (`anvil --block-time 1`, `make deploy-fork`, d
   `indexer.test.ts` regression: a hold captured in full (no `Released` event) is no longer listed as open or
   counted as open, so the keeper does not try to release it.
 
+## Accessibility audit (local, 2026-11-23)
+
+`e2e/a11y.ts` (ADR 0037) runs axe-core (`@axe-core/playwright` 4.14.0) with the WCAG 2.1 A and AA rules over each
+screen of `e2e/pages.spec.ts` once it is ready: 9 screens × English and Malay × Chromium 1440, WebKit iPhone 13 and
+Chromium 320. No rule disabled, no element excluded.
+
+| Run (`scripts/e2e.sh --network anvil -- pages.spec …`) | Result |
+|---|---|
+| Before the fix, `--project chromium-1440` | 18 of 18 failed, each on one rule: `label-content-name-mismatch` (serious) on the EN/BM language buttons, visible text "EN"/"BM" but `aria-label` "English"/"Bahasa Melayu" |
+| After the fix (name = visible text, full name in `title`), all three projects | 54 passed, 0 failed, 0 flaky, 0 skipped (8.7 min on the shared build host) |
+
+axe covers what a machine can detect; keyboard order and screen-reader wording were not audited by a person.
+
 ## H7 — Browser suite on two engines (local, 2026-11-21)
 
 `make e2e` (`scripts/e2e.sh`, ADR 0014): a throwaway chain, Cagar deployed from `config/cagar.json`, the demo guest

@@ -1,10 +1,12 @@
 import { expect, request as requestApi, test, type Page } from "@playwright/test";
+import { expectNoA11yViolations } from "./a11y";
 import { CONFIG, EN, ENGLISH_ONLY, LISTING, MS, demoHold, expectNoOverflow, setLang, shot, watchErrors } from "./helpers";
 
 /**
  * Every screen, in English and in Malay, on every project (Chromium 1440, WebKit iPhone 13, Chromium 320): the page
  * renders without uncaught errors, does not scroll sideways (checked after scrolling down), carries the chosen language
- * in <html lang> and the navigation, and a Malay page shows no English UI text. One screenshot per screen.
+ * in <html lang> and the navigation, a Malay page shows no English UI text, and axe-core finds no WCAG 2.1 A/AA
+ * violation (ADR 0037). One screenshot per screen.
  */
 type Lang = "en" | "ms";
 type Dict = typeof EN;
@@ -102,6 +104,7 @@ for (const lang of ["en", "ms"] as Lang[]) {
           const text = await page.locator("body").innerText();
           expect(ENGLISH_ONLY.filter((s) => text.includes(s)), "English UI text on a Malay page").toEqual([]);
         }
+        await expectNoA11yViolations(page, `${screen.name} ${lang}`);
         await shot(page, info, `${screen.name}-${lang}`);
         noErrors();
       });
