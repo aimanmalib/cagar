@@ -256,6 +256,18 @@
     "requestSeconds": 300,
     "receiptTimeoutSeconds": 120
     },
+  "measure": {
+    "$comment": "PRD §2 measurements on the live site (ADR 0026), read by scripts/measure-live.ts. Each of `runs` holds is signed by the demo guest (one signature, no gas), sent to baseUrl's relayer every spacingSeconds, and timed until /api/holds/<id> shows it (H5); each lasts holdSeconds and the site's keeper must release it (H6). amount is small so several holds can be open at once; every hold returns to the guest in full. pollMs = how often the script asks; the timeouts end a run as failed.",
+    "baseUrl": "https://cagar.sasateguh.com",
+    "merchant": "seri-pantai",
+    "runs": 10,
+    "amount": "0.10",
+    "holdSeconds": 120,
+    "spacingSeconds": 30,
+    "pollMs": 500,
+    "visibleTimeoutSeconds": 120,
+    "releaseTimeoutSeconds": 300
+  },
   "demoRun": {
     "$comment": "One-command local demo, demo/run.sh (ADR 0019). The container serves one person on a private fork of Aevum testnet, so these overrides lift the per-visitor limits there; each key is a dotted path into this file and must exist. The live site never reads this block. readySeconds = how long run.sh waits for the app and its indexer; firstPort = where run.sh starts looking for a free port; chainPort = the fork's RPC port (the browser wallet network 'Local fork' expects it).",
     "readySeconds": 420,
