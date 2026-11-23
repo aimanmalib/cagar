@@ -9,7 +9,14 @@
       "tusd8": "0x456569838f1d43009A91ebA4263147Afd7233483",
       "local": false,
       "addressSet": "aevum",
-      "contracts": null
+      "contracts": {
+        "chainId": 44005,
+        "startBlock": 3908985,
+        "tusd8": "0x456569838f1d43009A91ebA4263147Afd7233483",
+        "merchantRegistry": "0xAA3447fD2deaB2E8c65D17Ab0cd1dA698E0B35ad",
+        "holdVault": "0x90ea9dFc26C0c2b01D88700A3EA2B309b8623c4a",
+        "mandateBook": "0x188ffAF24A6caE0d935b496DF1C98b18E574cbe2"
+      }
     },
     "fork": {
       "chainId": 440050,

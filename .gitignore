@@ -12,6 +12,9 @@ contracts/out/
 contracts/cache/
 contracts/broadcast/*/31337/
 contracts/broadcast/*/440050/
+# Aevum testnet: keep run-latest.json (the public deploy record), not the timestamped copies or lock files.
+contracts/broadcast/*/44005/run-[0-9]*.json
+contracts/broadcast/*/44005/*.lock
 lcov.info
 
 # Local state, secrets, notes (never committed: the repository becomes public)
