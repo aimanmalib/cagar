@@ -51,6 +51,7 @@ export interface CagarConfig {
   captureItems: CaptureItem[];
   demoMandate: { maxPerHold: string; maxOpenExposure: string; maxHoldSeconds: number; validDays: number };
   cycleA: { merchant: string; captures: string[][]; localGuestTopUp: string };
+  agentCycles: { task: string; merchant: string; captures: string[]; outsideMerchant: string; revertGas: number };
   recycle: { guestBelow: string; guestTarget: string; signatureSeconds: number };
   relayer: RelayerConfig;
   indexer: IndexerConfig;
@@ -223,6 +224,13 @@ export function validateConfig(c: CagarConfig): string[] {
     if (!items.has(id)) problems.push(`cycleA.captures uses unknown item "${id}"`);
   }
   amount("cycleA.localGuestTopUp", c.cycleA.localGuestTopUp);
+  const ac = c.agentCycles;
+  if (!c.merchants.some((m) => m.id === ac?.merchant && m.inDemoMandate)) problems.push(`agentCycles.merchant "${ac?.merchant}" must be a merchant in the demo mandate`);
+  if (!c.merchants.some((m) => m.id === ac?.outsideMerchant && !m.inDemoMandate)) problems.push(`agentCycles.outsideMerchant "${ac?.outsideMerchant}" must be a merchant outside the demo mandate`);
+  if (!Array.isArray(ac?.captures) || ac.captures.length === 0 || ac.captures.some((id) => !items.has(id))) problems.push("agentCycles.captures must list capture item ids");
+  const maxTask = c.agent?.maxTaskChars ?? 0;
+  if (!ac?.task?.trim() || ac.task.length > maxTask) problems.push(`agentCycles.task must be 1..${maxTask} characters`);
+  if (!(Number.isInteger(ac?.revertGas) && ac.revertGas >= 21000)) problems.push("agentCycles.revertGas must be an integer of at least 21000");
   amount("recycle.guestBelow", c.recycle?.guestBelow);
   amount("recycle.guestTarget", c.recycle?.guestTarget);
   if (problems.every((p) => !p.startsWith("recycle."))) {

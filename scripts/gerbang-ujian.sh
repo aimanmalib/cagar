@@ -137,6 +137,11 @@ cycle_local() {
   pnpm --filter @cagar/server drill --network anvil --llm scripted --rpc "$rpc" \
     --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/drill.json" >/dev/null || fail "injection drill on anvil"
   grep -q '"ok": true' "$LOG_DIR/drill.json" || fail "injection drill did not report ok"
+  # Agent cycles (c) and (d) with the scripted model: mandate → agent hold → capture → release, then a hold request for
+  # a merchant outside the mandate mined on purpose and reverted with MerchantNotAllowed (ADR 0025).
+  pnpm --filter @cagar/server agent-cycles --network anvil --llm scripted --rpc "$rpc" \
+    --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/agent-cycles.json" >/dev/null || fail "agent cycles on anvil"
+  grep -q '"ok": true' "$LOG_DIR/agent-cycles.json" || fail "agent cycles did not report ok"
   # Cycles (a) and (b) through the HTTP API with the SDK as the only client: 402 quote, gasless hold, X-Cagar-Hold
   # booking, receipts checked against the indexer, expiry released by the keeper (ADR 0010).
   pnpm --filter @cagar/scripts cycle-api a b --network anvil --rpc "$rpc" \

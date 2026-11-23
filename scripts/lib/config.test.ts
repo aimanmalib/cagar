@@ -89,6 +89,15 @@ describe("config/cagar.json", () => {
     expect(validateConfig(c).join()).toMatch(/unknown item/);
   });
 
+  it("rejects agent cycles that swap the merchant inside and outside the mandate", () => {
+    const c = clone();
+    [c.agentCycles.merchant, c.agentCycles.outsideMerchant] = [c.agentCycles.outsideMerchant, c.agentCycles.merchant];
+    c.agentCycles.captures = ["no-such-item"];
+    c.agentCycles.revertGas = 100.5;
+    const problems = validateConfig(c).join();
+    for (const re of [/agentCycles.merchant/, /agentCycles.outsideMerchant/, /agentCycles.captures/, /agentCycles.revertGas/]) expect(problems).toMatch(re);
+  });
+
   it("rejects duplicate merchant ids and non-checksummed addresses", () => {
     const c = clone();
     c.merchants.push(structuredClone(c.merchants[0]!));

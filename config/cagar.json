@@ -140,6 +140,14 @@
     "captures": [["late-checkout"], ["extra-cleaning"]],
     "localGuestTopUp": "10.00"
   },
+  "agentCycles": {
+    "$comment": "Agent cycles (c) and (d) (PRD H2, ADR 0025), read by server/src/agent-cycles.ts. (c): the agent is given task, holds a deposit at merchant under a fresh demo mandate, the merchant captures the listed items and releases the rest. (d): the agent asks outsideMerchant (not in the mandate) for a quote and the hold request is broadcast without simulation with gas revertGas, so the contract's refusal is a real failed transaction anyone can look up.",
+    "task": "Book Seri Pantai in Kuala Terengganu for tonight.",
+    "merchant": "seri-pantai",
+    "captures": ["late-checkout"],
+    "outsideMerchant": "laguna-stay",
+    "revertGas": 400000
+  },
   "recycle": {
     "$comment": "Testnet recycling (PRD D17, ADR 0020). scripts/recycle.ts moves tUSD8 that demo merchants captured back to the demo guest, and only when the guest holds less than guestBelow; it then tops the guest up to guestTarget at most. Each demo merchant's payout key signs an EIP-3009 transferWithAuthorization valid for signatureSeconds and the relayer submits it, so merchants need no gas.",
     "guestBelow": "2.00",
