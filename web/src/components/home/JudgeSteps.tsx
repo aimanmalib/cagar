@@ -1,7 +1,14 @@
 "use client";
 
 import Link from "next/link";
+import type { StaticImageData } from "next/image";
 import { useApp } from "@/lib/app-context";
+import agentShot from "./shots/agent.webp";
+import guestShot from "./shots/guest.webp";
+import hostShot from "./shots/host.webp";
+
+/** A crop of the real screen each step leads to (tools/step-shots.py); static imports give hashed URLs. */
+const SHOTS: Record<string, StaticImageData> = { guest: guestShot, host: hostShot, agent: agentShot };
 
 /** The three judge-path steps, in the order they depend on each other. */
 export function JudgeSteps() {
@@ -15,14 +22,23 @@ export function JudgeSteps() {
       title: t("home.steps.guest.title"),
       body: t("home.steps.guest.body", { amount: guestHold.amount, symbol: token.symbol, merchant: merchant.displayName }),
       cta: t("home.steps.guest.cta"),
+      shot: t("home.steps.guest.shot"),
     },
-    { id: "host", href: "/host", title: t("home.steps.host.title"), body: t("home.steps.host.body"), cta: t("home.steps.host.cta") },
+    {
+      id: "host",
+      href: "/host",
+      title: t("home.steps.host.title"),
+      body: t("home.steps.host.body"),
+      cta: t("home.steps.host.cta"),
+      shot: t("home.steps.host.shot"),
+    },
     {
       id: "agent",
       href: "/agent",
       title: t("home.steps.agent.title"),
       body: t("home.steps.agent.body", { maxPerHold: demoMandate.maxPerHold, symbol: token.symbol }),
       cta: t("home.steps.agent.cta"),
+      shot: t("home.steps.agent.shot"),
     },
   ];
   return (
@@ -44,6 +60,15 @@ export function JudgeSteps() {
             <Link className="btn" href={s.href} prefetch={false}>
               {s.cta}
             </Link>
+            <img
+              className="step-shot"
+              src={SHOTS[s.id].src}
+              width={SHOTS[s.id].width}
+              height={SHOTS[s.id].height}
+              alt={s.shot}
+              loading="lazy"
+              decoding="async"
+            />
           </li>
         ))}
       </ol>

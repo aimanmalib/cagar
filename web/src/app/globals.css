@@ -155,14 +155,18 @@ main.narrow { max-width: 720px; gap: 20px; }
 .guide li::before { content: ""; position: absolute; left: 2px; top: 0.65em; width: 7px; height: 7px; border-radius: 50%; background: var(--held); }
 
 .steps ol { display: grid; gap: 14px; counter-reset: none; }
-.step { display: grid; grid-template-columns: 48px minmax(0, 1fr) auto; gap: 18px; align-items: center; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px 24px; }
+.step { display: grid; grid-template-columns: 48px minmax(0, 1fr) minmax(0, 300px); grid-template-areas: "n text shot" ". cta shot"; grid-template-rows: auto 1fr; column-gap: 20px; row-gap: 14px; align-items: start; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: 22px 24px; }
+.step-n { grid-area: n; }
+.step-text { grid-area: text; }
+.step .btn { grid-area: cta; justify-self: start; }
+.step-shot { grid-area: shot; display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover; object-position: top left; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
 .step-n { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 1.25rem; border: 2px solid var(--held); color: var(--held); }
 .step h3 { font-size: 1.1875rem; margin-bottom: 4px; }
 .step p { color: var(--ink-2); max-width: 68ch; }
 .step .tagline { margin-top: 8px; color: var(--ink); font-weight: 700; }
 @media (max-width: 720px) {
-  .step { grid-template-columns: 44px minmax(0, 1fr); padding: 18px; align-items: start; }
-  .step .btn { grid-column: 1 / -1; white-space: normal; }
+  .step { grid-template-columns: 44px minmax(0, 1fr); grid-template-areas: "n text" "shot shot" "cta cta"; grid-template-rows: auto; padding: 18px; }
+  .step .btn { justify-self: stretch; white-space: normal; }
 }
 
 .counts dl { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: var(--radius-lg); overflow: hidden; }

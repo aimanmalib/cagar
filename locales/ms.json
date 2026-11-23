@@ -51,17 +51,20 @@
       "guest": {
         "title": "Letak deposit sebagai tetamu",
         "body": "Benarkan hold {amount} {symbol} di {merchant} dengan satu tandatangan tanpa gas. Wang kekal dalam kontrak, bukan pada tuan rumah.",
-        "cta": "Buka penginapan"
+        "cta": "Buka penginapan",
+        "shot": "Checkout selepas hold disahkan: Deposit dipegang, dengan resit satu ketikan sahaja"
       },
       "host": {
         "title": "Caj sebagai tuan rumah",
         "body": "Caj butiran satu demi satu, tidak pernah melebihi jumlah yang dipegang, kemudian lepaskan bakinya kepada tetamu.",
-        "cta": "Buka papan tuan rumah"
+        "cta": "Buka papan tuan rumah",
+        "shot": "Resit yang dibaca dari testnet Aevum: butiran setiap caj disemak dalam pelayar dengan itemsHash di rantaian"
       },
       "agent": {
         "title": "Biar ejen menempah dalam mandat",
         "body": "Beri ejen AI mandat hold sahaja, kemudian anggap modelnya sudah dikompromi. Ia boleh mengunci paling banyak {maxPerHold} {symbol} setiap penginapan untuk tempoh terhad, dan ia tidak boleh membayar sesiapa.",
-        "cta": "Buka konsol ejen"
+        "cta": "Buka konsol ejen",
+        "shot": "Konsol ejen: hold di peniaga di luar mandat ditolak kontrak, dan tiada apa-apa dibayar"
       }
     },
     "tagline": "Ejen tidak patut membayar. Ejen patut membenarkan.",

@@ -51,17 +51,20 @@
       "guest": {
         "title": "Place a deposit as a guest",
         "body": "Authorize a hold of {amount} {symbol} at {merchant} with one gasless signature. The money stays in the contract, not with the host.",
-        "cta": "Open the stay"
+        "cta": "Open the stay",
+        "shot": "The checkout after the hold is confirmed: Deposit held, with the receipt one tap away"
       },
       "host": {
         "title": "Charge as the host",
         "body": "Capture itemized charges, never more than what is held, then release the rest to the guest.",
-        "cta": "Open the host board"
+        "cta": "Open the host board",
+        "shot": "A receipt read from Aevum testnet: each capture's lines are checked in the browser against the itemsHash on chain"
       },
       "agent": {
         "title": "Let an agent book inside a mandate",
         "body": "Give an AI agent a hold-only mandate, then assume the model is compromised. It can lock at most {maxPerHold} {symbol} per stay for a limited time, and it can't pay anyone.",
-        "cta": "Open the agent console"
+        "cta": "Open the agent console",
+        "shot": "The agent console: a hold at a merchant outside the mandate is refused by the contract, and nothing is paid"
       }
     },
     "tagline": "Agents shouldn't pay. They should authorize.",

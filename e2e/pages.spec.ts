@@ -11,8 +11,21 @@ type Dict = typeof EN;
 type Screen = { name: string; path: (holdId: string) => string; ready: (page: Page, d: Dict) => Promise<void> };
 
 const heading = async (page: Page) => expect(page.locator("main h1").first()).toBeVisible();
+// The home page's step pictures (tools/step-shots.py) load and carry the alt text of the chosen language.
+const STEP_IDS = ["guest", "host", "agent"] as const;
+const homeReady = async (page: Page, d: Dict) => {
+  await heading(page);
+  const shots = page.locator(".step-shot");
+  await expect(shots).toHaveCount(STEP_IDS.length);
+  for (const [i, id] of STEP_IDS.entries()) {
+    await shots.nth(i).scrollIntoViewIfNeeded();
+    await expect(shots.nth(i)).toHaveAttribute("alt", d.home.steps[id].shot);
+    await expect.poll(() => shots.nth(i).evaluate((el: HTMLImageElement) => (el.complete ? el.naturalWidth : 0))).toBeGreaterThan(0);
+  }
+  await page.evaluate(() => window.scrollTo(0, 0));
+};
 const SCREENS: Screen[] = [
-  { name: "home", path: () => "/", ready: heading },
+  { name: "home", path: () => "/", ready: homeReady },
   { name: "docs", path: () => "/docs", ready: heading },
   {
     name: "stay",
