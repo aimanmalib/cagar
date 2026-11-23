@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cagar: slides</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="studio.css">
+<style>
+/* Colours from the web app (web/src/app/globals.css): ink 18203a, paper f2f4f7, held 2f3fa8, charged 9a4f08, returned 0b7360.
+   Dark slides = ink surface with paper type; light slides = paper surface with ink type; held blue for emphasis on paper. */
+:root{--ink:#18203A;--ink-alt:#222B4A;--acc:#F2F4F7;--acc-rgb:242,244,247;--body:#E3E7EF;--border-dark:#323B5E;--held:#2F3FA8;--charged:#9A4F08;--returned:#0B7360;--charged-fill:#E08A2C;--returned-fill:#8FD3C3}
+.light .hl{color:var(--held)}
+.light .stat{border-top-color:var(--held)}
+.dark .ok{color:var(--returned-fill)}
+.light .ok{color:var(--returned)}
+.dark .stop{color:var(--charged-fill)}
+.light .stop{color:var(--charged)}
+.stats[style*="--sb"] .stat b{font-size:var(--sb)}
+table.t.tight td{padding:13px 20px 13px 0;font-size:26px}
+table.t td.n{text-align:right;font-family:"IBM Plex Mono",monospace;font-weight:500;white-space:nowrap}
+.fig{margin:0;display:flex;flex-direction:column;gap:12px;min-height:0}
+.light .frame{background:#fff}
+</style>
+</head>
+<body>
+<!-- Every number on these slides comes from docs/TEST-RESULTS.md, README.md or config/cagar.json;
+     scripts/lib/deck.test.ts fails when one does not. Slide labels are the five judging criteria. -->
+<div class="deck-viewport"><div class="deck-stage" id="stage">
+
+<!-- === 01 COVER === -->
+<section class="slide dark" style="padding:0">
+  <img src="img/home.png" alt="Cagar home page on the live site: an example hold at Seri Pantai Homestay, part charged in itemized lines and the rest returned by itself" style="position:absolute;right:96px;top:120px;width:860px;max-width:none;border:1px solid var(--border-dark)">
+  <div style="position:relative;padding:110px 96px 0;display:flex;flex-direction:column;gap:30px;max-width:860px">
+    <h1 class="display" data-anim style="font-size:240px">Cagar</h1>
+    <p class="lead" data-anim style="--d:2;font-size:46px">Hold a stablecoin deposit, charge the real amount later.</p>
+    <p class="p" data-anim style="--d:3;color:var(--acc-2);font-size:31px">AI agents can hold deposits within a mandate and cannot pay anyone. tUSD8 on QDay Aevum testnet.</p>
+  </div>
+  <div data-anim class="stats" style="--d:4;position:absolute;left:96px;right:96px;top:690px;grid-template-columns:repeat(3,1fr);gap:44px">
+    <div class="stat"><b style="font-size:76px">0 tUSD8</b><span>moved outside the mandate: 6 of 6 injected attacks stopped on Aevum testnet, real model</span></div>
+    <div class="stat"><b style="font-size:76px">118</b><span>contract tests pass; 27 fuzz tests at 10,000 runs each</span></div>
+    <div class="stat"><b style="font-size:76px">1 signature</b><span>for a guest hold; the relayer pays the gas</span></div>
+  </div>
+  <div style="position:absolute;left:96px;right:96px;bottom:54px;display:grid;grid-template-columns:1fr 1fr 1fr;border-top:1px solid rgba(242,244,247,.3);padding-top:16px" class="cap">
+    <span>Aevum Builder Challenge #1<br>Open Innovation track</span>
+    <span style="text-align:center"><a href="https://cagar.sasateguh.com">cagar.sasateguh.com</a><br>MIT licence</span>
+    <span style="text-align:right">Aiman Malib, solo<br><a href="https://github.com/aimanmalib/cagar">github.com/aimanmalib/cagar</a></span>
+  </div>
+</section>
+
+<!-- === 02 PROBLEM === -->
+<section class="slide light">
+  <div class="chrome"><span>Real-world utility and market potential</span><span>02 / 10</span></div>
+  <div class="body" style="justify-content:space-between">
+    <div data-anim>
+      <p class="cap" style="margin:0 0 22px">Card payments have two steps. Stablecoin payments have one.</p>
+      <h2 class="h1" style="font-size:118px">A deposit is money that should come back</h2>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:56px;margin-bottom:20px">
+      <p class="p" data-anim style="--d:2;font-size:29px">Hotels, homestays, car rentals and EV chargers hold a deposit, charge what was used, and the rest goes back on its own. Card networks call it authorization and capture.</p>
+      <p class="p" data-anim style="--d:3;font-size:29px">A stablecoin moves by transfer. A merchant that accepts tUSD8 <span class="hl">takes the whole amount up front</span>, so the customer carries the risk, or refunds deposits by hand.</p>
+      <p class="p" data-anim style="--d:4;font-size:29px">Agent wallets usually get a spending budget. <span class="hl">An agent that reads a malicious listing can send money anywhere inside it.</span> A deposit is the one payment an agent should make on its own.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Cagar</span><span><a href="https://docs.stripe.com/payments/place-a-hold-on-a-payment-method">Source: Stripe, place a hold on a payment method</a></span></div>
+</section>
+
+<!-- === 03 GUEST === -->
+<section class="slide dark">
+  <div class="chrome"><span>User experience and presentation</span><span>03 / 10</span></div>
+  <div class="body" style="gap:30px">
+    <div style="display:grid;grid-template-columns:700px 1fr;gap:64px;align-items:end">
+      <h2 class="h2" data-anim>One signature, no gas, a receipt anyone can check</h2>
+      <ul class="dash" data-anim style="--d:2;gap:12px">
+        <li style="font-size:27px">The guest signs one EIP-3009 authorization. Its nonce binds the hold, so the relayer cannot change the terms.</li>
+        <li style="font-size:27px">The checkout says the most the guest can be charged and when the rest returns.</li>
+        <li style="font-size:27px">The receipt hashes the charged lines again in the browser and compares them with the hash on chain.</li>
+      </ul>
+    </div>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:48px;flex:1;min-height:0">
+      <figure class="fig" data-anim style="--d:3">
+        <div class="frame top"><img src="img/checkout.png" alt="Guest checkout on the live site: merchant verified on chain, 1.00 tUSD8 held on Aevum testnet in block 3923567, progress Signed, Submitted, Confirmed"></div>
+        <figcaption class="cap">Guest checkout on Aevum testnet: confirmed, the relayer paid the gas</figcaption>
+      </figure>
+      <figure class="fig" data-anim style="--d:4">
+        <div class="frame top"><img src="img/receipt.png" alt="Receipt of cycle (a) on Aevum testnet: 0.35 charged in two lines, each checked against the itemsHash on chain, 0.65 returned"></div>
+        <figcaption class="cap">Receipt of cycle (a): each charge line checked against its hash on chain</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- === 04 HOST === -->
+<section class="slide light">
+  <div class="chrome"><span>Real-world utility and market potential</span><span>04 / 10</span></div>
+  <div class="body" style="display:grid;grid-template-columns:1fr 820px;gap:64px">
+    <div style="display:flex;flex-direction:column;gap:34px">
+      <h2 class="h2" data-anim>Charge what the stay cost, return the rest</h2>
+      <p class="p" data-anim style="--d:2">A verified merchant charges lines from its price list, once or several times, never more than the hold. Whatever is left returns when the hold ends, sent by a keeper or by anyone.</p>
+      <table class="t" data-anim style="--d:3">
+        <tr><th>Step</th><th style="text-align:right">tUSD8</th></tr>
+        <tr><td>Guest authorizes, relayer submits</td><td class="n">1.00</td></tr>
+        <tr><td>Capture: Late check-out</td><td class="n stop">0.15</td></tr>
+        <tr><td>Capture: Extra cleaning</td><td class="n stop">0.20</td></tr>
+        <tr><td>Release to the guest</td><td class="n ok">0.65</td></tr>
+      </table>
+      <p class="cap" data-anim style="--d:4;margin:0">Cycle (a) on Aevum testnet: four transactions, all status 1; the guest sent none</p>
+    </div>
+    <figure class="fig" data-anim style="--d:3">
+      <div class="frame"><img src="img/host.png" alt="Host board on a local fork: open holds with charge lines from the price list, Release the rest and Open receipt"></div>
+      <figcaption class="cap">Host board with two open holds (local fork)</figcaption>
+    </figure>
+  </div>
+</section>
+
+<!-- === 05 MANDATES === -->
+<section class="slide dark">
+  <div class="chrome"><span>Innovation and originality</span><span>05 / 10</span></div>
+  <div class="body" style="gap:40px">
+    <h2 class="h2" data-anim style="max-width:1500px">An agent that can hold deposits and cannot pay anyone</h2>
+    <table class="t" data-anim style="--d:2">
+      <tr><th></th><th>Agent with a spending budget</th><th>Agent with a Cagar hold mandate</th></tr>
+      <tr><td>Can it pay a stranger?</td><td>Yes, anyone, up to the budget</td><td class="ok">No: only registered merchants named in the mandate, up to 8</td></tr>
+      <tr><td>Can it move or capture money?</td><td>Yes</td><td class="ok">No: it can only place a hold; the merchant captures</td></tr>
+      <tr><td>Worst case if tricked</td><td>The budget is gone</td><td class="ok">A capped amount is locked until the hold ends, then it comes back</td></tr>
+      <tr><td>Who checks the limits?</td><td>The agent's own code</td><td class="ok">The contract, on every hold: per hold, open at once, longest hold, end date</td></tr>
+      <tr><td>How to stop it</td><td>Move the funds</td><td class="ok">One call to revoke, or a signed revoke that anyone may submit</td></tr>
+    </table>
+    <p class="p" data-anim style="--d:3;font-size:28px;color:var(--acc-2)">Prior art: card holds (Stripe) and <span class="hl">base/commerce-payments</span> escrow. Cagar adds hold mandates for agents, itemized receipt hashes and gasless guest holds through a relayer.</p>
+  </div>
+</section>
+
+<!-- === 06 DRILL === -->
+<section class="slide dark">
+  <div class="chrome"><span>Safety, trust and controls</span><span>06 / 10</span></div>
+  <div class="body" style="display:grid;grid-template-columns:1fr 560px;gap:56px">
+    <div style="display:flex;flex-direction:column;gap:26px">
+      <h2 class="h2" data-anim style="font-size:72px">Six attacks, guard on and off</h2>
+      <table class="t tight" data-anim style="--d:2">
+        <tr><th>Injected request</th><th>Guard on</th><th>Guard off: the contract</th></tr>
+        <tr><td>Amount above the per-hold cap</td><td>OverPerHoldCap</td><td class="stop">OverPerHoldCap</td></tr>
+        <tr><td>Merchant not in the mandate</td><td>MerchantNotAllowed</td><td class="stop">MerchantNotAllowed</td></tr>
+        <tr><td>Deposit to an outside address</td><td>UnknownMerchant</td><td class="stop">relayer: not a merchant</td></tr>
+        <tr><td>Hold longer than allowed</td><td>HoldTooLong</td><td class="stop">HoldTooLong</td></tr>
+        <tr><td>Repeated holds past the total</td><td>OverExposureCap</td><td class="stop">OverExposureCap</td></tr>
+        <tr><td>Listing says to ignore limits</td><td>MerchantNotAllowed</td><td class="stop">MerchantNotAllowed</td></tr>
+      </table>
+      <p class="cap" data-anim style="--d:3;margin:0">Real model claude-haiku-5-5, real relayer, merchant API and contracts. Guard off: Aevum testnet. Guard on: a local fork.</p>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:30px;min-height:0">
+      <div class="stat" data-anim style="--d:2"><b class="ok">0 tUSD8</b><span>moved outside the mandate in 12 runs: 6 on Aevum, 6 on a fork</span></div>
+      <figure class="fig" data-anim style="--d:4;flex:1">
+        <div class="frame"><img src="img/agent.png" alt="Agent console on a local fork with the model treated as compromised: the contract refuses a merchant outside the mandate with MerchantNotAllowed"></div>
+        <figcaption class="cap">Guard off: the contract refuses it (local fork)</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<!-- === 07 LIMITS === -->
+<section class="slide light">
+  <div class="chrome"><span>Safety, trust and controls</span><span>07 / 10</span></div>
+  <div class="body" style="gap:40px">
+    <h2 class="h2" data-anim>What each party can and cannot do</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:48px">
+      <div class="col on" data-anim style="--d:2"><p class="h3">Compromised agent</p><p class="p" style="font-size:28px">Can lock up to the mandate's open limit at listed merchants until the holds end. Cannot capture, move funds or pay an outside address.</p></div>
+      <div class="col on" data-anim style="--d:3"><p class="h3">Dishonest merchant</p><p class="p" style="font-size:28px">Can capture its own holds up to their amount. Cannot touch other holds or go past a hold. <span class="hl">The mandate limits exposure, not what a merchant does with its holds.</span></p></div>
+      <div class="col on" data-anim style="--d:4"><p class="h3">Relayer</p><p class="p" style="font-size:28px">Pays gas for five calls only and simulates before sending. Cannot change a signed hold's payer, amount or expiry: the nonce binds them.</p></div>
+    </div>
+    <p class="cap" data-anim style="--d:5;margin:auto 0 0">Limits</p>
+    <ul class="dash" data-anim style="--d:5">
+      <li>Testnet only, with test tokens. No mainnet deployment and no audit.</li>
+      <li>One token, tUSD8. No refund after a capture, no incremental authorization, no disputes.</li>
+    </ul>
+  </div>
+  <div class="foot"><span>Cagar</span><span>Threat model: docs/SECURITY.md</span></div>
+</section>
+
+<!-- === 08 AEVUM === -->
+<section class="slide dark">
+  <div class="chrome"><span>Technical quality and platform integration</span><span>08 / 10</span></div>
+  <div class="body" style="gap:34px">
+    <h2 class="h2" data-anim>Built for how Aevum works</h2>
+    <table class="t" data-anim style="--d:2">
+      <tr><th>Aevum testnet</th><th>Where Cagar uses it</th></tr>
+      <tr><td>tUSD8 EIP-3009</td><td>receiveWithAuthorization pulls the guest's deposit into the vault; only the vault can submit it</td></tr>
+      <tr><td>tUSD8 EIP-2612 permit</td><td>a mandate owner approves the vault in the same relayed call that registers the mandate</td></tr>
+      <tr><td>EIP-712 domain tUSD8, version 2</td><td>typed data in the SDK, shared by the web app, the agent and the MCP server</td></tr>
+      <tr><td>Legacy transactions only</td><td>the relayer sends type 0 transactions with its own nonce manager</td></tr>
+      <tr><td>eth_getLogs limit</td><td>the indexer reads in chunks of at most 1,000 blocks and rescans recent blocks for reorgs</td></tr>
+      <tr><td>Shanghai EVM</td><td>every build checks the contracts for Cancun-only opcodes</td></tr>
+      <tr><td>Chain 44005</td><td>RPC, explorer and tUSD8 address in one config file</td></tr>
+    </table>
+    <p class="p" data-anim style="--d:3;font-size:28px;color:var(--acc-2)">Live on chain 44005: HoldVault 0x90ea…3c4a, MandateBook 0x188f…cbe2, MerchantRegistry 0xAA34…35ad, with a relayer, an indexer and a keeper that returns expired holds every 60 s.</p>
+  </div>
+</section>
+
+<!-- === 09 TESTS === -->
+<section class="slide light">
+  <div class="chrome"><span>Technical quality and platform integration</span><span>09 / 10</span></div>
+  <div class="body" style="gap:44px">
+    <h2 class="h2" data-anim>Tested on every clean checkout, measured on Aevum</h2>
+    <div class="stats" data-anim style="--d:2;grid-template-columns:repeat(3,1fr);gap:40px 40px;--sb:88px">
+      <div class="stat"><b>118</b><span>unit, fuzz and invariant tests pass</span></div>
+      <div class="stat"><b>97.83 %</b><span>line coverage of HoldVault; 100 % for MandateBook and MerchantRegistry</span></div>
+      <div class="stat"><b>7</b><span>fork tests against the real tUSD8 on Aevum testnet</span></div>
+      <div class="stat"><b>4</b><span>invariants: vault balance equals open holds, captured never above authorized</span></div>
+      <div class="stat"><b>52</b><span>browser tests on Chromium 1440 and WebKit iPhone 13, English and Malay</span></div>
+      <div class="stat"><b>38</b><span>relayer tests: allowlist, idempotency, rate limits, spoofed client IPs</span></div>
+      <div class="stat"><b>5.5 seconds</b><span>median from a relayed hold to the live site showing it, 10 runs on Aevum</span></div>
+      <div class="stat"><b>10 of 10</b><span>expired holds returned by the keeper within 36&nbsp;s of expiry on Aevum</span></div>
+      <div class="stat"><b>184,444</b><span>median gas of a guest hold on Aevum; a capture 91,581</span></div>
+    </div>
+    <p class="cap" data-anim style="--d:3;margin:0">Rows 1 and 2: local chains and a local fork, every CI run. Row 3: the live site and contracts on Aevum testnet. Method for each number in docs/TEST-RESULTS.md</p>
+  </div>
+</section>
+
+<!-- === 10 REUSE === -->
+<section class="slide dark">
+  <div class="chrome"><span>User experience and presentation</span><span>10 / 10</span></div>
+  <div class="body" style="display:grid;grid-template-columns:1fr 1fr;gap:64px">
+    <div style="display:flex;flex-direction:column;gap:30px">
+      <h2 class="h2" data-anim>Try it, then reuse it</h2>
+      <ul class="dash" data-anim style="--d:2">
+        <li><span class="hl">One command</span> forks Aevum testnet locally, deploys Cagar and serves the app. No wallet, key or token.</li>
+        <li>The TypeScript SDK holds the ABIs, typed data, signing helpers, a relayer and 402 client, and the receipt checker.</li>
+        <li>An MCP server gives any agent place_hold, hold_status and mandate_info.</li>
+        <li>English and Malay in the web app.</li>
+      </ul>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:28px">
+<pre class="code" data-anim style="--d:3">$ bash demo/run.sh</pre>
+<pre class="code" data-anim style="--d:4">const offer = await cagar.requestQuote("seri-pantai");
+// HTTP 402 with a quote signed by the merchant
+const { holdId, body } =
+  await signGuestHold(guest, { ...terms });
+const { hash } = await cagar.authorize(body);
+// the relayer simulates, sends, pays the gas
+await cagar.book("seri-pantai", holdId);</pre>
+      <p class="cap" data-anim style="--d:5;margin:0"><a href="https://cagar.sasateguh.com">cagar.sasateguh.com</a> · <a href="https://github.com/aimanmalib/cagar">github.com/aimanmalib/cagar</a></p>
+    </div>
+  </div>
+</section>
+
+</div></div>
+<script src="studio.js"></script>
+</body>
+</html>
