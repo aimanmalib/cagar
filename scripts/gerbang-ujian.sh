@@ -192,7 +192,10 @@ if rpc_ok; then
 else
   echo "fork: SKIPPED — $AEVUM_RPC unreachable or wrong chain id (allowed skip, ADR 0001)"
 fi
-step typecheck;  pnpm -r typecheck && pnpm exec tsc -p e2e/tsconfig.json
+# Two commands, not `a && b`: under `set -e` a failing left side of `&&` does not stop the script, and a type
+# error in the web app once passed the gate that way.
+step typecheck;  pnpm -r typecheck || fail "typecheck"
+pnpm exec tsc -p e2e/tsconfig.json || fail "e2e typecheck"
 if [ -f vitest.config.ts ]; then
   step vitest;   pnpm exec vitest run --reporter=dot
 fi

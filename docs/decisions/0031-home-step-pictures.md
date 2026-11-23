@@ -20,6 +20,10 @@ like an operations dashboard rather than a product.
   from a cached copy. Plain `<img>` with width, height, `loading="lazy"` and alt text from `locales/{en,ms}.json`.
 - Desktop: number, text and button on the left, the picture on the right (at most 300 px). At 720 px and below the
   picture sits between the text and the full-width button.
+- **`web/src/types/static-images.d.ts` references Next's image module types.** Next writes the same reference into
+  `next-env.d.ts`, which is generated and not committed, so a clean checkout failed the web typecheck without it.
+  That failure did not stop the gate, because `scripts/gerbang-ujian.sh` ran `pnpm -r typecheck && tsc -p e2e` and
+  `set -e` ignores a failing left side of `&&`; the two now run as separate commands that fail the gate.
 - `scripts/lib/step-shots.test.ts` checks the three files, their imports and the alt text in both languages;
   `e2e/pages.spec.ts` checks on every browser project that the three pictures load with the alt text of the page
   language.
