@@ -41,7 +41,12 @@ try {
   await click(page.getByTestId("use-demo"));
   await page.locator('[data-testid="tl-2"][data-state="done"]').waitFor({ timeout: 90_000 });
   const confirmedMs = Date.now() - t0;
-  const txHash = await page.getByTestId("tx-hash").getAttribute("title");
+  // Local chains show the hash as text; a network with an explorer links to it instead.
+  const txHash = await page.locator('[data-testid="tl-1"]').evaluate((el) => {
+    const hex = /0x[0-9a-f]{64}/i;
+    const a = el.querySelector("a.hex");
+    return (a && a.getAttribute("href")?.match(hex)?.[0]) ?? el.querySelector("[title]")?.getAttribute("title") ?? null;
+  });
   const t1 = Date.now();
   await click(page.locator('[data-testid="hold-done"] a.btn').first());
   await page.waitForURL(/\/r\/0x[0-9a-f]{64}$/);

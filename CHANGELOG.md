@@ -57,6 +57,9 @@ capture, release and expire there.
 
 ### Tooling and docs
 
+- PRD H1–H7 measured and summarised in `docs/TEST-RESULTS.md`: `scripts/gas-aevum.ts` (gas per function from the
+  contracts' logs on Aevum), `scripts/measure-live.ts` (10 relayed holds on the live site: time until shown, keeper
+  release after expiry) and `tools/judge-path.mjs` (clicks to the receipt in a real browser) (ADR 0026).
 - Started from Aevum Starter Kit `e87bcff` (MIT) with a test gate on Depot CI (ADR 0001).
 - Fresh testnet wallets per role; secrets only in `.env` and an encrypted deployer keystore (ADR 0002).
 - Full-history secret scan in the gate; only checksummed public addresses pass (ADR 0007).

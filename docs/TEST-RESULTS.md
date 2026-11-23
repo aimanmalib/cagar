@@ -2,7 +2,91 @@
 
 Measured numbers only. Each section says how it was measured, so anyone can run it again. On Aevum testnet:
 cycle (a) in "Deploy and cycle (a)", cycle (b) (expiry, keeper release) in "Live site", cycles (c) and (d) and the
-injection drill in "Agent cycles and the injection drill".
+injection drill in "Agent cycles and the injection drill"; gas, judge-path timing and keeper samples in "Gas, judge
+path and keeper on Aevum". The summary below maps each pre-registered result (PRD §2) to its numbers.
+
+## Summary of the pre-registered results H1–H7 (2026-11-23)
+
+The PRD (§2) set these targets before the build. Each row points at the section with the numbers and the command.
+
+| # | Target | Measured | Section |
+|---|---|---|---|
+| H1 | Every lifecycle path tested; fuzz ≥ 10,000 runs per public function; invariants; fork tests on the real tUSD8; core line coverage ≥ 95 % | 118 unit/fuzz/invariant tests pass (27 fuzz tests × 10,000 runs, 4 invariants with 0 reverts); 7 fork tests on the real tUSD8 (EIP-3009 and permit); line coverage HoldVault 97.83 %, MandateBook 100 %, MerchantRegistry 100 %. The contract sources have not changed since; the CI gate runs all of it on every commit | "H1 — Contracts" |
+| H2 | ≥ 4 cycles on Aevum with tx hashes | (a) relayed hold, two captures, release; (b) expiry and keeper release; (c) agent hold under a mandate, capture, release; (d) agent hold refused by the contract, mined with status 0 (`MerchantNotAllowed`). Explorer verification waits for the public repo (PRD D14) | "Deploy and cycle (a)", "Live site", "Agent cycles" |
+| H3 | 6 injected variants in compromised mode → 0 tUSD8 outside the mandate | 6 of 6 stopped (5 by the contract with a named error, 1 by the relayer), 0 tUSD8 outside the mandate, on Aevum with the real model | "Agent cycles and the injection drill" |
+| H4 | Gas of each operation on Aevum | Median gas: `authorizeWithReceive` 184,444, `permitAndRegister` 257,801, `authorizeByAgent` 229,677, `capture` 91,581, `release` 102,867, `releaseExpired` 87,632; `registerMandate` without permit was not called on Aevum (196,062 locally) | "Gas, judge path and keeper on Aevum" |
+| H5 | No wallet: ≤ 3 clicks to an on-chain receipt; wallet: 1 signature, 0 tQDAY; authorize → visible ≤ 10 s (median of 10) | 3 clicks from `/` (WebKit iPhone 13, live site); 1 signature and 0 transactions from the payer; median 5.5 s (10 runs, 4.0–7.7 s) | "Gas, judge path and keeper on Aevum" |
+| H6 | Expired hold released ≤ 2 min after expiry (10 samples) | 10 of 10, 3–36 s after expiry (median 20 s), plus the 51 s sample of cycle (b) | "Gas, judge path and keeper on Aevum" |
+| H7 | Chromium 1440 + WebKit iPhone 13: no sideways scroll, every flow clickable, Malay and English complete | Browser suite (every screen in both languages on Chromium 1440, WebKit iPhone 13 and Chromium 320, plus the guest, host and agent flows) passes; live site: 12 of 12 page checks without sideways scroll; the judge path above on WebKit without sideways scroll or page errors | "Browser suite on two engines", "Live site" |
+
+## Gas, judge path and keeper on Aevum (2026-11-23)
+
+ADR 0026. Chain 44005, the contracts above, the live site at `https://cagar.sasateguh.com` (commit `3244e01`).
+
+**H4, gas per function.** From every log HoldVault and MandateBook emitted between blocks 3,908,985 (deployment) and
+3,919,993: 44 transactions, gas price 1 or 1.2 gwei, 0.00716 tQDAY in fees in total. Medians are over successful
+transactions; the one failed transaction is cycle (d) (`authorizeByAgent`, 76,982 gas, status 0), passed by hash.
+
+```
+pnpm --filter @cagar/scripts gas-aevum --out "$PWD/state/runs/gas-aevum.json" 0x361b782c6ff7011fb3c48c4d5a6692397dc56692f921b6ea71cf0d5ced199179
+```
+
+| Function | Calls | Min | Median | Max |
+|---|---|---|---|---|
+| `HoldVault.authorizeWithReceive` (guest hold, relayed) | 13 | 184,424 | 184,444 | 201,544 |
+| `MandateBook.permitAndRegister` (mandate with permit, relayed) | 7 | 257,769 | 257,801 | 294,769 |
+| `HoldVault.authorizeByAgent` (agent hold, relayed) | 4 | 202,983 | 229,677 | 246,783 |
+| `HoldVault.capture` | 3 | 81,182 | 91,581 | 98,270 |
+| `HoldVault.release` | 5 | 97,244 | 102,867 | 129,567 |
+| `HoldVault.releaseExpired` (keeper) | 11 | 82,832 | 87,632 | 87,632 |
+
+`MandateBook.registerMandate` (without permit), `revoke` and `revokeWithSig` have not been called on Aevum; their local
+medians are in "H1 — Contracts". The first hold of an address costs more because it writes storage for the first
+time (cycle (a)'s 201,524 against 184,444 for later holds of the same guest).
+
+**H5 and H6, ten relayed holds on the live site.** Ten holds of 0.10 tUSD8 for 120 s at Seri Pantai, one every 30 s
+(`config/cagar.json` → `measure`). The demo guest signed each one once (EIP-3009) and the script sent it to the
+site's public relayer, the same request "Use my wallet" makes. "Visible" = from sending the request until the site's
+`/api/holds/<id>` (what the receipt page reads) lists the hold; "release" = the block time of the site's keeper
+`releaseExpired` minus the hold's expiry.
+
+```
+pnpm --filter @cagar/scripts measure-live --out "$PWD/state/runs/measure-live.json"
+```
+
+| Run | Relayer answered (ms) | Visible (ms) | Released after expiry (s) | Authorize tx | Keeper release tx |
+|---|---|---|---|---|---|
+| 1 | 1,316 | 7,656 | 3 | `0x2ef867228c7cdeaade3b3488fcb11d0da843d4ac593d5cfbd1a0ce01c611f04d` | `0x35712095ee7b1f400c9fc47ee10fb5fcd2219243b22940b251fef44d6aaa0dd8` |
+| 2 | 365 | 5,497 | 34 | `0x35a666d246e5a7b269786fa12dc75d2b3a73f3979fd04b851c4b38cfaa6c7aaf` | `0xb3956c741b20d4d1bdb3bcb522d41e499751c49a24385bcd3ad7ebfa1c186f7c` |
+| 3 | 390 | 6,155 | 3 | `0x416c0e8154fe1f20a545814c7b0097f46926a43f20d0054925b520649f1f6277` | `0xfc24fb737fcec6fc87b964d0890e69e8d6e45b1a25d1317091b7f20bd61b6dc4` |
+| 4 | 288 | 4,424 | 35 | `0x3a00e8bd19e9138511e91194b16fdec5457b95526d544b5d72a193c1932b46c9` | `0xb4348d39afe1646b05229afc2ab20184408a5b9ea6e5056a17262c11e6896e7a` |
+| 5 | 294 | 5,273 | 5 | `0x4094ad1d2c6db9f2c79d8614fd35f7d653f8a53181692751a4180084da66b3e7` | `0x7da5dfd22e62735acdd005e4fbc2e014f4eba01bed279b01a8cdebe828e51658` |
+| 6 | 506 | 6,297 | 34 | `0x15d2f878b507d3e37fbebe04ef19b4a1f3a830f616fa383f3ef5d3140e2f4167` | `0x0e7d6ec186bb6a4b63c640ef459019509d50e83d5af1b8587d50ad36070c5366` |
+| 7 | 297 | 3,966 | 6 | `0x0b326a5684950ecdedfb221b2e5b5da0f09f4b1afde7e6ed589da2df9071beb6` | `0x900ee6edcc7d83d7db0e55a09c47bb710fce553701d67c79fbb450c4eab04e8c` |
+| 8 | 300 | 5,421 | 35 | `0xacc6b787956855aa7cee3b3da443684b9fe887ee66ed5e8bc274d561c5ef1f14` | `0xf55cfa3192a0fd5b278dfc9955e0c96cc6e1f5dd616867a65d711867b7ec4ee9` |
+| 9 | 652 | 6,545 | 6 | `0x36089c9d6446ad2b4c25e72b08917f5432731e50ca93a81b7be61146ab57bcaa` | `0x909f7c816d7f892ded8261f7dfe999c6d91de0665a9d66c4db852fdf1d2044f1` |
+| 10 | 589 | 5,156 | 36 | `0x109c46653fa7c41af7688f17e24e7d1dd6bb462e3b392ce7ec9e6528e5a89c67` | `0x7a278f7e10f3efc42b1b6142c509258bf43a9e99750b6e7f0f3e18ab6f98fabc` |
+
+- Visible: median 5,459 ms (min 3,966, max 7,656); target ≤ 10 s. Most of it is the indexer waiting for 2
+  confirmations (`indexer.confirmations`) and its 3 s poll. The receipt page adds its own poll
+  (`web.receiptPollSeconds`, 5 s) on top; the browser run below includes it.
+- Released after expiry: median 20 s, max 36 s; target ≤ 120 s. The keeper runs every 60 s and the holds were spaced
+  30 s apart, so the samples fall into two groups (3–6 s and 34–36 s) depending on where each expiry landed in the
+  keeper's cycle. The worst case by design is one keeper interval plus the transaction's confirmation.
+- The demo guest's nonce and tQDAY balance did not change (one signature per hold, no transaction, no gas) and its
+  tUSD8 balance after the run equalled the balance before (every hold returned in full).
+
+**H5, clicks in a real browser.** `tools/judge-path.mjs` on WebKit iPhone 13 against the live site, no wallet:
+`/` → "Open the stay" → "Use demo guest" → "Open the receipt" = **3 clicks**. "Use demo guest" to the Confirmed
+step: 3,524 ms; receipt page open to the indexed HoldAuthorized row: 6,203 ms; 9,912 ms in all. No sideways scroll,
+no page errors. Hold `0x34229639d6ffe07ffe2ee8a3921200f472946d85455e55cac3f0822e4b777a44`, tx
+`0x4b81d7de6aa007d3c2bc5e8bddbf0c0ef2e715df7ad336db31783c0d31ff6342` (1.00 tUSD8, 600 s; returned by the keeper).
+An earlier run placed a hold the same way but stopped at reading the tx hash (the live page links it to the explorer
+instead of printing it); the script was fixed and run again.
+
+```
+node tools/judge-path.mjs --base https://cagar.sasateguh.com --engine webkit --out state/runs/judge-path-webkit.json
+```
 
 ## Deploy and cycle (a) on Aevum testnet (2026-11-23)
 
