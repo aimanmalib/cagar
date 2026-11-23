@@ -38,6 +38,8 @@ verify() {
   grep -q "^x-robots-tag: $(printf '%s' "$CAGAR_ROBOTS" | tr '[:upper:]' '[:lower:]')$" <<<"$hdr" || { echo "FAIL X-Robots-Tag is not '$CAGAR_ROBOTS'"; bad=1; }
   grep -q '^cache-control: .*no-transform' <<<"$hdr" || { echo "FAIL HTML Cache-Control has no no-transform"; bad=1; }
   grep -q '^content-encoding: ' <<<"$hdr" || { echo "FAIL HTML is not compressed"; bad=1; }
+  # The page carries the public config: pinned addresses that fail to load leave every button disabled.
+  curl -s -m 30 "$URL/stay/$(listing)" | grep '\\"contracts\\":{' >/dev/null || { echo "FAIL the page has no contract addresses"; bad=1; }
   code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL/sw.js" || true)
   [ "$code" = 404 ] || { echo "FAIL /sw.js answered $code (there must be no service worker)"; bad=1; }
   curl -s -m 20 "$URL/api/status" | node -e 'let s="";process.stdin.on("data",d=>s+=d).on("end",()=>{const j=JSON.parse(s);
