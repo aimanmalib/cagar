@@ -4,9 +4,10 @@ import { HoldSlip } from "@/components/home/HoldSlip";
 import { JudgeGuide } from "@/components/home/JudgeGuide";
 import { JudgeSteps } from "@/components/home/JudgeSteps";
 import { LiveCounts } from "@/components/home/LiveCounts";
+import { UnderTheHood } from "@/components/home/UnderTheHood";
 import { useApp } from "@/lib/app-context";
 
-/** `/`: the judge path (PRD D12): what Cagar does, three steps, and live counts from the indexer. */
+/** `/`: the judge path (PRD D12): what Cagar does, three steps, live counts from the indexer, and what it runs on. */
 export default function Home() {
   const { t } = useApp();
   return (
@@ -21,6 +22,7 @@ export default function Home() {
       <JudgeGuide />
       <JudgeSteps />
       <LiveCounts />
+      <UnderTheHood />
     </main>
   );
 }

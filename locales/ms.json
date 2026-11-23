@@ -78,6 +78,24 @@
       "indexed": "Dibaca dari rantaian hingga blok {block}.",
       "loading": "Membaca pengindeks…",
       "off": "Kiraan muncul sebaik pengindeks berjalan di pelayan ini."
+    },
+    "hood": {
+      "title": "Di sebalik tabir",
+      "contracts": {
+        "title": "Tiga kontrak di testnet Aevum",
+        "body": "HoldVault menyimpan tUSD8 yang dipegang dan menguatkuasakan setiap caj dan pelepasan. MandateBook menyimpan had setiap ejen. MerchantRegistry menentukan siapa boleh menerima hold dan kunci mana yang mengecaj bagi pihaknya. Tiada satu pun boleh dinaik taraf.",
+        "none": "Belum ada kontrak dideploy di rangkaian ini."
+      },
+      "sdk": {
+        "title": "Guna semula dalam aplikasi anda",
+        "body": "SDK menaip tandatangan yang dibuat tetamu atau ejen dan menyemak butiran resit dengan rantaian. API peniaga menjawab 402 bersama hold untuk ditandatangani.",
+        "cta": "Buka kod sumber SDK"
+      },
+      "docs": {
+        "title": "Baca cara hold berfungsi",
+        "body": "Kitaran hayat hold, mandat ejen, API dan SDK, serta alamat yang pelayan ini guna, dalam satu halaman.",
+        "cta": "Buka dokumen"
+      }
     }
   },
   "docs": {

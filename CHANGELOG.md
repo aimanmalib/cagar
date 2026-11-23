@@ -64,6 +64,7 @@ capture, release and expire there.
 - English and Malay text from `locales/`, the judge path on `/`, `/docs`, and an RPC status banner (ADR 0011).
 - Guest checkout `/stay/<listing>` and receipt `/r/<holdId>` with the itemised capture check in the browser (ADR 0012).
 - Host board `/host` and activity feed `/activity` (ADR 0013).
+- "Under the hood" on `/`: the network's three contract addresses with explorer links, the SDK and the docs (ADR 0032).
 - Agent console `/agent`: mandate card, preset tasks, the compromised-model switch and the transcript (ADR 0016).
 - Browser suite on Chromium 1440, WebKit iPhone 13 and Chromium 320 in both languages (ADR 0014).
 - Live site on Aevum testnet: one container with the relayer, indexer and keeper, its own production image, a proxy

@@ -100,6 +100,8 @@ export interface HostConfig {
 export interface WebConfig {
   judgeListing: string;
   repoUrl: string;
+  /** Where the home page's "Under the hood" SDK link points (ADR 0032). */
+  sdkUrl: string;
   statusPollSeconds: number;
   rpcTimeoutMs: number;
   indexerLagBlocks: number;
@@ -290,7 +292,9 @@ function validateWorker(c: CagarConfig): string[] {
   const w = c.web;
   if (!w) return [...problems, "web block is missing"];
   for (const key of ["statusPollSeconds", "rpcTimeoutMs", "indexerLagBlocks", "activityPollSeconds", "txPollSeconds", "receiptPollSeconds", "hostPollSeconds"] as const) positive(`web.${key}`, w[key]);
-  if (typeof w.repoUrl !== "string" || !/^https:\/\/\S+$/.test(w.repoUrl)) problems.push("web.repoUrl must be an https URL");
+  for (const key of ["repoUrl", "sdkUrl"] as const) {
+    if (typeof w[key] !== "string" || !/^https:\/\/\S+$/.test(w[key])) problems.push(`web.${key} must be an https URL`);
+  }
   if (!c.merchants.some((x) => x.id === w.judgeListing)) problems.push("web.judgeListing must be a merchant id");
   return problems;
 }

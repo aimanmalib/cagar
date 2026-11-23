@@ -78,6 +78,24 @@
       "indexed": "Read from the chain up to block {block}.",
       "loading": "Reading the indexer…",
       "off": "Counts show up once the indexer is running on this server."
+    },
+    "hood": {
+      "title": "Under the hood",
+      "contracts": {
+        "title": "Three contracts on Aevum testnet",
+        "body": "HoldVault keeps the held tUSD8 and enforces every capture and release. MandateBook keeps each agent's limits. MerchantRegistry says who may receive a hold and which key charges for them. None of them can be upgraded.",
+        "none": "No contracts are deployed on this network yet."
+      },
+      "sdk": {
+        "title": "Reuse it in your app",
+        "body": "The SDK types the signatures a guest or an agent makes and checks a receipt's items against the chain. A merchant API answers 402 with the hold to sign.",
+        "cta": "Open the SDK source"
+      },
+      "docs": {
+        "title": "Read how a hold works",
+        "body": "The life of a hold, agent mandates, the API and SDK, and the addresses this server uses, on one page.",
+        "cta": "Open the docs"
+      }
     }
   },
   "docs": {

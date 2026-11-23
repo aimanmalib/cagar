@@ -22,6 +22,12 @@ const homeReady = async (page: Page, d: Dict) => {
     await expect(shots.nth(i)).toHaveAttribute("alt", d.home.steps[id].shot);
     await expect.poll(() => shots.nth(i).evaluate((el: HTMLImageElement) => (el.complete ? el.naturalWidth : 0))).toBeGreaterThan(0);
   }
+  // "Under the hood" (ADR 0032): the three contracts of the deployment under test, and the SDK link from config.
+  const contracts = page.getByTestId("hood-contracts").locator("li");
+  await expect(contracts).toHaveCount(3);
+  for (let i = 0; i < 3; i++) await expect(contracts.nth(i)).toContainText(/0x[0-9a-fA-F]{40}/);
+  await expect(page.getByRole("link", { name: d.home.hood.sdk.cta })).toHaveAttribute("href", CONFIG.web.sdkUrl);
+  await expect(page.locator("main h2")).toHaveCount(4);
   await page.evaluate(() => window.scrollTo(0, 0));
 };
 const SCREENS: Screen[] = [

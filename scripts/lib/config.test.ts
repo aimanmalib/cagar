@@ -48,8 +48,10 @@ describe("config/cagar.json", () => {
     const c = clone();
     c.web.judgeListing = "no-such-stay";
     c.web.statusPollSeconds = 0;
+    c.web.sdkUrl = "packages/cagar-sdk";
     const problems = validateConfig(c).join("\n");
     expect(problems).toMatch(/judgeListing must be a merchant id/);
+    expect(problems).toMatch(/web.sdkUrl must be an https URL/);
     expect(problems).toMatch(/web.statusPollSeconds/);
     const missing = clone() as Partial<CagarConfig>;
     delete missing.web;
