@@ -1,0 +1,41 @@
+# cagar: the live site behind the host's reverse proxy (ADR 0024). No published port. The indexer and agent
+# databases and the alert file live in ../state/live. Run through deploy/deploy.sh, which sources deploy/hos.env
+# (host values, not tracked) and reads the repository's .env (not tracked) for the keys below only: the container
+# gets the keys the app signs with and nothing else (no merchant payout key, no deployer).
+# scripts/lib/deploy-files.test.ts keeps this list in step with the key names config/cagar.json asks for.
+name: cagar
+services:
+  cagar:
+    image: cagar:${CAGAR_TAG:-latest}
+    container_name: cagar
+    restart: unless-stopped
+    read_only: true
+    tmpfs: [/tmp, "/app/web/.next/cache:uid=1000,gid=1000"]
+    environment:
+      RELAYER_PRIVATE_KEY: ${RELAYER_PRIVATE_KEY:?}
+      DEMO_GUEST_PRIVATE_KEY: ${DEMO_GUEST_PRIVATE_KEY:?}
+      DEMO_OWNER_PRIVATE_KEY: ${DEMO_OWNER_PRIVATE_KEY:?}
+      AGENT_PRIVATE_KEY: ${AGENT_PRIVATE_KEY:?}
+      MERCHANT_1_CAPTURE_PRIVATE_KEY: ${MERCHANT_1_CAPTURE_PRIVATE_KEY:?}
+      MERCHANT_1_QUOTE_SIGNER_PRIVATE_KEY: ${MERCHANT_1_QUOTE_SIGNER_PRIVATE_KEY:?}
+      MERCHANT_2_CAPTURE_PRIVATE_KEY: ${MERCHANT_2_CAPTURE_PRIVATE_KEY:?}
+      MERCHANT_2_QUOTE_SIGNER_PRIVATE_KEY: ${MERCHANT_2_QUOTE_SIGNER_PRIVATE_KEY:?}
+      MERCHANT_3_CAPTURE_PRIVATE_KEY: ${MERCHANT_3_CAPTURE_PRIVATE_KEY:?}
+      MERCHANT_3_QUOTE_SIGNER_PRIVATE_KEY: ${MERCHANT_3_QUOTE_SIGNER_PRIVATE_KEY:?}
+      HACKATHON_ANTHROPIC_KEY: ${HACKATHON_ANTHROPIC_KEY:?}
+    volumes:
+      - ../state/live:/app/state
+    cpus: ${CAGAR_CPUS:-1}
+    mem_limit: ${CAGAR_MEM:-1g}
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/status').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
+      interval: 30s
+      timeout: 10s
+      start_period: 60s
+      retries: 3
+    networks: [proxy]
+
+networks:
+  proxy:
+    name: ${CAGAR_PROXY_NETWORK:?set CAGAR_PROXY_NETWORK in deploy/hos.env}
+    external: true

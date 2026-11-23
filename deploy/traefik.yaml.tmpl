@@ -1,0 +1,55 @@
+# Route for the public host name to the cagar container (ADR 0024), on its own routers so a certificate problem here
+# cannot affect any other name. deploy/deploy.sh fills the @...@ values from deploy/hos.env and copies the result
+# into the proxy's dynamic configuration folder.
+# - Pages and API answers: `Cache-Control: no-store, no-transform`. The CDN in front injects scripts into HTML
+#   and compresses it unless told `no-transform`, and every page shows live chain state, so nothing is stored.
+#   The proxy compresses instead (`compress`).
+# - /_next/static: file names carry a content hash, so Next's own long-lived Cache-Control is kept.
+# - @ROBOTS@ = the X-Robots-Tag value (`noindex, nofollow` while the repository is private; see hos.env.example).
+http:
+  routers:
+    cagar:
+      entryPoints: [https]
+      rule: Host(`@DOMAIN@`)
+      service: cagar-svc
+      middlewares: [cagar-compress, cagar-headers, cagar-nostore]
+      tls:
+        certResolver: @CERT_RESOLVER@
+      priority: 100
+    cagar-static:
+      entryPoints: [https]
+      rule: Host(`@DOMAIN@`) && PathPrefix(`/_next/static/`)
+      service: cagar-svc
+      middlewares: [cagar-compress, cagar-headers]
+      tls:
+        certResolver: @CERT_RESOLVER@
+      priority: 110
+    cagar-http:
+      entryPoints: [http]
+      rule: Host(`@DOMAIN@`)
+      service: cagar-svc
+      middlewares: [cagar-https]
+      priority: 100
+  middlewares:
+    cagar-compress:
+      compress: {}
+    cagar-headers:
+      headers:
+        stsSeconds: 31536000
+        contentTypeNosniff: true
+        referrerPolicy: strict-origin-when-cross-origin
+        customResponseHeaders:
+          X-Robots-Tag: "@ROBOTS@"
+    cagar-nostore:
+      headers:
+        customResponseHeaders:
+          Cache-Control: "no-store, no-transform"
+    cagar-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+  services:
+    cagar-svc:
+      loadBalancer:
+        servers:
+          - url: http://cagar:3000

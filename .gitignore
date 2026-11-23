@@ -28,6 +28,8 @@ dalaman/
 *.sqlite
 *.sqlite3
 keystore/
+# Host values of the live deploy (deploy/hos.env.example is the tracked template)
+deploy/hos.env
 NEXT.md
 CLAUDE.md
 CLAUDE.local.md
