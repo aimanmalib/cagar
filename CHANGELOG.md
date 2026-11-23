@@ -11,6 +11,10 @@ capture, release and expire there.
 
 ### Contracts
 
+- Deployed to QDay Aevum testnet (chain 44005), 2026-11-23: MerchantRegistry
+  `0xAA3447fD2deaB2E8c65D17Ab0cd1dA698E0B35ad`, HoldVault `0x90ea9dFc26C0c2b01D88700A3EA2B309b8623c4a`, MandateBook
+  `0x188ffAF24A6caE0d935b496DF1C98b18E574cbe2`, three demo merchants registered; addresses pinned in
+  `config/cagar.json`, Foundry's record committed, cycle (a) passed on chain (ADR 0023).
 - `MerchantRegistry`: merchants with a display name, payout address, capture key and quote signer; the owner registers
   and switches merchants on or off and never holds funds (ADR 0003).
 - `HoldVault`: guest holds opened with an EIP-3009 `ReceiveWithAuthorization` bound to the hold's terms, itemised partial

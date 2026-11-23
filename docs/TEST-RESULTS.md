@@ -1,7 +1,50 @@
 # Test results
 
-Measured numbers only. Each section says how it was measured, so anyone can run it again. Sections for the live
-Aevum cycles and the agent drill are added when those are measured.
+Measured numbers only. Each section says how it was measured, so anyone can run it again. Sections for the
+remaining Aevum cycles (b–d) and the agent drill on Aevum are added when those are measured.
+
+## Deploy and cycle (a) on Aevum testnet (2026-11-23)
+
+Chain 44005, RPC `https://rpc-test.qday.info`, explorer `https://explorer-test.qday.info`. All transactions are legacy
+(type 0) at 1 gwei. Contracts were deployed with `make deploy-aevum` from the encrypted deployer keystore (ADR 0002,
+ADR 0023); Foundry's record is `contracts/broadcast/Deploy.s.sol/44005/run-latest.json` and the addresses are pinned
+in `config/cagar.json` (`networks.aevum.contracts`). `scripts/lib/aevum-deployment.test.ts` keeps the two in step.
+
+| Contract | Address |
+|---|---|
+| MerchantRegistry | `0xAA3447fD2deaB2E8c65D17Ab0cd1dA698E0B35ad` |
+| HoldVault | `0x90ea9dFc26C0c2b01D88700A3EA2B309b8623c4a` |
+| MandateBook (created by HoldVault) | `0x188ffAF24A6caE0d935b496DF1C98b18E574cbe2` |
+
+| Deploy step | Tx hash | Gas used |
+|---|---|---|
+| Create MerchantRegistry | `0x373f034a90dcefc65a6a87663a926f15e2ff0484715683f296a8335aebb509d3` | 616,552 |
+| Create HoldVault + MandateBook | `0x35075cdde75d33a85535af850f5a766df80b82bc4940ceca268ddf4a17e45d6b` | 3,739,551 |
+| Register Seri Pantai Homestay | `0x914522fa54825761eceba7272d2a60972c0d889fe1e823f7ff340ab2023d3a28` | 118,981 |
+| Register Bukit Kabus Chalet | `0x79809bb5c3d45c4b9ab24423769da95a3bbf79732d846b75bad3cd6dc6782d7b` | 118,969 |
+| Register Laguna Stay | `0xfd2ffdb0a8abe723687fe0c88dff9a194b6d90bc855dee9834e6d802e27a410c` | 118,885 |
+
+`eth_getCode` is non-empty for all three addresses. Gas for the deployer and for Seri Pantai's capture key came from
+the relayer's faucet balance (ADR 0023): 0.02 tQDAY (`0xe190163f7c8467b6f3aec17a8423ae6a9133b2ea2fe8d6dbda164e9b8303cf4b`)
+and 0.01 tQDAY (`0x80ec768fa039ecc3a8f396caa7ad3d5d58a64ceb0408d96b9b69dd9eb643abb0`).
+
+Cycle (a) through the HTTP API, with the relayer, merchant API and indexer running in the script's process:
+
+```
+pnpm --filter @cagar/scripts cycle-api a --network aevum --out "$PWD/state/runs/cycle-a-aevum.json"
+```
+
+| Step | Amount (tUSD8) | Sent by | Tx hash | Gas used |
+|---|---|---|---|---|
+| Authorize (guest signature, relayer submits) | 1.00 | relayer | `0x98e9a8fc4e1ad042975e6e9d7360fef5a4a801fd5b9603502a60608904fce053` | 201,524 |
+| Capture 1: Late check-out | 0.15 | merchant capture key | `0x8664af727996e1fb26bcf2c33d7e0ef48d76634a98e1365ba22ba34ac80c5bb3` | 98,270 |
+| Capture 2: Extra cleaning | 0.20 | merchant capture key | `0xa1e1c9c64ed8e35ab370e42426478c4df0113631dee40077f60bf0a411c0f084` | 81,182 |
+| Release | 0.65 back to guest | merchant capture key | `0x0351a0708696b21233fb2e8436c061f022a67d140b95238ccc30b2271f26379c` | 97,244 |
+
+Hold `0x2abcdcfbcd8094dd192528697b68969970ea337a6044976ee9074a83309372f3`. All four receipts have status 1. The guest
+sent no transaction. Balances read on chain afterwards: demo guest 1.65 tUSD8 (2.00 − 0.35), Seri Pantai payout
+0.35 tUSD8, HoldVault 0. Both receipts were checked against the indexer (`itemsHash` `0x6a5405…0cc8` and
+`0xcc5b70…9524`, the same as on the fork, because the items are the same).
 
 ## Cycle (a) on a local fork of Aevum testnet (2026-11-20)
 
