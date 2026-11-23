@@ -317,9 +317,11 @@ export function networkByName(c: CagarConfig, name: string): NetworkConfig {
 }
 
 /** Pinned addresses from the config win; otherwise the file the last `make deploy-*` wrote. */
-export function deploymentFor(n: NetworkConfig, dir: URL = deploymentsDir()): Deployment {
+export function deploymentFor(n: NetworkConfig, dir?: URL): Deployment {
   if (n.contracts) return n.contracts;
-  const file = new URL(`${n.chainId}.json`, dir);
+  // The folder is worked out only here: in the bundled app the URL it is built from may not resolve, and pinned
+  // addresses must not depend on it (a default parameter would compute it first and throw).
+  const file = new URL(`${n.chainId}.json`, dir ?? deploymentsDir());
   if (!existsSync(/* turbopackIgnore: true */ file)) {
     throw new Error(`No Cagar deployment for chain ${n.chainId}. Run the matching make deploy-* first.`);
   }
