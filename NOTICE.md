@@ -11,12 +11,16 @@ the Next.js app under `web/`; later commits change them. See `docs/decisions/000
 The project builds on the open-source projects below. None of their code is copied into this repository: the
 Solidity libraries are git submodules that keep their own LICENSE files, and the JavaScript packages are installed
 from npm.
-## Slide styles (`deck/`)
+## Slide deck (`deck/`)
 
-`deck/studio.css` and `deck/studio.js` follow the layout of the "studio" template in
-[frontend-slides](https://github.com/zarazhangrui/frontend-slides) (MIT) at commit `9906a34`: a fixed 1920 × 1080
-stage, the type scale and the print rules. They were written from that template's description; no file from that
-repository is copied.
+`deck/index.html` and `docs/deck.pdf` are generated from `deck/kandungan.json` by the author's slide generator, which is not part of this repository
+(its name and version are in `deck/JANA.json`); its layout and print rules are not stored here. Colours come from the
+web app's tokens; fonts are embedded in the generated files.
+
+| Asset | Author | License |
+|---|---|---|
+| Schibsted Grotesk `deck/fonts/schibsted-grotesk-latin.woff2` (Latin subset) | The Schibsted-Grotesk Project Authors | SIL Open Font License 1.1 (`deck/fonts/OFL-schibsted-grotesk.txt`) |
+| IBM Plex Mono | IBM | shared with the demo film, see below |
 
 ## Solidity libraries (`contracts/lib`, git submodules)
 

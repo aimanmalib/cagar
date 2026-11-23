@@ -2,6 +2,9 @@
 
 Date: 2026-11-22 · Status: accepted
 
+> Superseded in part by [0030](0030-generated-slide-deck.md): the source is now `deck/kandungan.json` and the HTML, PDF and
+> slide text are generated from it. The rules below (criteria labels, numbers from the sources, at most 10 slides) still apply.
+
 ## Context
 
 PRD §8 D1–D5: a deck of at most 10 slides, each labelled with one of the five official judging criteria, every number

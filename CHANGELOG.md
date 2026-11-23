@@ -9,6 +9,12 @@ capture, release and expire there.
 
 ## [Unreleased]
 
+### Slide deck
+
+- The deck is generated from `deck/kandungan.json`: one self-contained `deck/index.html`, `docs/deck.pdf`,
+  `deck/meta.json` and `deck/JANA.json` (PDF and source hashes), in the web app's colours and fonts. The deck test
+  fails when the generated files no longer match the source (ADR 0030).
+
 ### Link previews
 
 - Tab icon (`/favicon.ico`, `icon.png`), a 1200 × 630 share card, and `og:*` / `twitter:*` tags with an absolute

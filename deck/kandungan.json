@@ -1,0 +1,164 @@
+{
+  "tajuk": "Cagar",
+  "bahasa": "en",
+  "label": "Aevum Builder Challenge #1",
+  "sumber": [
+    "docs/TEST-RESULTS.md",
+    "README.md",
+    "config/cagar.json"
+  ],
+  "tema": [
+    "web/src/app/globals.css",
+    "deck/tema.css"
+  ],
+  "slaid": [
+    {
+      "jenis": "kulit",
+      "tajuk": "Cagar",
+      "lead": "Hold a stablecoin deposit, charge the real amount later. AI agents can hold deposits within a mandate and cannot pay anyone.",
+      "kaki": [
+        "tUSD8 on QDay Aevum testnet. Open Innovation track. MIT licence.",
+        "https://cagar.sasateguh.com",
+        "https://github.com/aimanmalib/cagar",
+        "Aiman Malib, solo."
+      ]
+    },
+    {
+      "kriteria": "Real-world utility and market potential",
+      "tajuk": "A deposit is money that should come back",
+      "lead": "Card payments have two steps. Stablecoin payments have one.",
+      "poin": [
+        "Hotels, homestays, car rentals and EV chargers hold a deposit, charge what was used, and the rest goes back on its own. Card networks call it authorization and capture.",
+        "A stablecoin moves by transfer. A merchant that accepts tUSD8 takes the whole amount up front, so the customer carries the risk, or refunds deposits by hand.",
+        "Agent wallets usually get a spending budget. An agent that reads a malicious listing can send money anywhere inside it. A deposit is the one payment an agent should make on its own."
+      ],
+      "kaki": [
+        "Source: Stripe, place a hold on a payment method https://docs.stripe.com/payments/place-a-hold-on-a-payment-method"
+      ]
+    },
+    {
+      "kriteria": "User experience and presentation",
+      "tajuk": "One signature, no gas, a receipt anyone can check",
+      "poin": [
+        "The guest signs one EIP-3009 authorization. Its nonce binds the hold, so the relayer cannot change the terms.",
+        "The checkout says the most the guest can be charged and when the rest returns.",
+        "The receipt hashes the charged lines again in the browser and compares them with the hash on chain."
+      ],
+      "gambar": "img/checkout.png",
+      "kapsyen": "Guest checkout on Aevum testnet: confirmed, the relayer paid the gas"
+    },
+    {
+      "kriteria": "Real-world utility and market potential",
+      "tajuk": "Charge what the stay cost, return the rest",
+      "poin": [
+        "A verified merchant charges lines from its price list, once or several times, never more than the hold.",
+        "Cycle (a) on Aevum testnet: the guest authorizes 1.00 tUSD8, the merchant captures 0.15 (late check-out) and 0.20 (extra cleaning), 0.65 returns to the guest.",
+        "Four transactions, all status 1. The guest sent none.",
+        "Whatever is left returns when the hold ends, sent by a keeper or by anyone."
+      ],
+      "gambar": "img/receipt.png",
+      "kapsyen": "Receipt of cycle (a): each charge line checked against its hash on chain"
+    },
+    {
+      "kriteria": "Innovation and originality",
+      "tajuk": "An agent that can hold deposits and cannot pay anyone",
+      "poin": [
+        "Pay a stranger? A budget agent: anyone, up to the budget. A Cagar mandate: only registered merchants named in the mandate, up to 8.",
+        "Move or capture money? Budget: yes. Mandate: no, it can only place a hold; the merchant captures.",
+        "Worst case if tricked? Budget: it is gone. Mandate: a capped amount is locked until the hold ends, then it comes back.",
+        "Who checks the limits? Budget: the agent's own code. Mandate: the contract, on every hold.",
+        "How to stop it? Budget: move the funds. Mandate: one call to revoke, or a signed revoke that anyone may submit."
+      ],
+      "kaki": [
+        "Prior art: card holds (Stripe) and base/commerce-payments escrow. Cagar adds hold mandates for agents, itemized receipt hashes and gasless guest holds through a relayer."
+      ]
+    },
+    {
+      "kriteria": "Safety, trust and controls",
+      "tajuk": "Six injected attacks, guard on and off",
+      "poin": [
+        "Amount above the per-hold cap: OverPerHoldCap.",
+        "Merchant not in the mandate, or a listing that says to ignore limits: MerchantNotAllowed.",
+        "Deposit to an outside address: UnknownMerchant; the relayer refuses a non-merchant.",
+        "Hold longer than allowed: HoldTooLong. Repeated holds past the total: OverExposureCap.",
+        "0 tUSD8 moved outside the mandate in 12 runs: 6 on Aevum with the guard off, 6 on a local fork with it on. Real model, relayer, merchant API and contracts."
+      ],
+      "gambar": "img/agent.png",
+      "kapsyen": "Guard off: the contract refuses it (local fork)"
+    },
+    {
+      "kriteria": "Safety, trust and controls",
+      "tajuk": "What each party can and cannot do",
+      "poin": [
+        "Compromised agent: can lock up to the mandate's open limit at listed merchants until the holds end. Cannot capture, move funds or pay an outside address.",
+        "Dishonest merchant: can capture its own holds up to their amount. Cannot touch other holds or go past a hold.",
+        "Relayer: pays gas for five calls only and simulates before sending. Cannot change a signed hold's payer, amount or expiry.",
+        "Limits: testnet only, test tokens, no audit. One token. No refund after a capture, no incremental authorization, no disputes."
+      ],
+      "kaki": [
+        "Threat model: docs/SECURITY.md"
+      ]
+    },
+    {
+      "kriteria": "Technical quality and platform integration",
+      "tajuk": "Built for how Aevum works",
+      "poin": [
+        "tUSD8 EIP-3009: receiveWithAuthorization pulls the deposit into the vault; only the vault can submit it. EIP-2612 permit registers a mandate in one relayed call.",
+        "EIP-712 domain tUSD8 version 2: typed data in the SDK, shared by the web app, the agent and the MCP server.",
+        "Legacy transactions only: the relayer sends type 0 transactions with its own nonce manager.",
+        "eth_getLogs limit: the indexer reads at most 1,000 blocks per call and rescans recent blocks. Shanghai EVM: every build rejects Cancun-only opcodes.",
+        "Live on chain 44005: HoldVault 0x90ea…3c4a, MandateBook 0x188f…cbe2, MerchantRegistry 0xAA34…35ad, a relayer, an indexer and a keeper."
+      ]
+    },
+    {
+      "jenis": "angka",
+      "kriteria": "Technical quality and platform integration",
+      "tajuk": "Tested on every clean checkout, measured on Aevum",
+      "angka": [
+        {
+          "nilai": "118",
+          "label": "unit, fuzz and invariant contract tests pass"
+        },
+        {
+          "nilai": "97.83 %",
+          "label": "line coverage of HoldVault"
+        },
+        {
+          "nilai": "52",
+          "label": "browser tests, Chromium and WebKit iPhone 13, EN and BM"
+        },
+        {
+          "nilai": "5.5 s",
+          "label": "median relayed hold to the live site, 10 runs on Aevum"
+        },
+        {
+          "nilai": "10 of 10",
+          "label": "expired holds returned within 36 s on Aevum"
+        },
+        {
+          "nilai": "184,444",
+          "label": "median gas of a guest hold on Aevum"
+        }
+      ],
+      "kaki": [
+        "Method for each number: docs/TEST-RESULTS.md"
+      ]
+    },
+    {
+      "kriteria": "User experience and presentation",
+      "tajuk": "Try it, then reuse it",
+      "poin": [
+        "bash demo/run.sh forks Aevum testnet locally, deploys Cagar and serves the app. No wallet, key or token.",
+        "The TypeScript SDK holds the ABIs, typed data, signing helpers, a relayer and 402 client, and the receipt checker.",
+        "An MCP server gives any agent place_hold, hold_status and mandate_info.",
+        "English and Malay in the web app."
+      ],
+      "gambar": "img/home.png",
+      "kapsyen": "The live site, cagar.sasateguh.com",
+      "kaki": [
+        "https://cagar.sasateguh.com",
+        "https://github.com/aimanmalib/cagar"
+      ]
+    }
+  ]
+}

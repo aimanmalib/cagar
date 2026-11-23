@@ -1,0 +1,12 @@
+/* Deck theme for the shared deck generator: maps the web app's tokens (web/src/app/globals.css, listed first in
+   deck/kandungan.json "tema") to the names the generator reads, and embeds the app's own fonts so the PDF prints
+   without the network. Change colours in globals.css, not here. */
+@font-face{font-family:"Schibsted Grotesk";src:url(fonts/schibsted-grotesk-latin.woff2) format("woff2");font-weight:400 800}
+@font-face{font-family:"IBM Plex Mono";src:url(../demo/video/assets/fonts/plex-mono-500.woff2) format("woff2");font-weight:500}
+:root{
+  --accent: var(--held);
+  --muted: var(--ink-3);
+  --font-body: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-display: "Schibsted Grotesk", system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+}
