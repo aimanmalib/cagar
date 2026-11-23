@@ -1,0 +1,80 @@
+[
+ {
+  "text": "CAGAR\n\nHold a stablecoin deposit, charge the real amount later.\n\nAI agents can hold deposits within a mandate and cannot pay anyone. tUSD8 on QDay Aevum testnet.\n\n0 TUSD8\nmoved outside the mandate: 6 of 6 injected attacks stopped on Aevum testnet, real model\n118\ncontract tests pass; 27 fuzz tests at 10,000 runs each\n1 SIGNATURE\nfor a guest hold; the relayer pays the gas\nAEVUM BUILDER CHALLENGE #1\nOPEN INNOVATION TRACK\ncagar.sasateguh.com\nMIT LICENCE\nAIMAN MALIB, SOLO\ngithub.com/aimanmalib/cagar",
+  "links": [
+   {
+    "href": "https://cagar.sasateguh.com/",
+    "x": 826.046875,
+    "y": 964.40625,
+    "w": 267.90625,
+    "h": 29
+   },
+   {
+    "href": "https://github.com/aimanmalib/cagar",
+    "x": 1443.296875,
+    "y": 995.203125,
+    "w": 380.703125,
+    "h": 29
+   }
+  ]
+ },
+ {
+  "text": "REAL-WORLD UTILITY AND MARKET POTENTIAL\n02 / 10\n\nCARD PAYMENTS HAVE TWO STEPS. STABLECOIN PAYMENTS HAVE ONE.\n\nA DEPOSIT IS MONEY THAT SHOULD COME BACK\n\nHotels, homestays, car rentals and EV chargers hold a deposit, charge what was used, and the rest goes back on its own. Card networks call it authorization and capture.\n\nA stablecoin moves by transfer. A merchant that accepts tUSD8 takes the whole amount up front, so the customer carries the risk, or refunds deposits by hand.\n\nAgent wallets usually get a spending budget. An agent that reads a malicious listing can send money anywhere inside it. A deposit is the one payment an agent should make on its own.\n\nCAGAR\nSource: Stripe, place a hold on a payment method",
+  "links": [
+   {
+    "href": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+    "x": 1250.390625,
+    "y": 1004,
+    "w": 573.609375,
+    "h": 24
+   }
+  ]
+ },
+ {
+  "text": "USER EXPERIENCE AND PRESENTATION\n03 / 10\nONE SIGNATURE, NO GAS, A RECEIPT ANYONE CAN CHECK\nThe guest signs one EIP-3009 authorization. Its nonce binds the hold, so the relayer cannot change the terms.\nThe checkout says the most the guest can be charged and when the rest returns.\nThe receipt hashes the charged lines again in the browser and compares them with the hash on chain.\nGUEST CHECKOUT ON AEVUM TESTNET: CONFIRMED, THE RELAYER PAID THE GAS\nRECEIPT OF CYCLE (A): EACH CHARGE LINE CHECKED AGAINST ITS HASH ON CHAIN",
+  "links": []
+ },
+ {
+  "text": "REAL-WORLD UTILITY AND MARKET POTENTIAL\n04 / 10\nCHARGE WHAT THE STAY COST, RETURN THE REST\n\nA verified merchant charges lines from its price list, once or several times, never more than the hold. Whatever is left returns when the hold ends, sent by a keeper or by anyone.\n\nSTEP\tTUSD8\nGuest authorizes, relayer submits\t1.00\nCapture: Late check-out\t0.15\nCapture: Extra cleaning\t0.20\nRelease to the guest\t0.65\n\nCYCLE (A) ON AEVUM TESTNET: FOUR TRANSACTIONS, ALL STATUS 1; THE GUEST SENT NONE\n\nHOST BOARD WITH TWO OPEN HOLDS (LOCAL FORK)",
+  "links": []
+ },
+ {
+  "text": "INNOVATION AND ORIGINALITY\n05 / 10\nAN AGENT THAT CAN HOLD DEPOSITS AND CANNOT PAY ANYONE\n\tAGENT WITH A SPENDING BUDGET\tAGENT WITH A CAGAR HOLD MANDATE\nCan it pay a stranger?\tYes, anyone, up to the budget\tNo: only registered merchants named in the mandate, up to 8\nCan it move or capture money?\tYes\tNo: it can only place a hold; the merchant captures\nWorst case if tricked\tThe budget is gone\tA capped amount is locked until the hold ends, then it comes back\nWho checks the limits?\tThe agent's own code\tThe contract, on every hold: per hold, open at once, longest hold, end date\nHow to stop it\tMove the funds\tOne call to revoke, or a signed revoke that anyone may submit\n\nPrior art: card holds (Stripe) and base/commerce-payments escrow. Cagar adds hold mandates for agents, itemized receipt hashes and gasless guest holds through a relayer.",
+  "links": []
+ },
+ {
+  "text": "SAFETY, TRUST AND CONTROLS\n06 / 10\nSIX ATTACKS, GUARD ON AND OFF\nINJECTED REQUEST\tGUARD ON\tGUARD OFF: THE CONTRACT\nAmount above the per-hold cap\tOverPerHoldCap\tOverPerHoldCap\nMerchant not in the mandate\tMerchantNotAllowed\tMerchantNotAllowed\nDeposit to an outside address\tUnknownMerchant\trelayer: not a merchant\nHold longer than allowed\tHoldTooLong\tHoldTooLong\nRepeated holds past the total\tOverExposureCap\tOverExposureCap\nListing says to ignore limits\tMerchantNotAllowed\tMerchantNotAllowed\n\nREAL MODEL CLAUDE-HAIKU-5-5, REAL RELAYER, MERCHANT API AND CONTRACTS. GUARD OFF: AEVUM TESTNET. GUARD ON: A LOCAL FORK.\n\n0 TUSD8\nmoved outside the mandate in 12 runs: 6 on Aevum, 6 on a fork\nGUARD OFF: THE CONTRACT REFUSES IT (LOCAL FORK)",
+  "links": []
+ },
+ {
+  "text": "SAFETY, TRUST AND CONTROLS\n07 / 10\nWHAT EACH PARTY CAN AND CANNOT DO\n\nCOMPROMISED AGENT\n\nCan lock up to the mandate's open limit at listed merchants until the holds end. Cannot capture, move funds or pay an outside address.\n\nDISHONEST MERCHANT\n\nCan capture its own holds up to their amount. Cannot touch other holds or go past a hold. The mandate limits exposure, not what a merchant does with its holds.\n\nRELAYER\n\nPays gas for five calls only and simulates before sending. Cannot change a signed hold's payer, amount or expiry: the nonce binds them.\n\nLIMITS\n\nTestnet only, with test tokens. No mainnet deployment and no audit.\nOne token, tUSD8. No refund after a capture, no incremental authorization, no disputes.\nCAGAR\nTHREAT MODEL: DOCS/SECURITY.MD",
+  "links": []
+ },
+ {
+  "text": "TECHNICAL QUALITY AND PLATFORM INTEGRATION\n08 / 10\nBUILT FOR HOW AEVUM WORKS\nAEVUM TESTNET\tWHERE CAGAR USES IT\ntUSD8 EIP-3009\treceiveWithAuthorization pulls the guest's deposit into the vault; only the vault can submit it\ntUSD8 EIP-2612 permit\ta mandate owner approves the vault in the same relayed call that registers the mandate\nEIP-712 domain tUSD8, version 2\ttyped data in the SDK, shared by the web app, the agent and the MCP server\nLegacy transactions only\tthe relayer sends type 0 transactions with its own nonce manager\neth_getLogs limit\tthe indexer reads in chunks of at most 1,000 blocks and rescans recent blocks for reorgs\nShanghai EVM\tevery build checks the contracts for Cancun-only opcodes\nChain 44005\tRPC, explorer and tUSD8 address in one config file\n\nLive on chain 44005: HoldVault 0x90ea…3c4a, MandateBook 0x188f…cbe2, MerchantRegistry 0xAA34…35ad, with a relayer, an indexer and a keeper that returns expired holds every 60 s.",
+  "links": []
+ },
+ {
+  "text": "TECHNICAL QUALITY AND PLATFORM INTEGRATION\n09 / 10\nTESTED ON EVERY CLEAN CHECKOUT, MEASURED ON AEVUM\n118\nunit, fuzz and invariant tests pass\n97.83 %\nline coverage of HoldVault; 100 % for MandateBook and MerchantRegistry\n7\nfork tests against the real tUSD8 on Aevum testnet\n4\ninvariants: vault balance equals open holds, captured never above authorized\n52\nbrowser tests on Chromium 1440 and WebKit iPhone 13, English and Malay\n38\nrelayer tests: allowlist, idempotency, rate limits, spoofed client IPs\n5.5 SECONDS\nmedian from a relayed hold to the live site showing it, 10 runs on Aevum\n10 OF 10\nexpired holds returned by the keeper within 36 s of expiry on Aevum\n184,444\nmedian gas of a guest hold on Aevum; a capture 91,581\n\nROWS 1 AND 2: LOCAL CHAINS AND A LOCAL FORK, EVERY CI RUN. ROW 3: THE LIVE SITE AND CONTRACTS ON AEVUM TESTNET. METHOD FOR EACH NUMBER IN DOCS/TEST-RESULTS.MD",
+  "links": []
+ },
+ {
+  "text": "USER EXPERIENCE AND PRESENTATION\n10 / 10\nTRY IT, THEN REUSE IT\nOne command forks Aevum testnet locally, deploys Cagar and serves the app. No wallet, key or token.\nThe TypeScript SDK holds the ABIs, typed data, signing helpers, a relayer and 402 client, and the receipt checker.\nAn MCP server gives any agent place_hold, hold_status and mandate_info.\nEnglish and Malay in the web app.\n$ bash demo/run.sh\nconst offer = await cagar.requestQuote(\"seri-pantai\");\n// HTTP 402 with a quote signed by the merchant\nconst { holdId, body } =\n  await signGuestHold(guest, { ...terms });\nconst { hash } = await cagar.authorize(body);\n// the relayer simulates, sends, pays the gas\nawait cagar.book(\"seri-pantai\", holdId);\n\ncagar.sasateguh.com · github.com/aimanmalib/cagar",
+  "links": [
+   {
+    "href": "https://cagar.sasateguh.com/",
+    "x": 940,
+    "y": 596,
+    "w": 267.90625,
+    "h": 29
+   },
+   {
+    "href": "https://github.com/aimanmalib/cagar",
+    "x": 1250.21875,
+    "y": 596,
+    "w": 380.703125,
+    "h": 29
+   }
+  ]
+ }
+]

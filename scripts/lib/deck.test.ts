@@ -78,6 +78,13 @@ describe("slide deck", () => {
     expect(pdfPageCount(readFileSync(join(ROOT, "docs/deck.pdf")))).toBe(slides.length);
   });
 
+  it("ships the export's slide text (deck/meta.json) for the current slides", () => {
+    const meta = JSON.parse(read("deck/meta.json")) as { text: string }[];
+    expect(meta.length).toBe(slides.length);
+    const headings = slides.map((s) => s.match(/<h[12][^>]*>([^<]+)</)?.[1]?.toUpperCase() ?? "");
+    expect(meta.map((m, k) => m.text.includes(headings[k]!))).toEqual(slides.map(() => true));
+  });
+
   it("uses no em dash in slide text", () => {
     expect(slides.filter((s) => slideText(s).includes("—"))).toEqual([]);
   });

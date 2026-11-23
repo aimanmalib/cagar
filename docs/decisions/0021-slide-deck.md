@@ -37,7 +37,9 @@ guest hold). The checkout, receipt and cover images come from the live site (`to
 read-only pages); the host board and the agent console stay from the local fork, because the live host board has no
 open hold to show, and their captions say so. The PDF is now exported to `docs/deck.pdf` (vector, one page per
 slide, links kept), and `scripts/lib/deck.test.ts` fails when its page count differs from the slide count, which is
-the usual sign that the slides were edited without exporting again. The PPTX (one image per slide plus links and
+the usual sign that the slides were edited without exporting again. The export also writes `deck/meta.json` (each slide's text
+and links, which the submission checker reads for its number, wording and link checks); it is committed, and the test
+fails when it has a different slide count or misses a slide's heading. The PPTX (one image per slide plus links and
 hidden text) is not committed; it is attached to the release. Link check: the repository link answers only once the
 repository is public, so it runs on the final export.
 
@@ -50,5 +52,5 @@ repository is public, so it runs on the final export.
 
 ## How to undo
 
-Delete `deck/`, `docs/deck.pdf` and `scripts/lib/deck.test.ts`, and the PDF link in the README's file table; nothing
+Delete `deck/` (with `deck/meta.json`), `docs/deck.pdf` and `scripts/lib/deck.test.ts`, and the PDF link in the README's file table; nothing
 else reads them.
