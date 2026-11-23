@@ -33,6 +33,10 @@ capture, release and expire there.
 - `@cagar/sdk` and the merchant booking API that answers 402 with a hold quote (ADR 0010).
 - Booking agent with four tools, a mandate guard named after the contract errors, stored runs and replay (ADR 0015).
 - Prompt-injection drill: six variants, guard on and off, scored from the vault (ADR 0017).
+- Agent cycles (c) and (d) (`server/src/agent-cycles.ts`): mandate → agent hold → capture → release, and a hold
+  request outside the mandate mined on purpose so its `MerchantNotAllowed` revert has a transaction hash; the drill
+  and the agent runs also work on Aevum testnet (`--network aevum`, `--modes`), releasing their holds after each run
+  (ADR 0025).
 - `@cagar/mcp`: a stdio MCP server with `place_hold`, `hold_status` and `mandate_info` (ADR 0018).
 - `scripts/recycle.ts`: return demo merchants' captures to the demo guest when it runs low (ADR 0020).
 
