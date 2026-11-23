@@ -112,6 +112,8 @@ export interface WebConfig {
   receiptPollSeconds: number;
   /** Host board /host: how often it reads the merchant's open holds (ADR 0013). */
   hostPollSeconds: number;
+  /** Response headers on every answer of the web app (ADR 0033). */
+  securityHeaders: Record<string, string>;
 }
 
 /** Indexer polling (ADR 0009). All values are integers. */
@@ -296,6 +298,20 @@ function validateWorker(c: CagarConfig): string[] {
     if (typeof w[key] !== "string" || !/^https:\/\/\S+$/.test(w[key])) problems.push(`web.${key} must be an https URL`);
   }
   if (!c.merchants.some((x) => x.id === w.judgeListing)) problems.push("web.judgeListing must be a merchant id");
+  problems.push(...securityHeaderProblems(w.securityHeaders));
+  return problems;
+}
+
+/** The headers must be plain strings, and the policy must say who may frame the pages (clickjacking, ADR 0033). */
+export function securityHeaderProblems(h: unknown): string[] {
+  if (!h || typeof h !== "object" || Array.isArray(h)) return ["web.securityHeaders must be an object of header names to values"];
+  const problems: string[] = [];
+  for (const [name, value] of Object.entries(h)) {
+    if (!/^[A-Za-z][A-Za-z0-9-]*$/.test(name)) problems.push(`web.securityHeaders: "${name}" is not a header name`);
+    if (typeof value !== "string" || !value.trim() || /[\r\n]/.test(value)) problems.push(`web.securityHeaders.${name} must be a one-line string`);
+  }
+  const csp = (h as Record<string, unknown>)["Content-Security-Policy"];
+  if (typeof csp !== "string" || !/(^|;)\s*frame-ancestors\s/.test(csp)) problems.push("web.securityHeaders.Content-Security-Policy must set frame-ancestors");
   return problems;
 }
 

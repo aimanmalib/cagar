@@ -9,6 +9,12 @@ capture, release and expire there.
 
 ## [Unreleased]
 
+### Security headers
+
+- Every page and API answer carries a `Content-Security-Policy` with `frame-ancestors 'none'`, `X-Frame-Options: DENY`
+  and a `Permissions-Policy`, set by the app from `web.securityHeaders` in `config/cagar.json`, so no other site can
+  frame the checkout or the host board. `X-Powered-By` is no longer sent. The deploy check fails without them (ADR 0033).
+
 ### Slide deck
 
 - The deck is generated from `deck/kandungan.json`: one self-contained `deck/index.html`, `docs/deck.pdf`,

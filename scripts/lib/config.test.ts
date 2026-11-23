@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { privateKeyToAccount } from "viem/accounts";
 import { encodeAbiParameters, keccak256, parseUnits } from "viem";
 import { signerFor } from "./accounts";
-import { loadConfig, validateConfig, type CagarConfig } from "./config";
+import { loadConfig, securityHeaderProblems, validateConfig, type CagarConfig } from "./config";
 import { authorizationNonce, holdIdOf, itemsHash } from "./holds";
 
 // Checks the SHAPE of config/cagar.json and the rules scripts rely on, never the owner's values.
@@ -56,6 +56,15 @@ describe("config/cagar.json", () => {
     const missing = clone() as Partial<CagarConfig>;
     delete missing.web;
     expect(validateConfig(missing as CagarConfig).join()).toMatch(/web block is missing/);
+  });
+
+  it("requires security headers that keep other sites from framing the pages (ADR 0033)", () => {
+    const c = clone();
+    expect(securityHeaderProblems(c.web.securityHeaders)).toEqual([]);
+    c.web.securityHeaders = { ...c.web.securityHeaders, "Content-Security-Policy": "object-src 'none'" };
+    expect(validateConfig(c).join()).toMatch(/must set frame-ancestors/);
+    expect(securityHeaderProblems({ "Bad Name": "x", "X-Ok": "a\r\nSet-Cookie: y" }).join("\n")).toMatch(/not a header name[\s\S]*one-line/);
+    expect(securityHeaderProblems(["x"]).join()).toMatch(/must be an object/);
   });
 
   it("rejects indexer and keeper values the polling loop cannot use", () => {

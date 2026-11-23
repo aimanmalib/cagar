@@ -115,6 +115,8 @@ three demo merchants, so a visitor needs no wallet (PRD D7). Anyone can therefor
   `config/cagar.json`); past the cap the last run is replayed with a "Replay" label.
 - the visitor IP is read from `cf-connecting-ip` only when the connection comes from a Cloudflare range listed in config;
   otherwise from the trusted proxy hop count. A spoofed header from anywhere else is ignored.
+- no other site can frame the pages: every answer carries `Content-Security-Policy: frame-ancestors 'none'` and
+  `X-Frame-Options: DENY` (`web.securityHeaders`, ADR 0033), so the one-click demo buttons cannot be clickjacked.
 - the server keys hold small testnet balances only. Captured demo funds are moved back to the demo guest by
   `scripts/recycle.ts` only when the guest runs low (PRD D17).
 

@@ -76,7 +76,10 @@ for (const lang of ["en", "ms"] as Lang[]) {
     for (const screen of SCREENS) {
       test(`${screen.name} (${lang})`, async ({ page }, info) => {
         const noErrors = watchErrors(page);
-        await page.goto(screen.path(openHold));
+        const res = await page.goto(screen.path(openHold));
+        // Security headers from config (ADR 0033); a policy that blocked the page would show up in noErrors().
+        expect(res?.headers()["content-security-policy"]).toBe(CONFIG.web.securityHeaders["Content-Security-Policy"]);
+        expect(res?.headers()["x-powered-by"]).toBeUndefined();
         await screen.ready(page, d);
         await expect(page.locator("html")).toHaveAttribute("lang", lang);
         await expect(page.getByRole("navigation", { name: d.nav.main })).toContainText(d.nav.activity);

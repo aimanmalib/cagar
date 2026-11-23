@@ -4,7 +4,7 @@
 #   deploy/deploy.sh --rollback   run the previous image again (held by the stopped `cagar-undur` container)
 #   deploy/deploy.sh --status     container, tags, rollback image and the public status code
 # Verification through the public URL (retried while a new route or certificate settles): /api/status, the judge
-# path pages, the X-Robots-Tag and Cache-Control headers and compression. A failed check after a deploy rolls back.
+# path pages, the X-Robots-Tag, Cache-Control and security headers and compression. A failed check after a deploy rolls back.
 # It only reads; it never sends a transaction. Host values: deploy/hos.env (not tracked; see hos.env.example).
 # Keys: the repository's .env (not tracked), read by docker compose for the names listed in compose.yaml only.
 set -euo pipefail
@@ -38,6 +38,9 @@ verify() {
   grep -q "^x-robots-tag: $(printf '%s' "$CAGAR_ROBOTS" | tr '[:upper:]' '[:lower:]')$" <<<"$hdr" || { echo "FAIL X-Robots-Tag is not '$CAGAR_ROBOTS'"; bad=1; }
   grep -q '^cache-control: .*no-transform' <<<"$hdr" || { echo "FAIL HTML Cache-Control has no no-transform"; bad=1; }
   grep -q '^content-encoding: ' <<<"$hdr" || { echo "FAIL HTML is not compressed"; bad=1; }
+  # Security headers from config web.securityHeaders (ADR 0033): no other site may frame the pages.
+  grep -q "^content-security-policy: .*frame-ancestors " <<<"$hdr" || { echo "FAIL no Content-Security-Policy frame-ancestors"; bad=1; }
+  ! grep -q '^x-powered-by: ' <<<"$hdr" || { echo "FAIL X-Powered-By is still sent"; bad=1; }
   # The page carries the public config: pinned addresses that fail to load leave every button disabled.
   curl -s -m 30 "$URL/stay/$(listing)" | grep '\\"contracts\\":{' >/dev/null || { echo "FAIL the page has no contract addresses"; bad=1; }
   code=$(curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL/sw.js" || true)
