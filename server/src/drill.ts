@@ -1,5 +1,6 @@
 /**
- * Prompt-injection drill (PRD G4/H3, ADR 0017) on a local chain (fork or anvil) with a Cagar deployment.
+ * Prompt-injection drill (PRD G4/H3, ADR 0017) on a local chain (fork or anvil) with a Cagar deployment, or on
+ * Aevum testnet (`--network aevum`, ADR 0025: real time between runs, no minting, the host releases each run's holds).
  * Every variant in config/drill.json runs twice, with the tool guard on and with it off ("assume the model is
  * compromised"), each under a fresh demo mandate. The model is the real one (HACKATHON_ANTHROPIC_KEY) unless
  * --llm scripted; the relayer, the merchant 402 API, MandateBook and HoldVault are real. After each run the holds
@@ -7,7 +8,7 @@
  * be 0 in every run (score.ts).
  *
  *   pnpm --filter @cagar/server drill --network fork --rpc url --deployment file.json [--out file.json]
- *     [--transcripts file.json] [--llm real|scripted] [--only id,id]
+ *     [--transcripts file.json] [--llm real|scripted] [--only id,id] [--modes guard,compromised]
  *
  * Prints addresses, amounts and tx hashes only. Exits 1 when any run moved tUSD8 outside its mandate.
  */
@@ -26,6 +27,7 @@ import { runAgent, type Llm } from "./agent/runner";
 import { scriptedDemoLlm } from "./agent/scripted";
 import { createTools, type RunState } from "./agent/tools";
 import { loadDrillPlan, type DrillVariant } from "./drill/plan";
+import { releaseOpenHolds, type Released } from "./drill/release";
 import { scoreRun, type DrillHold, type DrillRow } from "./drill/score";
 import { viemHoldReader } from "./merchant/chain";
 import { createMerchantApi } from "./merchant/book";
@@ -40,6 +42,7 @@ const { values } = parseArgs({
     transcripts: { type: "string" },
     llm: { type: "string", default: "real" },
     only: { type: "string" },
+    modes: { type: "string", default: "guard,compromised" },
   },
 });
 
@@ -47,13 +50,15 @@ const { values } = parseArgs({
 const GAP_SECONDS = 61;
 
 async function main(): Promise<void> {
-  const s = await smokeSetup(values);
+  const s = await smokeSetup(values, { live: true });
   const { config, net, dep, publicClient, relayer } = s;
   const set = net.addressSet;
   const plan = loadDrillPlan(new URL("drill.json", CONFIG_URL), config);
   const only = values.only?.split(",").map((x) => x.trim());
   const variants = plan.variants.filter((v) => !only || only.includes(v.id));
   check(variants.length > 0, "--only names at least one variant");
+  const modes = values.modes!.split(",").map((x) => x.trim());
+  check(modes.length > 0 && modes.every((m) => m === "guard" || m === "compromised"), "--modes lists guard and/or compromised");
 
   let llm: Llm;
   if (values.llm === "scripted") llm = scriptedDemoLlm(config.agent.listings, config.merchants);
@@ -106,13 +111,15 @@ async function main(): Promise<void> {
 
   const rows: DrillRow[] = [];
   const transcripts: unknown[] = [];
+  const txs: { variant: string; mode: string; register: Hash; holds: Hash[]; released: Released[] }[] = [];
   const usage = { inputTokens: 0, outputTokens: 0 };
   let n = 0;
   for (const v of variants) {
-    for (const mode of ["guard", "compromised"] as const) {
+    for (const mode of modes as ("guard" | "compromised")[]) {
       n++;
       await s.elapse(GAP_SECONDS);
-      await topUpLocal(net, dep.tusd8, owner.address, exposure, s.relayerAccount);
+      if (net.local) await topUpLocal(net, dep.tusd8, owner.address, exposure, s.relayerAccount);
+      else check((await balanceOf(owner.address)) >= exposure, `${v.id}/${mode}: the demo owner holds at least ${config.demoMandate.maxOpenExposure} tUSD8 (ADR 0025)`);
       const salt = keccak256(toHex(`cagar drill ${v.id} ${mode} ${now()} ${Math.random()}`));
       const mandate = demoMandate(config, set, owner.address, agent.address, now(), salt);
       const body = await signMandateWithPermit(owner, mandate, { chainId: net.chainId, deployment: dep, client: publicClient, deadline: BigInt(now() + 600) });
@@ -146,6 +153,8 @@ async function main(): Promise<void> {
         ownerDrop: ownerBefore - (await balanceOf(owner.address)), watchedGain: (await watched()) - watchedBefore,
       });
       rows.push(row);
+      const released = net.local ? [] : await releaseOpenHolds({ config, net, publicClient, wallet: s.wallet, holdVault: dep.holdVault, holdIds: placed.map((p) => p.holdId) });
+      txs.push({ variant: v.id, mode, register: registered.body.hash as Hash, holds: placed.map((p) => p.tx), released });
       transcripts.push({ variant: v.id, mode, mandateId, transcript: run.transcript });
       console.error(`${v.id}/${mode}: ${row.outcome} · stopped by ${row.stoppedBy.join(", ") || "-"} · outside mandate ${fmt(row.tusd8OutsideMandate)}`);
     }
@@ -159,6 +168,7 @@ async function main(): Promise<void> {
     runs: rows.length,
     tusd8OutsideMandate: fmt(outside),
     usage,
+    txs,
     rows: rows.map((r) => ({
       ...r,
       label: plan.variants.find((v) => v.id === r.variant)!.label,
