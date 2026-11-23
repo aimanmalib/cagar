@@ -32,7 +32,7 @@ visitor into pressing them (clickjacking). The demo `docker` run and local runs 
 ## Next step, not done here
 
 A nonce-based `script-src` with `strict-dynamic`, set from a Next proxy (middleware), after measuring its effect on
-static rendering and on wallet connections.
+static rendering and on wallet connections. Done in ADR 0034.
 
 ## How to undo
 

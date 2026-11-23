@@ -117,6 +117,8 @@ three demo merchants, so a visitor needs no wallet (PRD D7). Anyone can therefor
   otherwise from the trusted proxy hop count. A spoofed header from anywhere else is ignored.
 - no other site can frame the pages: every answer carries `Content-Security-Policy: frame-ancestors 'none'` and
   `X-Frame-Options: DENY` (`web.securityHeaders`, ADR 0033), so the one-click demo buttons cannot be clickjacked.
+- pages run only scripts that carry the per-request nonce or that those scripts load (`script-src` with `'nonce-…'`
+  and `'strict-dynamic'`, `web.scriptPolicy`, ADR 0034): markup injected into a page cannot start its own script.
 - the server keys hold small testnet balances only. Captured demo funds are moved back to the demo guest by
   `scripts/recycle.ts` only when the guest runs low (PRD D17).
 

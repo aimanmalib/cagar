@@ -77,8 +77,15 @@ for (const lang of ["en", "ms"] as Lang[]) {
       test(`${screen.name} (${lang})`, async ({ page }, info) => {
         const noErrors = watchErrors(page);
         const res = await page.goto(screen.path(openHold));
-        // Security headers from config (ADR 0033); a policy that blocked the page would show up in noErrors().
-        expect(res?.headers()["content-security-policy"]).toBe(CONFIG.web.securityHeaders["Content-Security-Policy"]);
+        // Security headers from config (ADR 0033) plus the per-request nonce script policy (ADR 0034); a policy that
+        // blocked the page would show up in noErrors().
+        const csp = res?.headers()["content-security-policy"] ?? "";
+        const nonce = /'nonce-([A-Za-z0-9+/=]+)'/.exec(csp)?.[1] ?? "";
+        expect(csp).toBe(`${CONFIG.web.securityHeaders["Content-Security-Policy"]}; ${CONFIG.web.scriptPolicy.replace("{nonce}", nonce)}`);
+        expect(nonce).not.toBe("");
+        const scripts = [...((await res?.text()) ?? "").matchAll(/<script\b[^>]*>/g)].map((m) => m[0]);
+        expect(scripts.length).toBeGreaterThan(0);
+        expect(scripts.filter((tag) => !tag.includes(`nonce="${nonce}"`)), "script tags without the nonce").toEqual([]);
         expect(res?.headers()["x-powered-by"]).toBeUndefined();
         await screen.ready(page, d);
         await expect(page.locator("html")).toHaveAttribute("lang", lang);

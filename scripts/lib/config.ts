@@ -114,6 +114,10 @@ export interface WebConfig {
   hostPollSeconds: number;
   /** Response headers on every answer of the web app (ADR 0033). */
   securityHeaders: Record<string, string>;
+  /** script-src directive for pages; {nonce} becomes a fresh nonce per request (ADR 0034). */
+  scriptPolicy: string;
+  /** Appended to scriptPolicy under `next dev` only. */
+  scriptPolicyDevExtra: string;
 }
 
 /** Indexer polling (ADR 0009). All values are integers. */
@@ -298,7 +302,7 @@ function validateWorker(c: CagarConfig): string[] {
     if (typeof w[key] !== "string" || !/^https:\/\/\S+$/.test(w[key])) problems.push(`web.${key} must be an https URL`);
   }
   if (!c.merchants.some((x) => x.id === w.judgeListing)) problems.push("web.judgeListing must be a merchant id");
-  problems.push(...securityHeaderProblems(w.securityHeaders));
+  problems.push(...securityHeaderProblems(w.securityHeaders), ...scriptPolicyProblems(w.scriptPolicy, w.scriptPolicyDevExtra));
   return problems;
 }
 
@@ -312,6 +316,17 @@ export function securityHeaderProblems(h: unknown): string[] {
   }
   const csp = (h as Record<string, unknown>)["Content-Security-Policy"];
   if (typeof csp !== "string" || !/(^|;)\s*frame-ancestors\s/.test(csp)) problems.push("web.securityHeaders.Content-Security-Policy must set frame-ancestors");
+  return problems;
+}
+
+/** One script-src directive with a per-request nonce and no inline escape hatch (ADR 0034). */
+export function scriptPolicyProblems(policy: unknown, devExtra: unknown): string[] {
+  const oneLine = (v: unknown) => typeof v === "string" && v.trim() !== "" && !/[\r\n;]/.test(v);
+  const problems: string[] = [];
+  if (!oneLine(policy) || !/^script-src\s/.test(policy as string)) problems.push("web.scriptPolicy must be one script-src directive");
+  else if (!(policy as string).includes("'nonce-{nonce}'")) problems.push("web.scriptPolicy must contain 'nonce-{nonce}'");
+  if (typeof policy === "string" && /'unsafe-(inline|eval)'/.test(policy)) problems.push("web.scriptPolicy must not allow unsafe-inline or unsafe-eval");
+  if (!oneLine(devExtra)) problems.push("web.scriptPolicyDevExtra must be a one-line string without ;");
   return problems;
 }
 

@@ -14,6 +14,9 @@ capture, release and expire there.
 - Every page and API answer carries a `Content-Security-Policy` with `frame-ancestors 'none'`, `X-Frame-Options: DENY`
   and a `Permissions-Policy`, set by the app from `web.securityHeaders` in `config/cagar.json`, so no other site can
   frame the checkout or the host board. `X-Powered-By` is no longer sent. The deploy check fails without them (ADR 0033).
+- Pages also carry `script-src 'self' 'nonce-…' 'strict-dynamic'` with a fresh nonce per request, set by `web/src/proxy.ts`
+  from `web.scriptPolicy`; Next puts the nonce on its own inline scripts, so an injected inline script does not run.
+  The deploy check fails without it (ADR 0034).
 
 ### Slide deck
 

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { privateKeyToAccount } from "viem/accounts";
 import { encodeAbiParameters, keccak256, parseUnits } from "viem";
 import { signerFor } from "./accounts";
-import { loadConfig, securityHeaderProblems, validateConfig, type CagarConfig } from "./config";
+import { loadConfig, scriptPolicyProblems, securityHeaderProblems, validateConfig, type CagarConfig } from "./config";
 import { authorizationNonce, holdIdOf, itemsHash } from "./holds";
 
 // Checks the SHAPE of config/cagar.json and the rules scripts rely on, never the owner's values.
@@ -65,6 +65,16 @@ describe("config/cagar.json", () => {
     expect(validateConfig(c).join()).toMatch(/must set frame-ancestors/);
     expect(securityHeaderProblems({ "Bad Name": "x", "X-Ok": "a\r\nSet-Cookie: y" }).join("\n")).toMatch(/not a header name[\s\S]*one-line/);
     expect(securityHeaderProblems(["x"]).join()).toMatch(/must be an object/);
+  });
+
+  it("requires a nonce script policy without inline or eval escape hatches (ADR 0034)", () => {
+    const c = clone();
+    expect(scriptPolicyProblems(c.web.scriptPolicy, c.web.scriptPolicyDevExtra)).toEqual([]);
+    c.web.scriptPolicy = "script-src 'self'";
+    expect(validateConfig(c).join()).toMatch(/must contain 'nonce-\{nonce\}'/);
+    expect(scriptPolicyProblems("script-src 'nonce-{nonce}' 'unsafe-inline'", "x").join()).toMatch(/unsafe-inline/);
+    expect(scriptPolicyProblems("default-src 'self'", "x").join()).toMatch(/one script-src directive/);
+    expect(scriptPolicyProblems("script-src 'nonce-{nonce}'; img-src *", "a;b").join("\n")).toMatch(/one script-src[\s\S]*DevExtra/);
   });
 
   it("rejects indexer and keeper values the polling loop cannot use", () => {
