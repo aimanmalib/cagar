@@ -103,6 +103,7 @@ export interface WebConfig {
   /** Where the home page's "Under the hood" SDK link points (ADR 0032). */
   sdkUrl: string;
   /** The demo video on the home page's Demo section (an https URL); empty = the section shows no video. */ videoUrl: string;
+  /** Link-preview crawlers robots.txt lets fetch every page in a group of their own (ADR 0040). */ previewBots: string[];
   statusPollSeconds: number;
   rpcTimeoutMs: number;
   indexerLagBlocks: number;
@@ -298,8 +299,8 @@ function validateWorker(c: CagarConfig): string[] {
   if (m.minRemainingSeconds >= c.guestHold.holdSeconds) problems.push("merchantApi.minRemainingSeconds must be below guestHold.holdSeconds");
   if (!c.host) return [...problems, "host block is missing"];
   positive("host.perIpPerMinute", c.host.perIpPerMinute);
-  const w = c.web;
-  if (!w) return [...problems, "web block is missing"];
+  const w = c.web; if (!w) return [...problems, "web block is missing"];
+  if (!Array.isArray(w.previewBots) || !w.previewBots.length || w.previewBots.some((b) => typeof b !== "string" || !/^[A-Za-z][\w.-]*$/.test(b))) problems.push("web.previewBots must be a list of crawler names");
   for (const key of ["statusPollSeconds", "rpcTimeoutMs", "indexerLagBlocks", "activityPollSeconds", "txPollSeconds", "receiptPollSeconds", "hostPollSeconds"] as const) positive(`web.${key}`, w[key]);
   for (const key of ["repoUrl", "sdkUrl", "videoUrl"] as const) {
     if (!(key === "videoUrl" && w[key] === "") && (typeof w[key] !== "string" || !/^https:\/\/\S+$/.test(w[key]))) problems.push(`web.${key} must be an https URL${key === "videoUrl" ? " or empty" : ""}`);
@@ -383,9 +384,8 @@ export function deploymentFor(n: NetworkConfig, dir?: URL): Deployment {
   return readDeployment(file);
 }
 
-export function readDeployment(file: URL | string): Deployment {
-  return JSON.parse(readFileSync(/* turbopackIgnore: true */ file, "utf8")) as Deployment;
-}
+export const readDeployment = (file: URL | string): Deployment =>
+  JSON.parse(readFileSync(/* turbopackIgnore: true */ file, "utf8")) as Deployment;
 
 export function merchantById(c: CagarConfig, id: string): MerchantConfig {
   const m = c.merchants.find((x) => x.id === id);

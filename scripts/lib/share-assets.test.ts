@@ -41,6 +41,12 @@ describe("share and icon files", () => {
     expect(pngSize(readFileSync(join(APP, "icon.png")))).toEqual({ width: 512, height: 512 });
   });
 
+  it("makes the share card from the repository's own tokens, fonts and captures, with nothing fetched from the network", () => {
+    const script = readFileSync(join(ROOT, "brand/jana-aset.py"), "utf8");
+    expect(script).not.toMatch(/https?:\/\//);
+    for (const used of ["token.css", "figtree-latin.woff2", "browser-light.webp", "phone-light.webp"]) expect(script).toContain(used);
+  });
+
   it("builds every page's metadata from siteMetadata, so og:title and twitter:card are never dropped", () => {
     expect(readFileSync(join(APP, "layout.tsx"), "utf8")).toMatch(/return siteMetadata\(/);
   });

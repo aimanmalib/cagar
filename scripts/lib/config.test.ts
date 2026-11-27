@@ -58,6 +58,11 @@ describe("config/cagar.json", () => {
     expect(validateConfig(c).join("\n")).toMatch(/web.videoUrl must be an https URL or empty/);
     c.web.videoUrl = "https://example.com/demo.mp4";
     expect(validateConfig(c).join("\n")).not.toMatch(/videoUrl/);
+    expect(validateConfig(c).join("\n")).not.toMatch(/previewBots/);
+    for (const bad of [[], ["Whats App"], [7]]) {
+      c.web.previewBots = bad as string[];
+      expect(validateConfig(c).join("\n")).toMatch(/web.previewBots must be a list of crawler names/);
+    }
     const missing = clone() as Partial<CagarConfig>;
     delete missing.web;
     expect(validateConfig(missing as CagarConfig).join()).toMatch(/web block is missing/);
