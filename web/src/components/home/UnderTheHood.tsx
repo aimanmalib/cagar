@@ -19,14 +19,14 @@ export function UnderTheHood() {
     : [];
   const explorer = net?.explorer?.replace(/\/+$/, "");
   return (
-    <section aria-labelledby="hood-title" className="hood">
-      <h2 id="hood-title" className="section-title">
-        {t("home.hood.title")}
-      </h2>
-      <div className="hood-grid">
-        <article className="hood-card hood-contracts">
+    <section aria-labelledby="hood-title" className="band hood">
+      <div className="band-head">
+        <h2 id="hood-title">{t("home.hood.title")}</h2>
+        <p>{t("home.hood.contracts.body")}</p>
+      </div>
+      <div className="ledger">
+        <div className="ledger-row">
           <h3>{t("home.hood.contracts.title")}</h3>
-          <p>{t("home.hood.contracts.body")}</p>
           {contracts.length > 0 ? (
             <ul className="hood-addrs" data-testid="hood-contracts">
               {contracts.map(([name, addr]) => (
@@ -45,21 +45,25 @@ export function UnderTheHood() {
           ) : (
             <p className="muted">{t("home.hood.contracts.none")}</p>
           )}
-        </article>
-        <article className="hood-card">
+        </div>
+        <div className="ledger-row">
           <h3>{t("home.hood.sdk.title")}</h3>
-          <p>{t("home.hood.sdk.body")}</p>
-          <a className="hood-link" href={config.web.sdkUrl} rel="noreferrer">
-            {t("home.hood.sdk.cta")}
-          </a>
-        </article>
-        <article className="hood-card">
+          <div>
+            <p>{t("home.hood.sdk.body")}</p>
+            <a className="ledger-link" href={config.web.sdkUrl} rel="noreferrer">
+              {t("home.hood.sdk.cta")}
+            </a>
+          </div>
+        </div>
+        <div className="ledger-row">
           <h3>{t("home.hood.docs.title")}</h3>
-          <p>{t("home.hood.docs.body")}</p>
-          <Link className="hood-link" href="/docs" prefetch={false}>
-            {t("home.hood.docs.cta")}
-          </Link>
-        </article>
+          <div>
+            <p>{t("home.hood.docs.body")}</p>
+            <Link className="ledger-link" href="/docs" prefetch={false}>
+              {t("home.hood.docs.cta")}
+            </Link>
+          </div>
+        </div>
       </div>
     </section>
   );

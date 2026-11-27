@@ -30,7 +30,23 @@ const homeReady = async (page: Page, d: Dict) => {
   await expect(contracts).toHaveCount(3);
   for (let i = 0; i < 3; i++) await expect(contracts.nth(i)).toContainText(/0x[0-9a-fA-F]{40}/);
   await expect(page.getByRole("link", { name: d.home.hood.sdk.cta })).toHaveAttribute("href", CONFIG.web.sdkUrl);
-  await expect(page.locator("main h2")).toHaveCount(4);
+  // ADR 0039: the product in a browser frame and a phone frame (real captures, alt text in the chosen language), the
+  // live slot in a data state, every question opens without sideways scrolling, and the story has its seven sections.
+  const frames = page.locator("[data-frame]");
+  await expect(frames).toHaveCount(2);
+  for (const [i, key] of (["browserAlt", "phoneAlt"] as const).entries()) {
+    const img = frames.nth(i).locator("img.shot:visible");
+    await expect(img).toHaveCount(1);
+    expect(await img.getAttribute("alt")).toContain(d.home.hero[key].split("{")[0]);
+    await expect.poll(() => img.evaluate((el: HTMLImageElement) => (el.complete ? el.naturalWidth : 0))).toBeGreaterThan(0);
+  }
+  await expect(page.getByTestId("live")).toHaveAttribute("data-status", /^(ada|kosong)$/);
+  const faq = page.locator(".faq-list details");
+  expect(await faq.count()).toBeGreaterThanOrEqual(5);
+  for (const item of await faq.all()) await item.locator("summary").click();
+  await expect(page.locator(".faq-list details[open]")).toHaveCount(await faq.count());
+  await expectNoOverflow(page, "home with every question open");
+  await expect(page.locator("main h2")).toHaveCount(6);
   await page.evaluate(() => window.scrollTo(0, 0));
 };
 const SCREENS: Screen[] = [
@@ -117,3 +133,19 @@ for (const [lang, theme] of (["en", "ms"] as Lang[]).flatMap((l) => (["light", "
     }
   });
 }
+
+// The live slot's other states, forced with ?keadaan= (ADR 0039): each one is designed, says what it means, and the
+// hero line says the same thing.
+test.describe("home live slot states", () => {
+  for (const [state, key] of [["kosong", "empty"], ["ralat", "error"]] as const) {
+    test(`${state} state`, async ({ page, baseURL }) => {
+      await setLang(page, "en", baseURL!);
+      await page.goto(`/?keadaan=${state}`);
+      const live = page.getByTestId("live");
+      await expect(live).toHaveAttribute("data-status", state);
+      await expect(live).toContainText(EN.home.live[key]);
+      await expect(page.locator(".pulse-line")).toContainText(EN.home.live[key]);
+      await expectNoOverflow(page, `home ${state}`);
+    });
+  }
+});

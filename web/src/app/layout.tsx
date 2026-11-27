@@ -13,6 +13,8 @@ import { THEME_ATTR, THEME_COOKIE, isTheme } from "@/lib/theme";
 import { Providers } from "./providers";
 import "./token.css";
 import "./globals.css";
+import "./home.css";
+import "./home-sections.css";
 import "./stay.css";
 import "./host.css";
 import "./agent.css";

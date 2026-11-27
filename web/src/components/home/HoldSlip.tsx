@@ -33,11 +33,11 @@ export function HoldSlip() {
         </span>
       </div>
       <div className="slip-bar" role="img" aria-label={`${t("home.slip.charged")} ${charged}, ${t("home.slip.returns")} ${back} ${token.symbol}`}>
-        {items.map((it, i) => (
+        {items.map((it) => (
           <span
             key={it.id}
             className="seg seg-charged"
-            style={{ width: `${share(it.amount, held, token.decimals) * 100}%`, animationDelay: `${300 + i * 260}ms` }}
+            style={{ width: `${share(it.amount, held, token.decimals) * 100}%` }}
           />
         ))}
         <span className="seg seg-back" />

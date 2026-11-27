@@ -28,7 +28,7 @@ export function JudgeGuide() {
   return (
     <aside className={`guide${open ? " guide-open" : ""}`} aria-labelledby="guide-title">
       <div className="guide-top">
-        <h2 id="guide-title">{t("home.guide.title")}</h2>
+        <h3 id="guide-title">{t("home.guide.title")}</h3>
         <button type="button" className="link-btn" aria-expanded={open} aria-controls="guide-body" onClick={toggle}>
           {open ? t("home.guide.hide") : t("home.guide.show")}
         </button>

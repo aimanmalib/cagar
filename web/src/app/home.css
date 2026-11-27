@@ -1,0 +1,99 @@
+/*
+ * The home page (ADR 0039): the entry kit's "product in a frame" direction on the app's tokens. Sizes, gaps and colors
+ * come from token.css (generated) and the names globals.css maps onto it; literal pixels are hairlines only. One motion
+ * moment without a press: the title lines and the device stage come in once, and the live dot pulses three times.
+ */
+.home { --u: var(--jarak-unit); }
+main.shell.home { display: block; padding-top: 0; padding-bottom: 0; }
+
+/* ---------- hero ---------- */
+.hero { display: grid; gap: calc(var(--u) * 6); padding-block: calc(var(--u) * 4) var(--jarak-bahagian); }
+.hero-title { font-size: clamp(calc(var(--saiz-telefon-h1) * .72), 4.7vw, calc(var(--saiz-desktop-h1) * .72)); font-weight: 800;
+  line-height: 1; letter-spacing: -0.04em; max-width: 14ch; text-wrap: balance; }
+.hero-line { display: block; animation: rise .9s cubic-bezier(.16, 1, .3, 1) backwards; }
+.hero-line + .hero-line { margin-top: .06em; }
+@keyframes rise { from { transform: translateY(.4em); opacity: .3; } }
+.hero-body { display: grid; gap: calc(var(--u) * 6); }
+.hero-lede { font-size: 1.125em; color: var(--ink-2); max-width: 46ch; }
+.actions { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.5); margin-top: calc(var(--u) * 4); }
+.btn-lg { min-height: calc(var(--u) * 6); padding: 0 calc(var(--u) * 3); }
+.btn-line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px currentColor; }
+.btn-line:hover { background: var(--held-soft); color: var(--ink); }
+.pulse-line { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(var(--u) * 1.5); align-items: baseline; max-width: 46ch;
+  margin-top: calc(var(--u) * 5); padding-top: calc(var(--u) * 2.5); border-top: 1px solid var(--line); color: var(--ink-2); font-size: .9375em; }
+.pulse { display: inline-block; flex: none; width: calc(var(--u) * 1.25); height: calc(var(--u) * 1.25); border-radius: 50%; background: var(--ink-3); }
+.pulse-line[data-live="on"] .pulse { background: var(--returned); animation: beat 2s ease-out 3; }
+@keyframes beat { from { box-shadow: 0 0 0 0 color-mix(in oklab, var(--returned) 55%, transparent); } to { box-shadow: 0 0 0 calc(var(--u) * 1.5) transparent; } }
+
+/* The stage: the browser frame on a tinted slab that runs off the right edge, the phone in front of its lower left corner. */
+.stage { position: relative; margin: 0; padding: 0 0 24% 14%; isolation: isolate; min-width: 0; }
+.stage::before { content: ""; position: absolute; inset: 10% calc(var(--u) * -2) -6% 4%; z-index: -1; border-radius: var(--radius-lg); background: var(--held-soft); }
+@media (min-width: 641px) { .stage::before { right: calc(var(--u) * -3); } }
+.browser { border-radius: var(--radius); overflow: hidden; background: var(--card); animation: rise .9s cubic-bezier(.16, 1, .3, 1) backwards;
+  box-shadow: 0 calc(var(--u) * 4) calc(var(--u) * 8) calc(var(--u) * -4) var(--bayang), 0 0 0 1px var(--line); }
+.browser-bar { display: flex; align-items: center; gap: calc(var(--u) * .75); height: calc(var(--u) * 3.5); padding: 0 calc(var(--u) * 1.5);
+  background: var(--line); color: var(--ink-2); font: 500 var(--saiz-desktop-kecil)/1 var(--font-body); }
+.browser-bar i { width: var(--u); height: var(--u); border-radius: 50%; background: var(--line-strong); }
+.browser-bar span { margin-left: var(--u); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.phone { position: absolute; left: 0; bottom: 0; width: 34%; min-width: calc(var(--u) * 13); padding: calc(var(--u) * .9);
+  border-radius: calc(var(--u) * 4.5); background: var(--bingkai); animation: rise .9s .18s cubic-bezier(.16, 1, .3, 1) backwards;
+  box-shadow: 0 calc(var(--u) * 3) calc(var(--u) * 6) calc(var(--u) * -2) var(--bayang), 0 0 0 1px var(--line-strong); }
+.phone .shot { border-radius: calc(var(--u) * 3.6); }
+.shot { display: block; width: 100%; height: auto; }
+.shot-light { display: var(--if-light, block) var(--if-dark, none); }
+.shot-dark { display: var(--if-light, none) var(--if-dark, block); }
+
+/* On a phone the product comes straight after the title, so the first screen shows it. */
+@media (max-width: 959px) {
+  .stage { order: -1; padding-bottom: 30%; }
+  .phone { width: 38%; }
+}
+@media (min-width: 960px) {
+  .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: calc(var(--u) * 7); row-gap: calc(var(--u) * 5);
+    padding-block: calc(var(--u) * 7) calc(var(--jarak-bahagian) * 1.4); }
+  .hero-body { display: contents; }
+  .hero-title { grid-column: 1 / -1; max-width: none; font-size: clamp(calc(var(--saiz-telefon-h1) * .72), 5vw, calc(var(--saiz-desktop-h1) * .75)); }
+  .hero-text { grid-column: 1; align-self: center; }
+  .stage { grid-column: 2; }
+}
+
+/* ---------- bands: heading column and content column ---------- */
+.band { display: grid; gap: calc(var(--u) * 4); padding-block: var(--jarak-bahagian); border-top: 1px solid var(--line); min-width: 0; }
+.band-head h2 { font-size: clamp(var(--saiz-telefon-h2), 3vw, calc(var(--saiz-desktop-h2) * 1.25)); font-weight: 780; line-height: 1.05;
+  letter-spacing: -0.03em; max-width: 18ch; }
+.band-head > p { margin-top: calc(var(--u) * 2); color: var(--ink-2); max-width: 46ch; }
+.band-head > .btn { margin-top: calc(var(--u) * 3); }
+@media (min-width: 960px) {
+  .band { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: calc(var(--u) * 7); align-items: start; }
+}
+
+/* ---------- the hold slip: one hold drawn to scale ---------- */
+.slip { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius-lg); padding: calc(var(--u) * 3); display: flex;
+  flex-direction: column; gap: calc(var(--u) * 2.25); min-width: 0; }
+.slip-head { display: flex; justify-content: space-between; align-items: flex-end; gap: calc(var(--u) * 1.5); flex-wrap: wrap;
+  padding-bottom: calc(var(--u) * 2); border-bottom: 1px dashed var(--line-strong); color: var(--ink-2); font-weight: 500; }
+.slip-held { display: flex; flex-direction: column; align-items: flex-end; margin-left: auto; }
+.slip-held .amount, .slip-back { font-variant-numeric: proportional-nums; }
+.slip-held .amount { font-size: 2.25em; line-height: 1.05; color: var(--held); }
+.slip small { font-size: .55em; font-weight: 600; color: var(--ink-3); margin-left: 2px; }
+.slip-k { font-size: .875em; font-weight: 600; color: var(--ink-3); }
+.slip-k-charged { color: var(--charged); }
+.slip-k-back { color: var(--returned); }
+.slip-bar { display: flex; gap: 3px; height: calc(var(--u) * 5.5); padding: calc(var(--u) * .5); border: 2px solid var(--held);
+  border-radius: var(--radius); background: var(--held-soft); }
+.seg { display: block; height: 100%; border-radius: calc(var(--radius) * .5); }
+.seg-charged { background: var(--charged-fill); }
+.seg-back { flex: 1; min-width: 0; background: repeating-linear-gradient(135deg, var(--returned-soft) 0 8px, var(--returned-fill) 8px 10px); }
+.slip-rows { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: calc(var(--u) * 2.5); }
+.slip-col { display: flex; flex-direction: column; gap: calc(var(--u) * .75); min-width: 0; }
+.slip-col li { display: flex; justify-content: space-between; gap: calc(var(--u) * 1.5); padding: calc(var(--u) * .5) 0; border-bottom: 1px solid var(--line); }
+.slip-col li:last-child { border-bottom: 0; }
+.slip-col-back { padding-left: calc(var(--u) * 2.5); border-left: 1px solid var(--line); }
+.slip-back { font-size: 1.85em; line-height: 1.1; color: var(--returned); }
+.slip-note { color: var(--ink-2); font-size: .9375em; }
+.slip figcaption { font-size: .875em; color: var(--ink-3); }
+@media (max-width: 420px) {
+  .slip { padding: calc(var(--u) * 2.25); }
+  .slip-rows { grid-template-columns: minmax(0, 1fr); }
+  .slip-col-back { padding-left: 0; border-left: 0; padding-top: calc(var(--u) * 1.75); border-top: 1px solid var(--line); }
+}

@@ -102,6 +102,7 @@ export interface WebConfig {
   repoUrl: string;
   /** Where the home page's "Under the hood" SDK link points (ADR 0032). */
   sdkUrl: string;
+  /** The demo video on the home page's Demo section (an https URL); empty = the section shows no video. */ videoUrl: string;
   statusPollSeconds: number;
   rpcTimeoutMs: number;
   indexerLagBlocks: number;
@@ -300,8 +301,8 @@ function validateWorker(c: CagarConfig): string[] {
   const w = c.web;
   if (!w) return [...problems, "web block is missing"];
   for (const key of ["statusPollSeconds", "rpcTimeoutMs", "indexerLagBlocks", "activityPollSeconds", "txPollSeconds", "receiptPollSeconds", "hostPollSeconds"] as const) positive(`web.${key}`, w[key]);
-  for (const key of ["repoUrl", "sdkUrl"] as const) {
-    if (typeof w[key] !== "string" || !/^https:\/\/\S+$/.test(w[key])) problems.push(`web.${key} must be an https URL`);
+  for (const key of ["repoUrl", "sdkUrl", "videoUrl"] as const) {
+    if (!(key === "videoUrl" && w[key] === "") && (typeof w[key] !== "string" || !/^https:\/\/\S+$/.test(w[key]))) problems.push(`web.${key} must be an https URL${key === "videoUrl" ? " or empty" : ""}`);
   }
   if (!c.merchants.some((x) => x.id === w.judgeListing)) problems.push("web.judgeListing must be a merchant id");
   problems.push(...securityHeaderProblems(w.securityHeaders), ...scriptPolicyProblems(w.scriptPolicy, w.scriptPolicyDevExtra), ...connectPolicyProblems(w.connectPolicy));

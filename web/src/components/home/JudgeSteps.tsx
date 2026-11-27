@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import type { ReactNode } from "react";
 import type { StaticImageData } from "next/image";
 import { useApp } from "@/lib/app-context";
 import agentShot from "./shots/agent.webp";
@@ -10,8 +11,8 @@ import hostShot from "./shots/host.webp";
 /** A crop of the real screen each step leads to (tools/step-shots.py); static imports give hashed URLs. */
 const SHOTS: Record<string, StaticImageData> = { guest: guestShot, host: hostShot, agent: agentShot };
 
-/** The three judge-path steps, in the order they depend on each other. */
-export function JudgeSteps() {
+/** The three judge-path steps, in the order they depend on each other (the guide says step 2 charges step 1's hold, so they are numbered). */
+export function JudgeSteps({ children }: { children?: ReactNode }) {
   const { t, config } = useApp();
   const { token, guestHold, demoMandate, merchants, web } = config;
   const merchant = merchants.find((m) => m.id === web.judgeListing)!;
@@ -42,11 +43,12 @@ export function JudgeSteps() {
     },
   ];
   return (
-    <section aria-labelledby="steps-title" className="steps">
-      <h2 id="steps-title" className="section-title">
-        {t("home.steps.title")}
-      </h2>
-      <ol>
+    <section aria-labelledby="steps-title" className="band how">
+      <div className="band-head">
+        <h2 id="steps-title">{t("home.steps.title")}</h2>
+        {children}
+      </div>
+      <ol className="path">
         {steps.map((s, i) => (
           <li key={s.id} className={`step step-${s.id}`}>
             <span className="step-n" aria-hidden="true">
@@ -56,10 +58,10 @@ export function JudgeSteps() {
               <h3>{s.title}</h3>
               <p>{s.body}</p>
               {s.id === "agent" && <p className="tagline">{t("home.tagline")}</p>}
+              <Link className="btn btn-line" href={s.href} prefetch={false}>
+                {s.cta}
+              </Link>
             </div>
-            <Link className="btn" href={s.href} prefetch={false}>
-              {s.cta}
-            </Link>
             <img
               className="step-shot"
               src={SHOTS[s.id].src}

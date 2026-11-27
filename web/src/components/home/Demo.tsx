@@ -1,0 +1,40 @@
+"use client";
+
+import Link from "next/link";
+import { useApp } from "@/lib/app-context";
+
+/**
+ * Demo: the two live entry points (the stay and the agent console) and the one-command Docker demo from the README.
+ * web.videoUrl in config adds the demo video; empty = no video and no video link.
+ */
+export function Demo() {
+  const { t, config } = useApp();
+  const { judgeListing, repoUrl, videoUrl } = config.web;
+  return (
+    <section aria-labelledby="demo-title" className="band demo">
+      <div className="band-head">
+        <h2 id="demo-title">{t("home.demo.title")}</h2>
+        <p>{t("home.demo.body")}</p>
+        <div className="actions">
+          <Link className="btn btn-lg" href={`/stay/${encodeURIComponent(judgeListing)}`} prefetch={false}>
+            {t("home.steps.guest.cta")}
+          </Link>
+          <Link className="btn btn-lg btn-line" href="/agent" prefetch={false}>
+            {t("home.steps.agent.cta")}
+          </Link>
+        </div>
+      </div>
+      <div className="demo-side">
+        {videoUrl ? (
+          <video className="demo-video" src={videoUrl} controls preload="metadata" playsInline title={t("home.demo.video")} />
+        ) : null}
+        <figure className="demo-code">
+          <figcaption>{t("home.demo.code")}</figcaption>
+          <pre className="code">
+            <code>{`git clone --recursive ${repoUrl}\ncd cagar\nbash demo/run.sh`}</code>
+          </pre>
+        </figure>
+      </div>
+    </section>
+  );
+}

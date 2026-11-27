@@ -53,6 +53,11 @@ describe("config/cagar.json", () => {
     expect(problems).toMatch(/judgeListing must be a merchant id/);
     expect(problems).toMatch(/web.sdkUrl must be an https URL/);
     expect(problems).toMatch(/web.statusPollSeconds/);
+    expect(problems).not.toMatch(/videoUrl/);
+    c.web.videoUrl = "http://example.com/demo.mp4";
+    expect(validateConfig(c).join("\n")).toMatch(/web.videoUrl must be an https URL or empty/);
+    c.web.videoUrl = "https://example.com/demo.mp4";
+    expect(validateConfig(c).join("\n")).not.toMatch(/videoUrl/);
     const missing = clone() as Partial<CagarConfig>;
     delete missing.web;
     expect(validateConfig(missing as CagarConfig).join()).toMatch(/web block is missing/);

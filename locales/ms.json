@@ -101,6 +101,58 @@
         "body": "Kitaran hayat hold, mandat ejen, API dan SDK, serta alamat yang pelayan ini guna, dalam satu halaman.",
         "cta": "Buka dokumen"
       }
+    },
+    "hero": {
+      "start": "Letak deposit demo",
+      "path": "Ikut laluan juri",
+      "live": "Hold yang diletak di Aevum testnet setakat ini: {holds}. Dibaca dari rantaian hingga blok {block}.",
+      "stage": "Produk seperti ia berjalan",
+      "phoneAlt": "Daftar masuk tetamu di telefon: {merchant} ditunjuk sebagai disahkan di rantaian sebelum tetamu membenarkan hold",
+      "browserAlt": "Resit hold yang dibaca dari Aevum testnet: jumlah yang dipegang, setiap caj berbutir disemak dengan itemsHash di rantaian, dan jumlah yang dilepaskan",
+      "browserBar": "Resit hold"
+    },
+    "problem": {
+      "title": "Kad boleh memegang deposit. Pindahan stablecoin tidak boleh.",
+      "body": "Hotel, homestay, kereta sewa dan pengecas EV memegang deposit, mengecaj apa yang benar-benar digunakan, dan bakinya pulang sendiri. Bayaran stablecoin hanya ada satu langkah, iaitu pindahan penuh, jadi peniaga sama ada mengambil seluruh jumlah di awal atau memulangkan deposit dengan tangan. Cagar menambah langkah yang tiada itu."
+    },
+    "live": {
+      "empty": "Belum ada hold di rangkaian ini. Letak yang pertama sebagai tetamu dan lihat ia masuk di sini.",
+      "error": "Kiraan tidak dapat dibaca sebentar tadi. Ia kembali pada muat semula seterusnya."
+    },
+    "faq": {
+      "title": "Soalan",
+      "items": {
+        "wallet": {
+          "q": "Perlukah saya dompet atau token ujian?",
+          "a": "Tidak. Tekan “Guna tetamu demo” pada halaman penginapan dan hold berada di rantaian dalam beberapa saat. Akaun demo sudah berdana, dan relayer membayar gas."
+        },
+        "where": {
+          "q": "Di mana wang semasa ia dipegang?",
+          "a": "Dalam kontrak HoldVault, bukan pada tuan rumah. Tuan rumah hanya boleh mengecajnya melalui kontrak, dan tiada satu pun daripada tiga kontrak itu boleh dinaik taraf."
+        },
+        "more": {
+          "q": "Bolehkah tuan rumah mengecaj lebih daripada deposit?",
+          "a": "Tidak. Caj berbutir dari senarai harga yang diterbitkan dan jumlahnya tidak pernah melebihi apa yang dipegang. Tuan rumah boleh mengecaj sekali atau beberapa kali, kemudian melepaskan bakinya."
+        },
+        "never": {
+          "q": "Bagaimana jika tuan rumah tidak pernah mengecaj atau melepaskan?",
+          "a": "Selepas hold tamat, releaseExpired memulangkan baki kepada tetamu. Keeper menyemak setiap 60 saat, dan sesiapa sahaja juga boleh memanggilnya."
+        },
+        "receipt": {
+          "q": "Bagaimana saya tahu resit itu benar?",
+          "a": "Setiap caj menyimpan hash baris-barisnya di rantaian. Halaman resit mencincang baris itu sekali lagi dalam pelayar anda dan membandingkannya dengan itemsHash tersebut."
+        },
+        "agent": {
+          "q": "Apa yang boleh dibuat oleh ejen AI yang dikompromi?",
+          "a": "Meletak hold dalam mandat pemiliknya dan tidak lebih: ia tidak boleh mengecaj atau memindahkan wang. Paling teruk ia mengunci jumlah terhad untuk masa terhad, wang itu pulang sendiri, dan mandat yang ditarik balik menghentikannya serta-merta."
+        }
+      }
+    },
+    "demo": {
+      "title": "Cuba sendiri",
+      "body": "Di laman ini, buka halaman penginapan dan tekan “Guna tetamu demo”, kemudian caj hold itu sebagai tuan rumah. Untuk menjalankan semuanya di mesin anda sendiri, Docker sudah cukup: satu arahan menyalin Aevum testnet secara setempat, memasang kontrak dan mencetak alamat setempat. Tiada dompet, kunci atau token diperlukan.",
+      "code": "Satu arahan dengan Docker",
+      "video": "Video demo"
     }
   },
   "docs": {

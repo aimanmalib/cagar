@@ -101,6 +101,58 @@
         "body": "The life of a hold, agent mandates, the API and SDK, and the addresses this server uses, on one page.",
         "cta": "Open the docs"
       }
+    },
+    "hero": {
+      "start": "Place a demo deposit",
+      "path": "Follow the judge path",
+      "live": "Holds placed on Aevum testnet so far: {holds}. Read from the chain up to block {block}.",
+      "stage": "The product as it runs",
+      "phoneAlt": "The guest checkout on a phone: {merchant} is shown as verified on chain before the guest authorizes a hold",
+      "browserAlt": "A hold receipt read from Aevum testnet: the amount held, each itemized charge checked against the itemsHash on chain, and the amount released",
+      "browserBar": "Hold receipt"
+    },
+    "problem": {
+      "title": "A card can hold a deposit. A stablecoin transfer can't.",
+      "body": "Hotels, homestays, car rentals and EV chargers hold a deposit, charge what was actually used, and the rest goes back on its own. A stablecoin payment has one step, a full transfer, so the merchant either takes the whole amount up front or refunds deposits by hand. Cagar adds the missing step."
+    },
+    "live": {
+      "empty": "No holds on this network yet. Place the first one as a guest and watch it land here.",
+      "error": "The counts could not be read just now. They come back on the next refresh."
+    },
+    "faq": {
+      "title": "Questions",
+      "items": {
+        "wallet": {
+          "q": "Do I need a wallet or test tokens?",
+          "a": "No. Press “Use demo guest” on the stay and the hold is on chain within seconds. The demo accounts are funded, and the relayer pays the gas."
+        },
+        "where": {
+          "q": "Where is the money while it is held?",
+          "a": "In the HoldVault contract, not with the host. The host can charge it only through the contract, and none of the three contracts can be upgraded."
+        },
+        "more": {
+          "q": "Can the host charge more than the deposit?",
+          "a": "No. Captures are itemized from a published price list and never add up to more than what is held. The host can charge once or several times, then release the rest."
+        },
+        "never": {
+          "q": "What if the host never charges or releases?",
+          "a": "After the hold expires, releaseExpired returns the rest to the guest. A keeper checks every 60 seconds, and anyone else may call it too."
+        },
+        "receipt": {
+          "q": "How do I know a receipt is real?",
+          "a": "Each capture stores a hash of its lines on chain. The receipt page hashes the lines again in your browser and compares them with that itemsHash."
+        },
+        "agent": {
+          "q": "What can a compromised AI agent do?",
+          "a": "Place holds inside its owner's mandate and nothing more: it cannot capture or move money. At worst it locks a capped amount for a limited time, that money comes back by itself, and a revoked mandate stops it at once."
+        }
+      }
+    },
+    "demo": {
+      "title": "Try it yourself",
+      "body": "On this site, open the stay and press “Use demo guest”, then charge the hold as the host. To run everything on your own machine, Docker is enough: one command forks Aevum testnet locally, deploys the contracts and prints a local address. No wallet, key or token needed.",
+      "code": "One command with Docker",
+      "video": "Demo video"
     }
   },
   "docs": {
