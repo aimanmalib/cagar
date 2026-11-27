@@ -21,6 +21,11 @@
     "enName": "English",
     "msName": "Bahasa Melayu"
   },
+  "theme": {
+    "dark": "Dark theme",
+    "toDark": "Switch to the dark theme",
+    "toLight": "Switch to the light theme"
+  },
   "banner": {
     "serverDown": "Can't reach the Cagar server. Your connection may be down, or the server is restarting. This page checks again every {seconds} seconds.",
     "rpcDown": "The Aevum RPC is not answering. On-chain steps will fail until it is back. This page checks again every {seconds} seconds.",

@@ -3,12 +3,13 @@ import { expectNoA11yViolations } from "./a11y";
 import { CONFIG, EN, ENGLISH_ONLY, LISTING, MS, demoHold, expectNoOverflow, setLang, shot, watchErrors } from "./helpers";
 
 /**
- * Every screen, in English and in Malay, on every project (Chromium 1440, WebKit iPhone 13, Chromium 320): the page
+ * Every screen, in English and in Malay, light and dark (dark = the system preference, ADR 0038), on every project (Chromium 1440, WebKit iPhone 13, Chromium 320): the page
  * renders without uncaught errors, does not scroll sideways (checked after scrolling down), carries the chosen language
  * in <html lang> and the navigation, a Malay page shows no English UI text, and axe-core finds no WCAG 2.1 A/AA
- * violation (ADR 0037). One screenshot per screen.
+ * violation (ADR 0037) — its contrast rule measures body text in both themes. One screenshot per screen and theme.
  */
 type Lang = "en" | "ms";
+type Theme = "light" | "dark";
 type Dict = typeof EN;
 type Screen = { name: string; path: (holdId: string) => string; ready: (page: Page, d: Dict) => Promise<void> };
 
@@ -71,12 +72,15 @@ test.beforeAll(async ({ baseURL }) => {
   await api.dispose();
 });
 
-for (const lang of ["en", "ms"] as Lang[]) {
+for (const [lang, theme] of (["en", "ms"] as Lang[]).flatMap((l) => (["light", "dark"] as Theme[]).map((t) => [l, t] as const))) {
   const d = lang === "en" ? EN : MS;
-  test.describe(`screens in ${lang}`, () => {
-    test.beforeEach(async ({ page, baseURL }) => setLang(page, lang, baseURL!));
+  test.describe(`screens in ${lang}, ${theme}`, () => {
+    test.beforeEach(async ({ page, baseURL }) => {
+      await setLang(page, lang, baseURL!);
+      await page.emulateMedia({ colorScheme: theme });
+    });
     for (const screen of SCREENS) {
-      test(`${screen.name} (${lang})`, async ({ page }, info) => {
+      test(`${screen.name} (${lang}, ${theme})`, async ({ page }, info) => {
         const noErrors = watchErrors(page);
         const res = await page.goto(screen.path(openHold));
         // Security headers from config (ADR 0033), the per-request nonce script policy (ADR 0034) and the connect-src
@@ -95,17 +99,19 @@ for (const lang of ["en", "ms"] as Lang[]) {
         expect(res?.headers()["x-powered-by"]).toBeUndefined();
         await screen.ready(page, d);
         await expect(page.locator("html")).toHaveAttribute("lang", lang);
+        // token.css sets color-scheme with the theme, so this proves the dark tokens are the ones in force.
+        expect(await page.evaluate(() => getComputedStyle(document.documentElement).colorScheme)).toBe(theme);
         await expect(page.getByRole("navigation", { name: d.nav.main })).toContainText(d.nav.activity);
         // WebKit on a phone has no mouse wheel in Playwright: scroll the window instead.
         await page.evaluate(() => window.scrollBy(0, 600));
         await page.waitForTimeout(500);
-        await expectNoOverflow(page, `${screen.name} ${lang}`);
+        await expectNoOverflow(page, `${screen.name} ${lang} ${theme}`);
         if (lang === "ms") {
           const text = await page.locator("body").innerText();
           expect(ENGLISH_ONLY.filter((s) => text.includes(s)), "English UI text on a Malay page").toEqual([]);
         }
-        await expectNoA11yViolations(page, `${screen.name} ${lang}`);
-        await shot(page, info, `${screen.name}-${lang}`);
+        await expectNoA11yViolations(page, `${screen.name} ${lang} ${theme}`);
+        await shot(page, info, `${screen.name}-${lang}-${theme}`);
         noErrors();
       });
     }

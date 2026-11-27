@@ -3,7 +3,7 @@
  * tokens in globals.css only. No blur or backdrop filters; one meaning per money color.
  */
 .visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
-.kicker { font-size: 0.875rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: var(--held); }
+.kicker { font-size: 0.9375rem; font-weight: 600; color: var(--ink-3); }
 .stay { gap: 32px; }
 .stay-head h1 { font-size: clamp(1.9rem, 3.6vw, 2.75rem); font-weight: 800; line-height: 1.08; letter-spacing: -0.03em; margin: 8px 0 14px; overflow-wrap: anywhere; }
 .stay-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 24px; align-items: start; }

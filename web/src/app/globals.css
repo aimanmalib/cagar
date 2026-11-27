@@ -1,37 +1,46 @@
 /*
- * Cagar theme. Every color, font and radius the app uses is a token here (ADR 0011).
- * Three money colors carry meaning everywhere: held (indigo), charged (amber), returned (teal).
+ * Cagar theme. The base tokens (paper, ink, accent, type, spacing, radius) come from token.css, which is generated from the
+ * shared design tokens and never edited by hand (ADR 0038); this block maps the app's names onto them, so components keep
+ * their names. Three money colors carry meaning everywhere: held (the accent), charged (amber), returned (teal). Charged,
+ * returned and bad are data colors, not a second accent, and carry their own dark values (contrast measured in both themes).
+ *
+ * Light/dark switch without repeating values: in light --if-light is unset, so var(--if-light, X) gives X, and --if-dark
+ * is empty, so var(--if-dark, Y) gives nothing; dark flips the two. Dark uses the same selectors token.css does (the
+ * system preference unless the visitor chose light, or a dark choice).
  */
+:root { --if-light: initial; --if-dark: ; }
+@media (prefers-color-scheme: dark) { :root:not([data-tema="terang"]) { --if-light: ; --if-dark: initial; } }
+:root[data-tema="gelap"] { --if-light: ; --if-dark: initial; }
+
 :root {
-  --paper: #f2f4f7;
-  --card: #ffffff;
-  --ink: #18203a;
-  --ink-2: #444e69;
-  --ink-3: #5a6480;
-  --line: #d6dbe5;
-  --line-strong: #b9c0cf;
+  --paper: var(--if-light, color-mix(in oklab, var(--teks) 3%, var(--latar))) var(--if-dark, var(--latar));
+  --card: var(--if-light, var(--latar)) var(--if-dark, color-mix(in oklab, var(--teks) 5%, var(--latar)));
+  --ink: var(--teks);
+  --ink-2: color-mix(in oklab, var(--teks) 82%, var(--latar));
+  --ink-3: var(--teks-redup);
+  --line: var(--sempadan);
+  --line-strong: color-mix(in oklab, var(--teks) 30%, var(--latar));
 
-  --held: #2f3fa8;
-  --held-hover: #25338c;
-  --held-soft: #e5e8f8;
-  --charged: #9a4f08;
-  --charged-fill: #e08a2c;
-  --charged-soft: #fbeedd;
-  --returned: #0b7360;
-  --returned-fill: #8fd3c3;
-  --returned-soft: #dcf2ec;
-  --bad: #b3261e;
-  --bad-soft: #fbe9e7;
-  --on-held: #ffffff;
-  --code-bg: #18203a;
-  --code-ink: #e8ebf5;
+  --held: var(--if-light, var(--aksen)) var(--if-dark, color-mix(in oklab, var(--aksen) 45%, var(--teks)));
+  --held-hover: var(--if-light, color-mix(in oklab, var(--aksen) 80%, var(--terang-teks))) var(--if-dark, color-mix(in oklab, var(--aksen) 30%, var(--teks)));
+  --held-soft: var(--aksen-lembut);
+  --on-held: var(--if-light, var(--aksen-teks)) var(--if-dark, var(--gelap-latar));
+  --charged: var(--if-light, #9a4f08) var(--if-dark, #f2a65a);
+  --charged-fill: var(--if-light, #e08a2c) var(--if-dark, #c9741d);
+  --charged-soft: var(--if-light, #fbeedd) var(--if-dark, #36230f);
+  --returned: var(--if-light, #0b7360) var(--if-dark, #5cc9b0);
+  --returned-fill: var(--if-light, #8fd3c3) var(--if-dark, #2a8a75);
+  --returned-soft: var(--if-light, #dcf2ec) var(--if-dark, #0f2c26);
+  --bad: var(--if-light, #b3261e) var(--if-dark, #ff8f86);
+  --bad-soft: var(--if-light, #fbe9e7) var(--if-dark, #3a1513);
+  --code-bg: var(--if-light, var(--terang-teks)) var(--if-dark, color-mix(in oklab, var(--gelap-teks) 8%, var(--gelap-latar)));
+  --code-ink: var(--if-light, var(--terang-latar)) var(--if-dark, var(--gelap-teks));
 
-  --font-body: var(--font-sans), "Schibsted Grotesk", system-ui, sans-serif;
-  --font-code: var(--font-mono-face), "IBM Plex Mono", ui-monospace, monospace;
-  --radius-lg: 18px;
-  --radius: 12px;
-  --radius-sm: 8px;
-  color-scheme: light;
+  --font-body: var(--font-figtree), var(--fon-paparan);
+  --font-code: var(--font-geist-mono), var(--fon-mono);
+  --radius-lg: calc(var(--jejari) * 1.5);
+  --radius: var(--jejari);
+  --radius-sm: calc(var(--jejari) * 2 / 3);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -40,16 +49,19 @@ body {
   background: var(--paper);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 16px;
+  font-size: var(--saiz-telefon-badan);
   line-height: 1.55;
   -webkit-font-smoothing: antialiased;
   min-height: 100vh;
   display: flex;
   flex-direction: column;
 }
+@media (min-width: 900px) { body { font-size: var(--saiz-desktop-badan); } }
 .page { flex: 1; }
+::selection { background: var(--held); color: var(--on-held); }
+input, textarea, select { caret-color: var(--held); accent-color: var(--held); }
 a { color: var(--held); text-underline-offset: 3px; }
-a:hover { color: var(--held-hover); }
+a:hover { color: var(--ink); text-decoration-color: var(--held); }
 :focus-visible { outline: 3px solid var(--held); outline-offset: 2px; border-radius: 4px; }
 h1, h2, h3 { margin: 0; text-wrap: balance; letter-spacing: -0.015em; }
 p, ul, ol, dl, dd, figure { margin: 0; }
@@ -82,13 +94,26 @@ main.narrow { max-width: 720px; gap: 20px; }
 .nav a:hover { color: var(--ink); background: var(--paper); }
 .nav a[aria-current="page"] { color: var(--held); background: var(--held-soft); }
 .lang { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); overflow: hidden; flex: none; }
-.lang button { font: inherit; font-weight: 600; font-size: 0.875rem; border: 0; background: transparent; color: var(--ink-2); padding: 6px 12px; min-height: 36px; cursor: pointer; }
+.lang button { font: inherit; font-weight: 600; font-size: 0.875rem; border: 0; background: transparent; color: var(--ink-2); padding: 6px 12px; min-height: 44px; min-width: 44px; cursor: pointer; }
 .lang button[aria-pressed="true"] { background: var(--ink); color: var(--card); }
 .lang button:focus-visible { outline-offset: -3px; }
+.tools { display: flex; align-items: center; gap: 8px; flex: none; }
+/* Theme switch: the icon shows the theme a press will give; CSS picks it, so the first paint is right before scripts run. */
+.theme { inline-size: 44px; block-size: 44px; display: grid; place-items: center; padding: 0; border: 1px solid var(--line-strong);
+  border-radius: 50%; background: transparent; color: var(--ink); cursor: pointer; }
+.theme:hover { border-color: var(--ink); }
+.theme svg { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.theme .sun { display: none; }
+:root[data-tema="gelap"] .theme .moon { display: none; }
+:root[data-tema="gelap"] .theme .sun { display: block; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-tema="terang"]) .theme .moon { display: none; }
+  :root:not([data-tema="terang"]) .theme .sun { display: block; }
+}
 @media (max-width: 520px) {
   .topbar-row { padding-top: 10px; padding-bottom: 10px; }
   .nav { order: 3; flex-basis: 100%; margin: 0 -12px; }
-  .lang { margin-left: auto; }
+  .tools { margin-left: auto; }
 }
 
 .banner { border-bottom: 1px solid; padding: 10px 0; font-weight: 500; }
@@ -197,10 +222,11 @@ main.narrow { max-width: 720px; gap: 20px; }
 .docs h2 { font-size: 1.375rem; }
 .docs p { max-width: 70ch; color: var(--ink-2); }
 .lifecycle { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
-.lifecycle li { background: var(--card); border: 1px solid var(--line); border-top: 4px solid var(--held); border-radius: var(--radius); padding: 16px 18px; }
-.lifecycle li:nth-child(2) { border-top-color: var(--charged-fill); }
-.lifecycle li:nth-child(n + 3) { border-top-color: var(--returned); }
-.lifecycle h3 { font-size: 1.0625rem; margin-bottom: 6px; }
+.lifecycle li { --state: var(--held); background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; }
+.lifecycle li:nth-child(2) { --state: var(--charged-fill); }
+.lifecycle li:nth-child(n + 3) { --state: var(--returned); }
+.lifecycle h3 { font-size: 1.0625rem; margin-bottom: 6px; display: flex; align-items: center; gap: 10px; }
+.lifecycle h3::before { content: ""; flex: none; width: 10px; height: 10px; border-radius: 50%; background: var(--state); }
 @media (max-width: 640px) { .lifecycle { grid-template-columns: minmax(0, 1fr); } }
 .kv { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); }
 .kv > div { display: grid; grid-template-columns: minmax(0, 220px) minmax(0, 1fr); gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); }

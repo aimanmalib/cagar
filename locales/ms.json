@@ -21,6 +21,11 @@
     "enName": "English",
     "msName": "Bahasa Melayu"
   },
+  "theme": {
+    "dark": "Tema gelap",
+    "toDark": "Tukar ke tema gelap",
+    "toLight": "Tukar ke tema terang"
+  },
   "banner": {
     "serverDown": "Pelayan Cagar tidak dapat dihubungi. Sambungan anda mungkin terputus, atau pelayan sedang dimulakan semula. Halaman ini menyemak semula setiap {seconds} saat.",
     "rpcDown": "RPC Aevum tidak menjawab. Langkah on-chain akan gagal sehingga ia pulih. Halaman ini menyemak semula setiap {seconds} saat.",

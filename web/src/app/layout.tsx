@@ -1,6 +1,6 @@
 import { publicConfigFromEnv } from "@cagar/server";
 import type { Metadata } from "next";
-import { IBM_Plex_Mono, Schibsted_Grotesk } from "next/font/google";
+import localFont from "next/font/local";
 import { cookies, headers } from "next/headers";
 import type { ReactNode } from "react";
 import { Footer } from "@/components/Footer";
@@ -9,18 +9,27 @@ import { StatusBanner } from "@/components/StatusBanner";
 import { AppProvider } from "@/lib/app-context";
 import { DEFAULT_LANG, isLang, LANG_COOKIE, translate, type Lang } from "@/lib/i18n";
 import { siteMetadata, siteOrigin } from "@/lib/site-meta";
+import { THEME_ATTR, THEME_COOKIE, isTheme } from "@/lib/theme";
 import { Providers } from "./providers";
+import "./token.css";
 import "./globals.css";
 import "./stay.css";
 import "./host.css";
 import "./agent.css";
 
-const sans = Schibsted_Grotesk({ subsets: ["latin"], weight: ["400", "500", "600", "700", "800"], variable: "--font-sans", display: "swap" });
-const mono = IBM_Plex_Mono({ subsets: ["latin"], weight: ["400", "500"], variable: "--font-mono-face", display: "swap" });
+// Figtree and Geist Mono (SIL OFL, licences beside the files), served from this site: the faces token.css names (ADR 0038).
+const sans = localFont({ src: "./fonts/figtree-latin.woff2", weight: "300 900", variable: "--font-figtree", display: "swap" });
+const mono = localFont({ src: "./fonts/geist-mono-latin.woff2", weight: "100 900", variable: "--font-geist-mono", display: "swap" });
 
 async function currentLang(): Promise<Lang> {
   const v = (await cookies()).get(LANG_COOKIE)?.value;
   return isLang(v) ? v : DEFAULT_LANG;
+}
+
+/** The visitor's theme choice as the token.css attribute value; none = follow the system. */
+async function chosenTheme(): Promise<string | undefined> {
+  const v = (await cookies()).get(THEME_COOKIE)?.value;
+  return isTheme(v) ? THEME_ATTR[v] : undefined;
 }
 
 export async function generateMetadata(): Promise<Metadata> {
@@ -32,8 +41,10 @@ export async function generateMetadata(): Promise<Metadata> {
 export default async function RootLayout({ children }: { children: ReactNode }) {
   const lang = await currentLang();
   const config = publicConfigFromEnv();
+  const tema = await chosenTheme();
+  // The theme switch changes data-tema on the client after hydration; React must not treat that as a mismatch.
   return (
-    <html lang={lang} className={`${sans.variable} ${mono.variable}`}>
+    <html lang={lang} className={`${sans.variable} ${mono.variable}`} data-tema={tema} suppressHydrationWarning>
       <body>
         <AppProvider lang={lang} config={config}>
           <Providers>

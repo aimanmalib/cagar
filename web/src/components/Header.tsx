@@ -6,6 +6,7 @@ import { useApp } from "@/lib/app-context";
 import type { MessageKey } from "@/lib/i18n";
 import { LangToggle } from "./LangToggle";
 import { Mark } from "./Mark";
+import { ThemeToggle } from "./ThemeToggle";
 
 // One entry per screen. `match` = the path prefix it owns.
 type NavLink = { href: string; match: string; key: MessageKey };
@@ -42,7 +43,10 @@ export function Header() {
             );
           })}
         </nav>
-        <LangToggle />
+        <div className="tools">
+          <LangToggle />
+          <ThemeToggle />
+        </div>
       </div>
     </header>
     </>
