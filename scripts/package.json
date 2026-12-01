@@ -16,7 +16,7 @@
   },
   "dependencies": {
     "@cagar/sdk": "workspace:*",
-    "viem": "2.57.12"
+    "viem": "2.58.8"
   },
   "devDependencies": {
     "@types/node": "22.20.5",
