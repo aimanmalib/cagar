@@ -28,10 +28,13 @@ services:
     cpus: ${CAGAR_CPUS:-1}
     mem_limit: ${CAGAR_MEM:-1g}
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/status').then(r=>process.exit(r.ok?0:1),()=>process.exit(1))"]
-      interval: 30s
+      # A probe every 2 s while the container starts, then one every 120 s (ADR 0041). http.get costs about half the CPU
+      # time of fetch per run; the status code test means the same as fetch's r.ok.
+      test: ["CMD", "node", "-e", "require('http').get('http://127.0.0.1:3000/api/status',r=>process.exit(r.statusCode>=200&&r.statusCode<300?0:1)).on('error',()=>process.exit(1))"]
+      interval: 120s
       timeout: 10s
       start_period: 60s
+      start_interval: 2s
       retries: 3
     networks: [proxy]
 

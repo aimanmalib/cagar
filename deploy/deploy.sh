@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
 # Deploy the live site (ADR 0024): one container with the app, relayer, indexer and keeper, behind the host's proxy.
 #   deploy/deploy.sh              build HEAD from a clean `git archive`, run it, install the route, verify
-#   deploy/deploy.sh --rollback   run the previous image again (held by the stopped `cagar-undur` container)
+#   deploy/deploy.sh --rollback   run the previous image again (held by the stopped `cagar-undur` container) with the
+#                                 compose file of the commit it was built from, so its healthcheck comes back too
 #   deploy/deploy.sh --status     container, tags, rollback image and the public status code
 # Verification through the public URL (retried while a new route or certificate settles): /api/status, the judge
 # path pages, the X-Robots-Tag, Cache-Control and security headers and compression. A failed check after a deploy rolls back.
+# The new container must pass its healthcheck within HEALTH_WAIT_S seconds, or the deploy rolls back at once (ADR 0041);
+# every run adds a line to state/deploy/HISTORY.log.
 # It only reads; it never sends a transaction. Host values: deploy/hos.env (not tracked; see hos.env.example).
 # Keys: the repository's .env (not tracked), read by docker compose for the names listed in compose.yaml only.
 set -euo pipefail
@@ -16,12 +19,16 @@ cd "$(dirname "$SELF")"
 : "${CAGAR_DOMAIN:?}" "${CAGAR_PROXY_NETWORK:?}" "${PROXY_CONTAINER:?}" "${PROXY_DYNAMIC_DIR:?}" "${CERT_RESOLVER:?}" "${CAGAR_ROBOTS:?}"
 BUILD_CMD=${BUILD_CMD:-docker build}
 MIN_FREE_GB=${MIN_FREE_GB:-20}
+HEALTH_WAIT_S=${HEALTH_WAIT_S:-60}
 export CAGAR_PROXY_NETWORK CAGAR_CPUS="${CAGAR_CPUS:-1}" CAGAR_MEM="${CAGAR_MEM:-1g}"
 DC="docker compose -f compose.yaml --env-file ../.env"
 URL="https://$CAGAR_DOMAIN"
 HOLDER=cagar-undur
 TAGS=../state/deploy
 mkdir -p "$TAGS" ../state/live
+
+# One line per run: <UTC time> <mode> <tag> healthy_s=<seconds|-> <ok|rollback|failed>.
+log_run() { echo "$(date -u +%Y-%m-%dT%H:%M:%SZ) ${mode#--} ${TAG:--} healthy_s=$1 $2" >> "$TAGS/HISTORY.log"; }
 
 dns_ok() { getent ahosts "$CAGAR_DOMAIN" >/dev/null; }  # the certificate uses HTTP-01: the name must resolve
 status_code() { curl -s -m 20 -o /dev/null -w '%{http_code}' "$URL/api/status" || true; }
@@ -80,6 +87,12 @@ case "$mode" in
       id=$(docker inspect -f '{{.Image}}' "$HOLDER" 2>/dev/null) || { echo "image cagar:$TAG is gone"; exit 1; }
       docker tag "$id" "cagar:$TAG"
     fi
+    # The compose file of the commit the previous image was built from (tags start with the short SHA).
+    if git -C .. show "${TAG%%-*}:deploy/compose.yaml" > "$TAGS/compose-rollback.yaml" 2>/dev/null; then
+      DC="docker compose -f $TAGS/compose-rollback.yaml --project-directory . --env-file ../.env"
+    else
+      echo "WARNING: commit ${TAG%%-*} not found, rolling back with the current compose.yaml" >&2
+    fi
     [ -r "$TAGS/CURRENT_TAG" ] && cp "$TAGS/CURRENT_TAG" "$TAGS/PREVIOUS_TAG" ;;
   deploy)
     dns_ok || { echo "$CAGAR_DOMAIN does not resolve: create the DNS record first, nothing was changed"; exit 1; }
@@ -104,7 +117,17 @@ sed -e "s|@DOMAIN@|$CAGAR_DOMAIN|g" -e "s|@CERT_RESOLVER@|$CERT_RESOLVER|g" -e "
 chmod 644 "$route"
 docker cp "$route" "$PROXY_CONTAINER:$PROXY_DYNAMIC_DIR/cagar.yaml"; rm -f "$route"
 
-for _ in $(seq 40); do [ "$(docker inspect -f '{{.State.Health.Status}}' cagar)" = healthy ] && break; sleep 3; done
+healthy_s=-
+if waited=$(./wait-healthy.sh cagar "$HEALTH_WAIT_S"); then
+  echo "$waited"; healthy_s=$(tr -dc 0-9 <<<"$waited")
+else
+  echo "$waited"
+  prev=$(cat "$TAGS/PREVIOUS_TAG" 2>/dev/null || true)
+  if [ "$mode" = deploy ] && [ -n "$prev" ] && { docker image inspect "cagar:$prev" >/dev/null 2>&1 || docker inspect "$HOLDER" >/dev/null 2>&1; }; then
+    log_run - rollback; echo "not healthy within $HEALTH_WAIT_S s: rolling back"; rm -rf "${ctx:-/nonexistent}"; exec "$SELF" --rollback
+  fi
+  log_run - failed; echo "not healthy within $HEALTH_WAIT_S s and no rollback (mode $mode)"; exit 1
+fi
 no_rollback=0; [ "$mode" = --rollback ] || hold_previous "$old_id" || no_rollback=1
 
 # Keep only the current and previous images of this project; the host disk is shared.
@@ -121,9 +144,10 @@ if [ "$code" = 200 ]; then
 fi
 if [ "$ok" = 0 ]; then
   if [ "$mode" = deploy ] && [ -r "$TAGS/PREVIOUS_TAG" ] && [ "$no_rollback" = 0 ]; then
-    echo "public checks failed: rolling back"; exec "$SELF" --rollback
+    log_run "$healthy_s" rollback; echo "public checks failed: rolling back"; rm -rf "${ctx:-/nonexistent}"; exec "$SELF" --rollback
   fi
-  echo "public checks failed; undo with deploy/deploy.sh --rollback"; exit 1
+  log_run "$healthy_s" failed; echo "public checks failed; undo with deploy/deploy.sh --rollback"; exit 1
 fi
-[ "$no_rollback" = 0 ] || { echo "live, but no rollback image is held (warning above)"; exit 1; }
+[ "$no_rollback" = 0 ] || { log_run "$healthy_s" failed; echo "live, but no rollback image is held (warning above)"; exit 1; }
+log_run "$healthy_s" ok
 echo "live: $URL"

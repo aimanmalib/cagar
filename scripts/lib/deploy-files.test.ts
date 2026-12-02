@@ -53,6 +53,64 @@ describe("deploy/compose.yaml", () => {
   });
 });
 
+/** Seconds in a compose duration such as `2s`, `1m30s` or `500ms`. */
+function seconds(v: string | undefined): number {
+  let total = 0;
+  for (const [, n, u] of (v ?? "").matchAll(/([\d.]+)(ms|h|m|s)/g)) total += Number(n) * { h: 3600, m: 60, s: 1, ms: 0.001 }[u!]!;
+  return total;
+}
+
+/** The `healthcheck:` block of the cagar service: test line and timing keys. */
+function healthcheck(text: string): { test: string; timing: Record<string, string> } {
+  const block = text.split(/^ {4}healthcheck:\n/m)[1]!.split(/^ {4}\S/m)[0]!;
+  const timing = Object.fromEntries([...block.matchAll(/^ {6}(\w+): (\S+)$/gm)].map((m) => [m[1]!, m[2]!]));
+  return { test: /^ {6}test: (.+)$/m.exec(block)![1]!, timing };
+}
+
+describe("deploy/compose.yaml healthcheck (ADR 0041)", () => {
+  const hc = healthcheck(compose);
+
+  it("probes /api/status with http.get, not fetch", () => {
+    expect(hc.test).toContain("require('http').get('http://127.0.0.1:3000/api/status'");
+    expect(hc.test).not.toContain("fetch(");
+  });
+
+  it("checks every 120 s with at most 3 retries, and every few seconds while starting", () => {
+    expect(seconds(hc.timing.interval)).toBe(120);
+    const retries = Number(hc.timing.retries);
+    expect(retries).toBeGreaterThanOrEqual(1);
+    expect(retries).toBeLessThanOrEqual(3);
+    expect(seconds(hc.timing.start_period)).toBeGreaterThanOrEqual(30);
+    expect(seconds(hc.timing.start_interval)).toBeGreaterThan(0);
+    expect(seconds(hc.timing.start_interval)).toBeLessThanOrEqual(3);
+  });
+});
+
+describe("deploy/deploy.sh health wait and rollback (ADR 0041)", () => {
+  const deploy = read("deploy/deploy.sh");
+
+  it("waits for the healthcheck through wait-healthy.sh with HEALTH_WAIT_S, 60 s by default", () => {
+    expect(deploy).toMatch(/^HEALTH_WAIT_S=\$\{HEALTH_WAIT_S:-60\}$/m);
+    expect(deploy).toMatch(/\.\/wait-healthy\.sh cagar "\$HEALTH_WAIT_S"/);
+  });
+
+  it("rolls back on an unhealthy container before holding the previous image or checking the public site", () => {
+    const unhealthy = deploy.indexOf('log_run - rollback');
+    expect(unhealthy).toBeGreaterThan(-1);
+    expect(unhealthy).toBeLessThan(deploy.indexOf("hold_previous \"$old_id\""));
+    expect(unhealthy).toBeLessThan(deploy.indexOf("code=$(status_code)"));
+  });
+
+  it("rolls back with the compose file from the previous image's commit", () => {
+    expect(deploy).toMatch(/git -C \.\. show "\$\{TAG%%-\*\}:deploy\/compose\.yaml"/);
+    expect(deploy).toContain("--project-directory .");
+  });
+
+  it("never takes the stack down or touches volumes", () => {
+    expect(deploy).not.toMatch(/compose[^\n#]* down\b|--remove-orphans|docker volume|prune/);
+  });
+});
+
 describe("deploy/traefik.yaml.tmpl", () => {
   it("compresses, sends X-Robots-Tag on every router and no-transform on pages", () => {
     const routers = route.split("\n  middlewares:\n")[0]!;

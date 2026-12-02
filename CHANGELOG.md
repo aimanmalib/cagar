@@ -9,6 +9,14 @@ capture, release and expire there.
 
 ## [Unreleased]
 
+### Deploy
+
+- The container's healthcheck runs every 120 s instead of 30 s, every 2 s while the container starts, and uses Node's
+  `http.get` instead of `fetch` (ADR 0041).
+- `deploy/deploy.sh` waits at most 60 s (`HEALTH_WAIT_S`) for the new container to be healthy and rolls back at once
+  if it is not; `--rollback` also restores the previous commit's `compose.yaml`; each run is logged to
+  `state/deploy/HISTORY.log`.
+
 ### Accessibility
 
 - Every screen, in English and Malay, on Chromium 1440, WebKit iPhone 13 and Chromium 320, is audited by axe-core
