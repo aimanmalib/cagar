@@ -49,8 +49,22 @@ new healthcheck settings.
 
 ## Results
 
-To be added after the first deploy with these settings: seconds to healthy from `HISTORY.log`, and the healthcheck's
-CPU cost before and after.
+First deploy with these settings, 2026-12-02, image `e002862-202612020245` (built from a clean `git archive`):
+
+- Healthy **4 s** after the new container started (`HISTORY.log`: `deploy e002862-202612020245 healthy_s=4 ok`),
+  well inside the 60 s limit; no rollback. The public checks passed on the first try and `--verify` exits 0.
+- The running container reports interval 120 s, timeout 10 s, start period 60 s, start interval 2 s, retries 3, and
+  the `http.get` probe; status `healthy`. The previous image (`a24c0a7`, 30 s `fetch` probe) is held for `--rollback`.
+- CPU of the container over a 300 s window, sampled from its cgroup, before (old probe) and 3 minutes after the deploy
+  (new probe), with the share that falls in the probe spikes:
+
+  | | Probe | Container CPU in 300 s | In probe spikes | Spikes | Per probe | Cores |
+  |---|---|---|---|---|---|---|
+  | Before | `fetch`, every 30 s | 2.84 s | 1.75 s (62 %) | 11 | ≈ 0.16 s | 0.006 |
+  | After | `http.get`, every 120 s | 1.88 s | 0.52 s (28 %) | 4 | ≈ 0.13 s | 0.002 |
+
+  The healthcheck's share fell by 70 % (1.75 → 0.52 CPU-seconds per 300 s). Spikes are counted from the samples, so
+  a window can catch one that is not a probe; the per-probe figure is an estimate.
 
 ## Undo
 

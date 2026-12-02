@@ -16,6 +16,7 @@ capture, release and expire there.
 - `deploy/deploy.sh` waits at most 60 s (`HEALTH_WAIT_S`) for the new container to be healthy and rolls back at once
   if it is not; `--rollback` also restores the previous commit's `compose.yaml`; each run is logged to
   `state/deploy/HISTORY.log`.
+- Deployed to the live site: healthy 4 s after start, healthcheck CPU 1.75 → 0.52 CPU-seconds per 300 s (ADR 0041).
 
 ### Accessibility
 

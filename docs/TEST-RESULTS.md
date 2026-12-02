@@ -137,6 +137,21 @@ sent no transaction. Balances read on chain afterwards: demo guest 1.65 tUSD8 (2
 0.35 tUSD8, HoldVault 0. Both receipts were checked against the indexer (`itemsHash` `0x6a5405…0cc8` and
 `0xcc5b70…9524`, the same as on the fork, because the items are the same).
 
+## Healthcheck and deploy rollback on the live site (2026-12-02)
+
+ADR 0041. `deploy/deploy.sh` deployed `e002862` (image tag `e002862-202612020245`): the container was healthy **4 s**
+after it started (limit 60 s, `state/deploy/HISTORY.log`: `healthy_s=4 ok`), the public checks passed on the first
+try, and `deploy/deploy.sh --verify` exits 0. `docker inspect cagar` reports interval 120 s, timeout 10 s, start
+period 60 s, start interval 2 s, retries 3, the `http.get` probe, status `healthy`; the previous image is held for
+`--rollback`.
+
+Container CPU in a 300 s window, sampled from its cgroup, before the deploy and 3 minutes after it:
+
+| | Probe | Container CPU | In probe spikes | Spikes | Per probe (est.) | Cores |
+|---|---|---|---|---|---|---|
+| Before | `fetch`, every 30 s | 2.84 s | 1.75 s (62 %) | 11 | ≈ 0.16 s | 0.006 |
+| After | `http.get`, every 120 s | 1.88 s | 0.52 s (28 %) | 4 | ≈ 0.13 s | 0.002 |
+
 ## Live site on Aevum testnet (2026-11-23)
 
 `https://cagar.sasateguh.com`, deployed with `deploy/deploy.sh` (ADR 0024) from commit `3244e01`. Image 1.42 GB.
