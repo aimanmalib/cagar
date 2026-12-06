@@ -34,7 +34,9 @@ a local fork.
 ## On Aevum testnet
 
 Chain 44005, deployed 2026-11-23. The contracts cannot be upgraded; their addresses are pinned in
-[`config/cagar.json`](config/cagar.json#L12). Source verification on the explorer follows once this repository is public.
+[`config/cagar.json`](config/cagar.json#L12). Source verification on the explorer follows once this repository is public;
+[`scripts/verify-explorer.sh --check`](scripts/verify-explorer.sh) already shows that the source here compiles to the
+bytecode on chain.
 
 | Contract | Address |
 |---|---|

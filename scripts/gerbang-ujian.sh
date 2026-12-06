@@ -238,6 +238,15 @@ pnpm exec tsc -p e2e/tsconfig.json || fail "e2e typecheck"
 if [ -f vitest.config.ts ]; then
   step vitest;   pnpm exec vitest run --reporter=dot
 fi
+# The explorer-verification inputs recompile to the runtime bytecode deployed on Aevum, immutables masked; nothing is
+# sent to the explorer (ADR 0046). Same allowed skip as the fork step when the RPC is down.
+step verify
+if rpc_ok; then
+  bash scripts/verify-explorer.sh --check --out "$LOG_DIR/verify" | tee "$LOG_DIR/verify.log"
+  grep -q '^verify-explorer: 3/3 runtime bytecodes match Aevum' "$LOG_DIR/verify.log" || fail "verify: bytecode check"
+else
+  echo "verify: SKIPPED — $AEVUM_RPC unreachable (allowed skip, ADR 0001)"
+fi
 step cycle;      cycle_local
 # Browser suite on Chromium 1440, WebKit iPhone 13 and Chromium 320, English and Malay, against the built app on a
 # throwaway anvil chain; it fails on 0 tests, any skip or any retry (ADR 0014).

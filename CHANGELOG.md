@@ -15,6 +15,9 @@ capture, release and expire there.
   below `recycle.guestBelow` and tops a demo capture key below `balanceWatch.captureGasBelow` up from the relayer
   (`scripts/topup-gas.ts`). `deploy/monitor.sh` now warns once when the relayer, a capture key, the demo guest or the
   demo owner drops below its `balanceWatch` threshold (`scripts/balances.ts`). ADR 0044.
+- `scripts/verify-explorer.sh` prepares the explorer source verification of the three contracts without sending it;
+  `--check` (now in the test gate) compiles each input again and compares it with the bytecode on Aevum, and
+  `--hantar` submits only once the repository is public. ADR 0046.
 
 ### Fixed
 

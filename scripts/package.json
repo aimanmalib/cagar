@@ -14,7 +14,8 @@
     "recycle": "tsx --env-file-if-exists=../.env recycle.ts",
     "topup-gas": "tsx --env-file-if-exists=../.env topup-gas.ts",
     "secret-scan": "tsx secret-scan.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "verify-explorer": "tsx verify-explorer.ts"
   },
   "dependencies": {
     "@cagar/sdk": "workspace:*",

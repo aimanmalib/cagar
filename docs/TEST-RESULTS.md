@@ -137,6 +137,21 @@ sent no transaction. Balances read on chain afterwards: demo guest 1.65 tUSD8 (2
 0.35 tUSD8, HoldVault 0. Both receipts were checked against the indexer (`itemsHash` `0x6a5405…0cc8` and
 `0xcc5b70…9524`, the same as on the fork, because the items are the same).
 
+## Explorer verification inputs (Aevum, 2026-12-06)
+
+`bash scripts/verify-explorer.sh --check` (ADR 0046) with forge 1.8.7 and solc 0.8.24: the standard JSON input of each
+contract, compiled again, against `eth_getCode` on Aevum testnet. Nothing was sent to the explorer; a trace of the
+default run's connections showed only DNS and the solc release list host.
+
+| Contract | Runtime bytes | Immutable bytes masked | Result |
+| --- | --- | --- | --- |
+| MerchantRegistry | 2,477 | 0 | match |
+| HoldVault | 9,143 | 640 | match |
+| MandateBook | 7,504 | 480 | match |
+
+Sabotage: the HoldVault input with one comment line added before `pragma` gives `MISMATCH`, first difference at byte
+9,100 (the metadata trailer), exit 1.
+
 ## Demo funding cron and balance watch (Aevum, 2026-12-06)
 
 ADR 0044. Before (`balances --network aevum --json`, 19:05 UTC): demo guest 1.15 tUSD8 (below `recycle.guestBelow`),
