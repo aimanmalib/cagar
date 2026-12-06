@@ -157,6 +157,14 @@ through the installed cron line (`kawal.sh -- deploy/recycle-cron.sh`) sent noth
 pointing at thresholds of 100,000,000 wrote six warnings to its notify file (relayer, three capture keys, guest,
 owner); switched back to the live thresholds it wrote one recovery note and nothing else.
 
+## Accessibility audit after entrance animations (local, 2026-12-06)
+
+ADR 0045. Gate run for `6b8446e`: e2e 141 passed, 1 failed (WebKit iPhone 13, home en dark, axe `color-contrast` on
+`.hero-line:nth-child(3)`). New `e2e/a11y.spec.ts`, entrance animations delayed 10 s by an init script, run locally
+with `scripts/e2e.sh --network anvil` on both browser projects: with the old `e2e/a11y.ts` 2 failed, `color-contrast`
+on `.hero-line:nth-child(1)`, `(2)` and `(3)` (opacity 0.3 read just before the audit); with the wait 2 passed, and
+`pages.spec.ts` home (en, dark) passed on all three projects (5 passed).
+
 ## Revoke from the agent console on the live site (2026-12-06)
 
 Before: the console's Revoke answered HTTP 503 `owner_out_of_gas`; the demo owner key `0x630b…c0cf` held 0 tQDAY.
