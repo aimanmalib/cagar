@@ -13,7 +13,7 @@ enforces it. Measured results are in [TEST-RESULTS.md](TEST-RESULTS.md).
 | Merchant | `captureKey` | Captures part of a hold (money goes to the merchant's registered `payout`) or releases the rest |
 | Merchant | `quoteSigner` | Signs `HoldQuote`s that an agent may accept |
 | Registry owner (deployer) | deployer keystore | Registers merchants and switches them on or off |
-| Relayer | relayer key | Pays gas to submit five allowlisted calls; owns no tUSD8 role in the contracts |
+| Relayer | relayer key | Pays gas to submit six allowlisted calls; owns no tUSD8 role in the contracts |
 | Anyone | none | Calls `releaseExpired` on an expired hold (the keeper does this every 60 s) |
 
 The vault (`HoldVault`) and the mandate book (`MandateBook`) have no owner, no admin, no pause and no upgrade path. The
@@ -108,8 +108,8 @@ The hosted app holds testnet keys on the server for the demo guest, the demo man
 three demo merchants, so a visitor needs no wallet (PRD D7). Anyone can therefore make these accounts act, within limits:
 
 - relayer: per-IP and per-payer per-minute limits, a daily demo-guest limit per IP, a daily transaction cap, a maximum
-  guest hold amount and hold length, and only five allowlisted calls (`authorizeWithReceive`, `permitAndRegister`,
-  `authorizeByAgent`, `releaseExpired`, `registerMandate`). Every call is simulated before it is sent. All numbers live
+  guest hold amount and hold length, and only six allowlisted calls (`authorizeWithReceive`, `permitAndRegister`,
+  `authorizeByAgent`, `releaseExpired`, `registerMandate`, `revokeWithSig`; ADR 0043). Every call is simulated before it is sent. All numbers live
   under `relayer` in `config/cagar.json`.
 - agent: a global daily run cap that survives restarts, a per-IP daily cap and a per-IP daily mandate cap (`agent` in
   `config/cagar.json`); past the cap the last run is replayed with a "Replay" label.

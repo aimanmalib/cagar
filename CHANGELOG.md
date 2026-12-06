@@ -9,6 +9,13 @@ capture, release and expire there.
 
 ## [Unreleased]
 
+### Fixed
+
+- The agent console's Revoke button failed with `owner_out_of_gas` on the live demo: the demo owner sent its own
+  `revoke` transaction and its key had no tQDAY. The owner now signs an EIP-712 `Revoke` and the relayer submits
+  `MandateBook.revokeWithSig`, so revoking costs the owner nothing (ADR 0043). The relayer allowlist grows from five
+  calls to six; the SDK gains `signRevoke` and `client.revokeWithSig`. No contract changed.
+
 ## [1.0.0] - 2026-12-06
 
 The build entered in Aevum Builder Challenge #1, tagged when features were frozen. The contracts at the addresses

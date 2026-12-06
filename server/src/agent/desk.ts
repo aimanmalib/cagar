@@ -1,14 +1,11 @@
 import { randomBytes } from "node:crypto";
 import { isHex, toHex, type Address, type Hex } from "viem";
-import { mandateBookAbi, type Mandate, type RegisterMandateBody } from "@cagar/sdk";
+import type { Mandate, RegisterMandateBody, RevokeBody } from "@cagar/sdk";
 import type { CagarConfig } from "../../../scripts/lib/config";
-import type { RelayChain } from "../relayer/chain";
-import { RelayError, isOutOfGas, revertName } from "../relayer/errors";
+import { RelayError } from "../relayer/errors";
 import { createIpResolver } from "../relayer/ip";
 import { SlidingWindow, type Clock } from "../relayer/limits";
-import { NonceManager } from "../relayer/nonce";
 import type { RelayContext, RelayResponse } from "../relayer/relayer";
-import { realSleep, withRetry, type Sleep } from "../relayer/retry";
 import { demoMandate } from "./mandate";
 
 /**
@@ -17,8 +14,8 @@ import { demoMandate } from "./mandate";
  *   POST /api/agent/mandate              register a fresh demo mandate (config demoMandate) in one relayed
  *                                        permit-and-register transaction; per visitor IP per day
  *   GET  /api/agent/mandate/<id>         the mandate's terms, open exposure and whether it is revoked, read from chain
- *   POST /api/agent/mandate/<id>/revoke  the demo owner revokes it with its own transaction (the relayer pays only
- *                                        the calls PRD D6 lists, and revoke is not one of them)
+ *   POST /api/agent/mandate/<id>/revoke  the demo owner signs Revoke(mandateId, deadline) and the relayer submits
+ *                                        revokeWithSig, so the owner's key needs no gas (ADR 0043)
  * Only mandates of the demo owner naming this server's agent can be revoked here.
  */
 export interface MandateReads {
@@ -37,11 +34,12 @@ export interface MandateDeskOptions {
   signRegister(m: Mandate, deadline: bigint): Promise<RegisterMandateBody>;
   /** The relayer's permit-and-register. */
   relayRegister(body: RegisterMandateBody, ctx: RelayContext): Promise<RelayResponse>;
-  /** Sends transactions signed by the demo owner (revoke). */
-  ownerChain: RelayChain;
+  /** The owner's Revoke signature for one mandate (signRevoke). */
+  signRevoke(mandateId: Hex, deadline: bigint): Promise<RevokeBody>;
+  /** The relayer's revoke-with-sig. */
+  relayRevoke(body: RevokeBody, ctx: RelayContext): Promise<RelayResponse>;
   reads: MandateReads;
   now?: Clock;
-  sleep?: Sleep;
   newSalt?: () => Hex;
   log?: (line: string) => void;
 }
@@ -51,13 +49,11 @@ const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
 
 export function createMandateDesk(o: MandateDeskOptions) {
   const now = o.now ?? Date.now;
-  const sleep = o.sleep ?? realSleep;
   const log = o.log ?? ((line: string) => console.log(`[mandate] ${line}`));
   const newSalt = o.newSalt ?? (() => toHex(randomBytes(32)));
   const ips = createIpResolver(o.config.relayer);
   const createPerIp = new SlidingWindow(o.config.agent.mandatesPerIpPerDay, DAY, now);
   const revokePerIp = new SlidingWindow(o.config.relayer.perIpPerMinute, 60_000, now);
-  const nonces = new NonceManager(() => o.ownerChain.pendingNonce());
   const merchantIds = new Map(o.config.merchants.map((m) => [m[o.addressSet].merchant.toLowerCase(), m.id] as const));
   const busy = new Set<string>();
 
@@ -127,17 +123,11 @@ export function createMandateDesk(o: MandateDeskOptions) {
       }
       if (busy.has(id)) throw new RelayError(409, "in_flight", "This mandate is already being revoked.");
       busy.add((lock = id));
-      const call = { address: o.mandateBook, abi: mandateBookAbi, functionName: "revoke", args: [id] as const };
-      try {
-        await withRetry(o.config.relayer.retry, () => o.ownerChain.simulate(call), sleep);
-      } catch (e) {
-        const name = revertName(e);
-        if (name) throw new RelayError(422, "reverted", `The contract refused this request: ${name}.`, name);
-        throw e;
-      }
-      const hash = await withRetry(o.config.relayer.retry, () => nonces.withNonce((n) => o.ownerChain.send(call, n)), sleep, () => nonces.reset());
-      log(`revoke ${id} sent ${hash}`);
-      return { status: 200, body: { ok: true, action: "revoke", mandateId: id, hash } };
+      const body = await o.signRevoke(id, BigInt(Math.floor(now() / 1000) + o.config.relayer.maxSignatureSeconds));
+      const res = await o.relayRevoke(body, ctx);
+      if (res.status !== 200) return res;
+      log(`revoke ${id} sent ${String(res.body.hash)}`);
+      return { status: 200, body: { ok: true, action: "revoke", mandateId: id, hash: res.body.hash } };
     } catch (e) {
       return failure(e);
     } finally {
@@ -148,10 +138,6 @@ export function createMandateDesk(o: MandateDeskOptions) {
   function failure(e: unknown): RelayResponse {
     if (e instanceof RelayError) {
       return { status: e.status, body: { ok: false, error: e.code, message: e.message, ...(e.revert ? { revert: e.revert } : {}) } };
-    }
-    if (isOutOfGas(e)) {
-      log("the demo owner's key is out of gas");
-      return { status: 503, body: { ok: false, error: "owner_out_of_gas", message: "The demo owner's key is out of gas. Try again later." } };
     }
     log(`unexpected failure: ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`);
     return { status: 502, body: { ok: false, error: "unavailable", message: "The network did not accept the request. Try again." } };

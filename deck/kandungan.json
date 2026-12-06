@@ -92,7 +92,7 @@
       "poin": [
         "Compromised agent: can lock up to the mandate's open limit at listed merchants until the holds end. Cannot capture, move funds or pay an outside address.",
         "Dishonest merchant: can capture its own holds up to their amount. Cannot touch other holds or go past a hold.",
-        "Relayer: pays gas for five calls only and simulates before sending. Cannot change a signed hold's payer, amount or expiry.",
+        "Relayer: pays gas for six calls only and simulates before sending. Cannot change a signed hold's payer, amount or expiry.",
         "Limits: testnet only, test tokens, no audit. One token. No refund after a capture, no incremental authorization, no disputes."
       ],
       "kaki": [

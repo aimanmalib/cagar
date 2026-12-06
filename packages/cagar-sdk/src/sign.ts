@@ -9,11 +9,12 @@ import {
   mandateTypes,
   quoteHashOf,
   receiveWithAuthorizationTypes,
+  revokeTypes,
   tusd8Domain,
   type HoldQuote,
   type Mandate,
 } from "./typed-data";
-import type { AgentHoldBody, AuthorizeBody } from "./wire";
+import type { AgentHoldBody, AuthorizeBody, RevokeBody } from "./wire";
 import { quoteToJson } from "./wire";
 
 /** Anything that signs EIP-712 typed data: a viem LocalAccount, or a wallet client bound to an account. */
@@ -103,4 +104,18 @@ export function signMandate(owner: TypedDataSigner, chainId: number, mandateBook
     primaryType: "Mandate",
     message: { ...mandate, merchants: [...mandate.merchants] },
   });
+}
+
+/** The owner's signed revoke of a mandate. Returns the relayer body for `revoke-with-sig`; the owner pays no gas. */
+export async function signRevoke(
+  owner: TypedDataSigner,
+  r: { chainId: number; mandateBook: Address; mandateId: Hex; deadline: bigint },
+): Promise<RevokeBody> {
+  const ownerSig = await owner.signTypedData({
+    domain: mandateBookDomain(r.chainId, r.mandateBook),
+    types: revokeTypes,
+    primaryType: "Revoke",
+    message: { mandateId: r.mandateId, deadline: r.deadline },
+  });
+  return { mandateId: r.mandateId, deadline: r.deadline.toString(), ownerSig };
 }

@@ -90,6 +90,14 @@ export const mandateTypes = {
   ],
 } as const;
 
+/** The owner's signed revoke of a mandate (MandateBook domain); anyone may submit it with `revokeWithSig`. */
+export const revokeTypes = {
+  Revoke: [
+    { name: "mandateId", type: "bytes32" },
+    { name: "deadline", type: "uint256" },
+  ],
+} as const;
+
 export interface HoldQuote {
   merchant: Address;
   merchantRef: Hex;

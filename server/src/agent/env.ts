@@ -1,9 +1,9 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import { signRevoke } from "@cagar/sdk";
 import { signerFor } from "../../../scripts/lib/accounts";
 import { context, merchantApiFromEnv, relayerFromEnv } from "../env";
-import { viemChain } from "../relayer/chain";
 import { viemAgentChain } from "./chain";
 import { createMandateDesk, type MandateDesk } from "./desk";
 import { anthropicLlm } from "./llm";
@@ -73,11 +73,11 @@ export function agentFromEnv(env: NodeJS.ProcessEnv = process.env): AgentService
   return service;
 }
 
-/** The console's mandate card (ADR 0016): the demo owner registers through the relayer and revokes with its own key. */
+/** The console's mandate card (ADR 0016, 0043): the demo owner signs; the relayer registers and revokes. */
 export function mandateDeskFromEnv(env: NodeJS.ProcessEnv = process.env): MandateDesk {
   const existing = desks[DESK];
   if (existing) return existing;
-  const { config, net, deployment, publicClient, wallet } = context(env);
+  const { config, net, deployment, publicClient } = context(env);
   const { demoOwner, agent } = config.accounts;
   const owner = signerFor(net, demoOwner[net.addressSet], demoOwner.env, env);
   const reads = viemAgentChain(publicClient, deployment);
@@ -90,7 +90,8 @@ export function mandateDeskFromEnv(env: NodeJS.ProcessEnv = process.env): Mandat
     agent: agent[net.addressSet],
     signRegister: (m, deadline) => signMandateWithPermit(owner, m, { chainId: net.chainId, deployment, client: publicClient, deadline }),
     relayRegister: (body, ctx) => relayer.handle("permit-and-register", body, ctx),
-    ownerChain: viemChain(publicClient, wallet(owner), owner),
+    signRevoke: (mandateId, deadline) => signRevoke(owner, { chainId: net.chainId, mandateBook: deployment.mandateBook, mandateId, deadline }),
+    relayRevoke: (body, ctx) => relayer.handle("revoke-with-sig", body, ctx),
     reads,
   });
   desks[DESK] = desk;

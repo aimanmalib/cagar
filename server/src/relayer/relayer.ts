@@ -12,7 +12,7 @@ import { parseSigned, toBaseUnits, type Action, type ParseContext, type RelayCal
 import { realSleep, withRetry, type Sleep } from "./retry";
 
 /**
- * The gasless relayer (PRD D6, D7; ADR 0008). It pays gas for the five allowlisted calls in requests.ts and
+ * The gasless relayer (PRD D6, D7; ADR 0008). It pays gas for the six allowlisted calls in requests.ts and
  * nothing else. For each request, in order:
  *   per-IP limit → parse + allowlist checks → (demo: sign as the demo guest, per-IP daily limit) →
  *   per-payer limit → idempotency claim → daily cap → simulate → send (legacy tx, queued nonce, retried
@@ -93,6 +93,7 @@ export function createRelayer(o: RelayerOptions) {
 
   async function keyOf(call: RelayCall): Promise<string> {
     if ("mandate" in call.key) return `mandate:${await o.chain.mandateIdOf(o.deployment.mandateBook, call.key.mandate)}`;
+    if ("revoke" in call.key) return `revoke:${call.key.revoke}`;
     return `${call.action === "release-expired" ? "release" : "hold"}:${call.key.holdId}`;
   }
 
@@ -114,7 +115,8 @@ export function createRelayer(o: RelayerOptions) {
     keys.complete(key, hash);
     daily.add();
     log(`${call.action} ${key} sent ${hash}`);
-    const extra = key.startsWith("mandate:") ? { mandateId: key.slice(8) } : { holdId: key.slice(key.indexOf(":") + 1) };
+    const id = key.slice(key.indexOf(":") + 1);
+    const extra = key.startsWith("mandate:") || key.startsWith("revoke:") ? { mandateId: id } : { holdId: id };
     return { status: 200, body: { ok: true, action: call.action, hash, ...extra } };
   }
 

@@ -4,7 +4,7 @@ import { mandateBookAbi } from "@cagar/sdk";
 import { bad } from "./errors";
 
 /**
- * The relayer's allowlist (PRD D6): the only contract functions it will pay gas for, and the checks each
+ * The relayer's allowlist (PRD D6, plus revokeWithSig by ADR 0043): the only contract functions it will pay gas for, and the checks each
  * request must pass before it is even simulated. Anything else is refused here.
  */
 export const RELAYED_FUNCTIONS = {
@@ -13,6 +13,7 @@ export const RELAYED_FUNCTIONS = {
   "permit-and-register": "permitAndRegister",
   "agent-hold": "authorizeByAgent",
   "release-expired": "releaseExpired",
+  "revoke-with-sig": "revokeWithSig",
 } as const;
 export type SignedAction = keyof typeof RELAYED_FUNCTIONS;
 export type Action = SignedAction | "demo-authorize";
@@ -38,7 +39,7 @@ export interface RelayCall {
   args: readonly unknown[];
   /** Rate-limit bucket for the paying side: the payer, the mandate owner, or the hold for a release. */
   payer: string;
-  key: { holdId: Hex } | { mandate: MandateArg };
+  key: { holdId: Hex } | { mandate: MandateArg } | { revoke: Hex };
 }
 
 export interface MandateArg {
@@ -213,6 +214,22 @@ function parseReleaseExpired(b: Body, ctx: ParseContext): RelayCall {
   };
 }
 
+/** The owner's signed revoke (ADR 0043): MandateBook checks the signature against the mandate's owner. */
+function parseRevoke(b: Body, ctx: ParseContext): RelayCall {
+  const mandateId = bytes32(b.mandateId, "mandateId");
+  const deadline = uint(b.deadline, "deadline", 256);
+  signatureWindow(ctx, deadline, "deadline");
+  return {
+    action: "revoke-with-sig",
+    address: ctx.contracts.mandateBook,
+    abi: mandateBookAbi,
+    functionName: RELAYED_FUNCTIONS["revoke-with-sig"],
+    args: [mandateId, deadline, signature(b.ownerSig, "ownerSig")],
+    payer: mandateId,
+    key: { revoke: mandateId },
+  };
+}
+
 /** Turn a request body for a signed action into the one call it may make. Throws `bad_request` otherwise. */
 export function parseSigned(action: string, body: unknown, ctx: ParseContext): RelayCall {
   const b = obj(body, "body");
@@ -227,6 +244,8 @@ export function parseSigned(action: string, body: unknown, ctx: ParseContext): R
       return parseAgentHold(b, ctx);
     case "release-expired":
       return parseReleaseExpired(b, ctx);
+    case "revoke-with-sig":
+      return parseRevoke(b, ctx);
     default:
       throw bad(`Unknown action "${action}"`);
   }

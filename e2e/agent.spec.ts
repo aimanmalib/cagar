@@ -4,7 +4,7 @@ import { CONFIG, EN, GUEST_AMOUNT, amount, expectNoOverflow, shot, units, watchE
 /**
  * Agent console (E2): the app runs with the scripted model (CAGAR_AGENT_LLM=scripted, local chains only), so every
  * other part is real: the demo owner's mandate through the relayer, the merchant 402 quote, the tool guard, the
- * relayer's simulation of HoldVault.authorizeByAgent, and MandateBook.revoke.
+ * relayer's simulation of HoldVault.authorizeByAgent, and MandateBook.revokeWithSig (relayed).
  *   1. No mandate: Run is off. Create registers one; the card reads its terms from chain.
  *   2. A task inside the mandate books one hold, which shows as held under the mandate.
  *   3. A merchant outside it: the guard stops it; with the compromise switch on, the contract stops it by name.

@@ -1,5 +1,5 @@
 import type { Address, Hash, Hex } from "viem";
-import { quoteFromJson, type AgentHoldBody, type AuthorizeBody, type QuoteOffer, type RegisterMandateBody } from "./wire";
+import { quoteFromJson, type AgentHoldBody, type AuthorizeBody, type QuoteOffer, type RegisterMandateBody, type RevokeBody } from "./wire";
 import type { HoldQuote } from "./typed-data";
 
 /** A refusal from a Cagar server: HTTP status, stable code, plain-English message and, if any, the contract error. */
@@ -90,6 +90,8 @@ export function createCagarClient(o: { baseUrl: string; fetch?: typeof fetch }) 
     agentHold: (body: AgentHoldBody) => relay("agent-hold", body),
     registerMandate: (body: RegisterMandateBody) => relay(body.permit ? "permit-and-register" : "register-mandate", body),
     releaseExpired: (holdId: Hex) => relay("release-expired", { holdId }),
+    /** The owner's signed revoke (see `signRevoke`); the relayer pays the gas. */
+    revokeWithSig: (body: RevokeBody) => relay("revoke-with-sig", body),
     async relayStatus(): Promise<Record<string, unknown>> {
       return (await call("/api/relay/status")).body;
     },

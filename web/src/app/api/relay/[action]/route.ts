@@ -3,7 +3,7 @@ import { relayerFromEnv, relayPost, relayStatus } from "@cagar/server";
 /**
  * Cagar's gasless relayer over HTTP (ADR 0008). Checks and request handling live in @cagar/server; this file
  * only names the route: POST /api/relay/<action> with a JSON body, GET /api/relay/status for the app's banner.
- * Actions: authorize, demo-authorize, register-mandate, permit-and-register, agent-hold, release-expired.
+ * Actions: authorize, demo-authorize, register-mandate, permit-and-register, agent-hold, release-expired, revoke-with-sig.
  */
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";

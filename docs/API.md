@@ -17,8 +17,8 @@ Conventions:
 
 ## Gasless relayer
 
-`POST /api/relay/<action>` sends one contract call and pays its gas. Nothing outside these five actions is relayed
-([`server/src/relayer/requests.ts`](../server/src/relayer/requests.ts), [ADR 0008](decisions/0008-gasless-relayer.md)).
+`POST /api/relay/<action>` sends one contract call and pays its gas. Nothing outside these seven actions is relayed
+([`server/src/relayer/requests.ts`](../server/src/relayer/requests.ts), [ADR 0008](decisions/0008-gasless-relayer.md), [ADR 0043](decisions/0043-relay-revoke-with-sig.md)).
 
 | Action | Contract call | Body |
 |---|---|---|
@@ -28,6 +28,7 @@ Conventions:
 | `permit-and-register` | `MandateBook.permitAndRegister` | `{ mandate, ownerSig, permit: { value, deadline, signature } }` |
 | `agent-hold` | `HoldVault.authorizeByAgent` | `{ mandateId, quote, quoteSig, requestDeadline, agentSig }`; build it with `signAgentHold` |
 | `release-expired` | `HoldVault.releaseExpired` | `{ holdId }` |
+| `revoke-with-sig` | `MandateBook.revokeWithSig` | `{ mandateId, deadline, ownerSig }`; the owner's EIP-712 `Revoke`; build it with `signRevoke` |
 
 `mandate` is `{ owner, agent, maxPerHold, maxOpenExposure, maxHoldSeconds, validUntil, merchants: [1..8], salt }` and
 `quote` is `{ merchant, merchantRef, amount, holdSeconds, quoteDeadline }`, the JSON forms in
@@ -96,7 +97,7 @@ Capture lines come only from the published price list (`captureItems` in the con
 |---|---|---|
 | `POST /api/agent/mandate` | — | Creates a demo mandate from the server's demo owner to its agent, relayed: `{ ok, action, hash, mandateId }` |
 | `GET /api/agent/mandate/<mandateId>` | — | `{ ok, mandateId, owner, agent, demo, maxPerHold, maxOpenExposure, openExposure, maxHoldSeconds, validUntil, merchants, revoked }` from chain |
-| `POST /api/agent/mandate/<mandateId>/revoke` | — | The demo owner revokes it: `{ ok, action: "revoke", mandateId, hash }` |
+| `POST /api/agent/mandate/<mandateId>/revoke` | — | The demo owner signs a `Revoke` and the relayer submits `revokeWithSig` (ADR 0043): `{ ok, action: "revoke", mandateId, hash }` |
 | `POST /api/agent/run` | `{ task, mandateId, compromised? }` | `{ ok, replay: false, run }`: the transcript, every tool call and every transaction hash |
 | `GET /api/agent/runs/<runId>` | — | One stored run |
 

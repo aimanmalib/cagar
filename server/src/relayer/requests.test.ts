@@ -41,10 +41,21 @@ function refusal(action: string, body: unknown): string {
 }
 
 describe("relayer allowlist", () => {
-  it("relays exactly the five PRD D6 functions", () => {
+  it("relays exactly the five PRD D6 functions and revokeWithSig (ADR 0043)", () => {
     expect(Object.values(RELAYED_FUNCTIONS).sort()).toEqual(
-      ["authorizeByAgent", "authorizeWithReceive", "permitAndRegister", "registerMandate", "releaseExpired"],
+      ["authorizeByAgent", "authorizeWithReceive", "permitAndRegister", "registerMandate", "releaseExpired", "revokeWithSig"],
     );
+  });
+
+  it("builds revokeWithSig from the owner's signature and refuses a passed or far deadline", () => {
+    const mandateId = `0x${"ab".repeat(32)}`;
+    const body = (deadline: number) => ({ mandateId, deadline: String(deadline), ownerSig: `0x${"11".repeat(65)}` });
+    const call = parseSigned("revoke-with-sig", body(ctx.now + 60), ctx);
+    expect([call.address, call.functionName, call.args[0], call.args[1]]).toEqual([ctx.contracts.mandateBook, "revokeWithSig", mandateId, BigInt(ctx.now + 60)]);
+    expect(call.key).toEqual({ revoke: mandateId });
+    expect(refusal("revoke-with-sig", body(ctx.now - 1))).toMatch(/already passed/);
+    expect(refusal("revoke-with-sig", body(ctx.now + ctx.limits.maxSignatureSeconds + 1))).toMatch(/too far ahead/);
+    expect(refusal("revoke-with-sig", { ...body(ctx.now + 60), ownerSig: "0x12" })).toMatch(/65-byte signature/);
   });
 
   it("refuses any other action", () => {

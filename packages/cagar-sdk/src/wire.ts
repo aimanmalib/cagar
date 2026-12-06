@@ -48,6 +48,13 @@ export interface RegisterMandateBody {
   permit?: { value: string; deadline: string; signature: Hex };
 }
 
+/** POST /api/relay/revoke-with-sig: the owner's signed revoke, submitted by the relayer. */
+export interface RevokeBody {
+  mandateId: Hex;
+  deadline: string;
+  ownerSig: Hex;
+}
+
 /** The 402 body of POST /api/merchants/<id>/book (PRD D10). */
 export interface QuoteOffer {
   quote: QuoteJson;

@@ -184,7 +184,7 @@ the browser suite and a secret scan.
 - A merchant listed in a mandate can capture an agent's hold up to its amount. The mandate limits how much is exposed
   at once, not what a dishonest merchant does with its own holds ([threat model](docs/SECURITY.md)).
 - Relayer rate-limit windows are kept in memory and reset on restart; the contract still refuses duplicate holds.
-- No ERC-4337, paymaster or ERC-8004; the relayer is a plain server that pays gas for five calls.
+- No ERC-4337, paymaster or ERC-8004; the relayer is a plain server that pays gas for six calls.
 - Signatures are secp256k1 only. Hybrid post-quantum signatures wait for QDay's planned precompile.
 
 **Roadmap:** incremental authorization, partial refunds after capture, more tokens, and mainnet once Aevum mainnet is
