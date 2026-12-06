@@ -53,6 +53,19 @@ describe("documentation links", () => {
       }
     }
   });
+
+  it("README: each line link in 'Spending budget vs hold mandate' lands on a line naming its sentence's code", () => {
+    const section = read("README.md").split("## Spending budget vs hold mandate")[1]!.split("\n## ")[0]!;
+    const sentences = section.replace(/\n/g, " ").split(/\.\s+(?=[A-Z])/).filter((s) => s.includes("#L"));
+    expect(sentences.length).toBeGreaterThanOrEqual(2);
+    for (const sentence of sentences) {
+      const names = [...sentence.matchAll(/`([^`:]+)`/g)].map((m) => m[1]!.toLowerCase());
+      for (const m of sentence.matchAll(/\]\(([^)#]+)#L(\d+)\)/g)) {
+        const line = read(m[1]!).split("\n")[Number(m[2]) - 1]?.toLowerCase() ?? "";
+        expect(names.some((n) => line.includes(n)), `${m[1]}#L${m[2]} should contain one of ${names.join(", ")}: ${line.trim()}`).toBe(true);
+      }
+    }
+  });
 });
 
 describe("README sections kept in step with their source", () => {

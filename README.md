@@ -74,7 +74,7 @@ Four lifecycles, every transaction on the explorer ([all hashes and gas](docs/TE
 | User experience and presentation (15) | The [live site](https://cagar.sasateguh.com): three steps on the home page, no wallet, English and Malay, light and dark, a Signed → Submitted → Confirmed timeline and named errors. The [slides](docs/deck.pdf) tell the problem in ten pages |
 | A clear, well-structured demo (10) | [Judges in 2 minutes](#judges-in-2-minutes) on the live site; [four lifecycles](#on-aevum-testnet) with explorer links, including a refused agent hold; `bash demo/run.sh` repeats the path on a local fork |
 | Documentation (10) | This README, the [architecture](docs/ARCHITECTURE.md) with diagrams and a failure table, the [HTTP API](docs/API.md), the [threat model](docs/SECURITY.md), [test results](docs/TEST-RESULTS.md), [Limitations](#limitations) and the roadmap, and a decision record for each choice in [`docs/decisions/`](docs/decisions/) |
-| Innovation and originality (20) | Hold mandates: an agent may place deposits within the owner's limits but cannot capture or move money. Merchants answer HTTP 402 with a signed hold quote. [Prior art](#prior-art) says what is borrowed |
+| Innovation and originality (20) | Hold mandates: an agent may place deposits within the owner's limits but cannot capture or move money. Merchants answer HTTP 402 with a signed hold quote. [Spending budget vs hold mandate](#spending-budget-vs-hold-mandate) sets the two side by side; [prior art](#prior-art) says what is borrowed |
 | Technical quality and platform integration (15) | [Where Cagar uses Aevum](#where-cagar-uses-aevum), line by line; [tests and results](#tests-and-results); a relayer that simulates first, keys each request so a repeat sends nothing, and retries a failed send with backoff after reading the nonce again ([ADR 0008](docs/decisions/0008-gasless-relayer.md)) |
 | Real-world utility and market potential (15) | [The problem, with sources](#the-problem-with-sources) and [who pays, and the path to mainnet](#who-pays-and-the-path-to-mainnet) |
 | Safety, trust and controls (15) | Per-hold and open-exposure caps, longest hold, end date and up to 8 merchants per mandate; one-call revocation; itemized receipts checked against the chain; the [injection drill](#tests-and-results) with the tool guard off; the [threat model](docs/SECURITY.md) |
@@ -221,6 +221,29 @@ up to 14 days to be released after the stay, and their bank may take another fiv
 | [Stripe holds](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method) | Authorize and capture on cards | Same model, for a stablecoin, with the hold and receipt on chain |
 | [`base/commerce-payments`](https://github.com/base/commerce-payments) | Escrow with authorize, capture, void, reclaim and refund for commerce on Base | Cagar adds agent hold mandates, itemized receipt hashes, gasless guest holds through a relayer, and targets Aevum's Shanghai EVM with legacy transactions |
 | [EIP-3009](https://eips.ethereum.org/EIPS/eip-3009) | Transfer with a signed authorization | Cagar uses `receiveWithAuthorization` so only the vault can submit it, and binds the hold terms into the nonce |
+
+## Spending budget vs hold mandate
+
+Agent wallets usually get a spending budget. A Cagar agent gets a hold mandate instead: the owner signs limits once, and
+`MandateBook` checks them on every hold the agent asks for.
+
+| Question | Spending budget | Cagar hold mandate |
+|---|---|---|
+| Who can the agent pay? | Anyone, up to the budget | Nobody. It can place a hold only at the registered merchants named in the mandate, up to 8 |
+| Can it move or capture money? | Yes | No. It can only place a hold; the merchant captures |
+| Worst case if it is tricked? | The budget is gone | A capped amount is locked at a listed merchant until the hold is captured, released or expires |
+| Who checks the limits? | The agent's own code | The contract, on every hold: per-hold cap, open exposure, longest hold, end date |
+| How to stop it? | Move the funds | One `revoke` call, or a signed revoke that the relayer or anyone else may submit |
+
+**How this differs from other hold vaults and escrows.** Escrow designs we know of put the controls on the merchant or
+operator side: someone trusted decides when money is held and released. Cagar keeps the control with the payer. The
+mandate is signed by the owner of the money and lives on chain, so an agent's hold is refused by the contract, not by
+the agent's prompt. Each capture records `itemsHash`, a hash of the itemized charge list, so a guest can check every
+line of the receipt against the chain ([`HoldVault.sol:155`](contracts/src/HoldVault.sol#L155)). The EIP-3009 nonce a
+guest signs, `authorizationNonce`, is the hash of the hold terms (merchant, booking reference, payer, amount,
+expiry), so the signature cannot be reused for a different hold
+([`HoldVault.sol:195`](contracts/src/HoldVault.sol#L195)). And a merchant asks for a deposit with an HTTP 402 answer
+that carries a quote it signed, which an agent can turn into a hold without a person in the loop ([402 handshake](docs/API.md#merchant-booking-the-x402-style-hold-handshake)).
 
 ## Who pays, and the path to mainnet
 
