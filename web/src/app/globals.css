@@ -89,8 +89,13 @@ main.narrow { max-width: 720px; gap: 20px; }
 .brand { display: flex; align-items: center; gap: 10px; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em; }
 .brand:hover { color: var(--ink); }
 .mark { color: var(--held); flex: none; }
-.nav { display: flex; flex-wrap: wrap; gap: 4px; flex: 1; min-width: 0; }
-.nav a { color: var(--ink-2); text-decoration: none; font-weight: 500; white-space: nowrap; padding: 8px 12px; border-radius: var(--radius-sm); }
+/* One line at every width (ADR 0048): links that do not fit scroll sideways inside the bar, never onto a second row. */
+.nav { display: flex; flex-wrap: nowrap; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+.nav::-webkit-scrollbar { display: none; }
+.nav a { display: inline-flex; align-items: center; flex: none; min-height: 44px; color: var(--ink-2); text-decoration: none; font-weight: 500;
+  white-space: nowrap; padding: 0 12px; border-radius: var(--radius-sm); }
+.nav a:focus-visible { outline-offset: -3px; }
 .nav a:hover { color: var(--ink); background: var(--paper); }
 .nav a[aria-current="page"] { color: var(--held); background: var(--held-soft); }
 .lang { display: inline-flex; border: 1px solid var(--line-strong); border-radius: var(--radius-sm); overflow: hidden; flex: none; }
@@ -112,7 +117,9 @@ main.narrow { max-width: 720px; gap: 20px; }
 }
 @media (max-width: 520px) {
   .topbar-row { padding-top: 10px; padding-bottom: 10px; }
-  .nav { order: 3; flex-basis: 100%; margin: 0 -12px; }
+  .nav { order: 3; flex-basis: 100%; margin: 0 -12px; padding-right: 24px;
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
   .tools { margin-left: auto; }
 }
 

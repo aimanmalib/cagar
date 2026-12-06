@@ -11,6 +11,9 @@ capture, release and expire there.
 
 ### Added
 
+- Home page: the Demo section plays a YouTube `web.videoUrl` in the youtube-nocookie.com player; the hero links the
+  slides (`web.deckUrl`) and the source; a "What it does not do yet" section lists the README's limits in EN and BM;
+  the nav stays on one line on phones and scrolls sideways. ADR 0048.
 - A host cron job (`deploy/recycle-cron.sh`) keeps the live demo funded: it returns captured tUSD8 to the demo guest
   below `recycle.guestBelow` and tops a demo capture key below `balanceWatch.captureGasBelow` up from the relayer
   (`scripts/topup-gas.ts`). `deploy/monitor.sh` now warns once when the relayer, a capture key, the demo guest or the

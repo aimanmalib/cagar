@@ -109,7 +109,9 @@
       "stage": "Produk seperti ia berjalan",
       "phoneAlt": "Daftar masuk tetamu di telefon: {merchant} ditunjuk sebagai disahkan di rantaian sebelum tetamu membenarkan hold",
       "browserAlt": "Resit hold yang dibaca dari Aevum testnet: jumlah yang dipegang, setiap caj berbutir disemak dengan itemsHash di rantaian, dan jumlah yang dilepaskan",
-      "browserBar": "Resit hold"
+      "browserBar": "Resit hold",
+      "deck": "Slaid (PDF)",
+      "source": "Kod sumber di GitHub"
     },
     "problem": {
       "title": "Kad boleh memegang deposit. Pindahan stablecoin tidak boleh.",
@@ -118,6 +120,18 @@
     "live": {
       "empty": "Belum ada hold di rangkaian ini. Letak yang pertama sebagai tetamu dan lihat ia masuk di sini.",
       "error": "Kiraan tidak dapat dibaca sebentar tadi. Ia kembali pada muat semula seterusnya."
+    },
+    "limits": {
+      "title": "Apa yang belum dibuatnya",
+      "body": "Binaan testnet untuk satu token. Inilah had yang kami tahu, senarai yang sama seperti dalam README.",
+      "items": {
+        "testnet": "Testnet sahaja, dengan token ujian. Tiada deployment mainnet dan tiada audit.",
+        "scope": "Satu token, tUSD8. Tiada bayaran balik selepas caj, tiada kebenaran tambahan, tiada pertikaian atau caj balik.",
+        "keys": "Demo ini menyimpan kunci caj peniaga demo dan kunci pemilik demo di pelayan, supaya pelawat tidak perlu dompet. Peniaga sebenar mengecaj dengan kuncinya sendiri.",
+        "merchant": "Peniaga yang disenaraikan dalam mandat boleh mengecaj pegangan ejen sehingga jumlahnya. Mandat menghadkan berapa banyak terdedah pada satu masa, bukan apa yang peniaga tidak jujur buat dengan pegangannya sendiri.",
+        "relayer": "Had kadar relayer disimpan dalam memori dan bermula semula bila pelayan dimulakan semula; kontrak tetap menolak pegangan berganda.",
+        "pq": "Tandatangan secp256k1 sahaja. Tandatangan hibrid pasca-kuantum menunggu precompile yang dirancang QDay."
+      }
     },
     "faq": {
       "title": "Soalan",

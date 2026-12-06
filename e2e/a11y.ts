@@ -9,8 +9,12 @@ import { expect, type Page } from "@playwright/test";
  * Entrance animations (the hero lines rise from opacity .3) are awaited first: axe reads computed colours, so an audit
  * taken mid-animation measures half-faded text and fails color-contrast on a slow runner (ADR 0045). Infinite
  * animations (the live timeline dot) never settle and are skipped.
+ *
+ * The demo video's YouTube player (ADR 0048) is a third-party document we do not write: its iframe is left out of the
+ * audit (THIRD_PARTY_FRAMES); pages.spec checks the iframe element itself has its title and the nocookie address.
  */
 export const WCAG_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"];
+export const THIRD_PARTY_FRAMES = [".demo-frame iframe"];
 
 export async function settleAnimations(page: Page): Promise<number> {
   return page.evaluate(async () => {
@@ -24,7 +28,7 @@ export async function settleAnimations(page: Page): Promise<number> {
 
 export async function expectNoA11yViolations(page: Page, label: string): Promise<void> {
   await settleAnimations(page);
-  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).analyze();
+  const { violations } = await new AxeBuilder({ page }).withTags(WCAG_TAGS).exclude(THIRD_PARTY_FRAMES).analyze();
   const found = violations.map(
     (v) => `${v.id} (${v.impact}): ${v.nodes.slice(0, 3).map((n) => n.target.join(" ")).join(" | ")}`,
   );

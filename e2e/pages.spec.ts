@@ -31,7 +31,7 @@ const homeReady = async (page: Page, d: Dict) => {
   for (let i = 0; i < 3; i++) await expect(contracts.nth(i)).toContainText(/0x[0-9a-fA-F]{40}/);
   await expect(page.getByRole("link", { name: d.home.hood.sdk.cta })).toHaveAttribute("href", CONFIG.web.sdkUrl);
   // ADR 0039: the product in a browser frame and a phone frame (real captures, alt text in the chosen language), the
-  // live slot in a data state, every question opens without sideways scrolling, and the story has its seven sections.
+  // live slot in a data state, every question opens without sideways scrolling, and the story has its seven sections (eight with the limits).
   const frames = page.locator("[data-frame]");
   await expect(frames).toHaveCount(2);
   for (const [i, key] of (["browserAlt", "phoneAlt"] as const).entries()) {
@@ -46,7 +46,20 @@ const homeReady = async (page: Page, d: Dict) => {
   for (const item of await faq.all()) await item.locator("summary").click();
   await expect(page.locator(".faq-list details[open]")).toHaveCount(await faq.count());
   await expectNoOverflow(page, "home with every question open");
-  await expect(page.locator("main h2")).toHaveCount(6);
+  // ADR 0048: the slides and source links from config, the README's limits in the chosen language, and the nav on one
+  // line at every width (links that do not fit scroll inside the bar).
+  await expect(page.getByRole("link", { name: d.home.hero.deck })).toHaveAttribute("href", CONFIG.web.deckUrl);
+  await expect(page.getByRole("link", { name: d.home.hero.source })).toHaveAttribute("href", CONFIG.web.repoUrl);
+  await expect(page.locator(".limits-list li")).toHaveCount(Object.keys(d.home.limits.items).length);
+  await expect(page.locator(".limits-list li").first()).toHaveText(Object.values(d.home.limits.items)[0]);
+  const rows = await page.locator(".nav a").evaluateAll((links) => new Set(links.map((a) => (a as HTMLElement).offsetTop)).size);
+  expect(rows, "nav links on one line").toBe(1);
+  const player = page.locator(".demo-frame iframe");
+  if (await player.count()) {
+    await expect(player).toHaveAttribute("title", d.home.demo.video);
+    await expect(player).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?/);
+  }
+  await expect(page.locator("main h2")).toHaveCount(7);
   await page.evaluate(() => window.scrollTo(0, 0));
 };
 const SCREENS: Screen[] = [

@@ -1,4 +1,5 @@
-/* Home page sections after the hero and the slip (ADR 0039): steps with the guide, live counts, contracts, questions, demo. */
+/* Home page sections after the hero and the slip (ADR 0039, 0048): steps with the guide, live counts, contracts, limits,
+   questions, demo. */
 
 /* ---------- the judge guide, under the steps heading ---------- */
 .guide { margin-top: calc(var(--u) * 3); padding-top: calc(var(--u) * 2); border-top: 1px solid var(--line); max-width: 46ch; }
@@ -68,9 +69,17 @@
 .faq-list details[open] .faq-sign-v { transform: scaleY(0); }
 .faq-list details p { padding-bottom: calc(var(--u) * 2.5); max-width: 62ch; color: var(--ink-2); }
 
+/* ---------- limits: the README's known limits, set as a plain ruled list ---------- */
+.limits-list { border-top: 1.5px solid var(--ink); }
+.limits-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(var(--u) * 2); align-items: baseline;
+  padding-block: calc(var(--u) * 2); border-bottom: 1px solid var(--line); color: var(--ink-2); max-width: 70ch; }
+.limits-list li::before { content: ""; width: calc(var(--u) * 1.5); height: 2px; background: var(--held); transform: translateY(-.3em); }
+
 /* ---------- demo ---------- */
 .demo-side { display: grid; gap: calc(var(--u) * 3); min-width: 0; }
 .demo-video { display: block; width: 100%; border-radius: var(--radius); background: var(--code-bg); }
+.demo-frame { position: relative; aspect-ratio: 16 / 9; overflow: hidden; }
+.demo-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
 .demo-code { margin: 0; min-width: 0; }
 .demo-code figcaption { font-weight: 650; margin-bottom: calc(var(--u) * 1.25); }
 .demo-code .code { margin: 0; line-height: 1.9; white-space: pre-wrap; overflow-wrap: anywhere; overflow-x: visible; }

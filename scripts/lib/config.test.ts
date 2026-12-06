@@ -49,9 +49,11 @@ describe("config/cagar.json", () => {
     c.web.judgeListing = "no-such-stay";
     c.web.statusPollSeconds = 0;
     c.web.sdkUrl = "packages/cagar-sdk";
+    c.web.deckUrl = "";
     const problems = validateConfig(c).join("\n");
     expect(problems).toMatch(/judgeListing must be a merchant id/);
     expect(problems).toMatch(/web.sdkUrl must be an https URL/);
+    expect(problems).toMatch(/web.deckUrl must be an https URL$/m);
     expect(problems).toMatch(/web.statusPollSeconds/);
     expect(problems).not.toMatch(/videoUrl/);
     c.web.videoUrl = "http://example.com/demo.mp4";

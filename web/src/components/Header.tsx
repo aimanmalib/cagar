@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect, useRef } from "react";
 import { useApp } from "@/lib/app-context";
 import type { MessageKey } from "@/lib/i18n";
 import { LangToggle } from "./LangToggle";
@@ -22,6 +23,15 @@ const links = (judgeListing: string): NavLink[] => [
 export function Header() {
   const pathname = usePathname();
   const { t, config } = useApp();
+  const nav = useRef<HTMLElement>(null);
+  // The nav is one scrolling line on narrow screens (ADR 0048): bring the current screen's link into view.
+  useEffect(() => {
+    const bar = nav.current;
+    const current = bar?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!bar || !current || bar.scrollWidth <= bar.clientWidth) return;
+    const left = current.offsetLeft - bar.offsetLeft;
+    if (left < bar.scrollLeft || left + current.offsetWidth > bar.scrollLeft + bar.clientWidth) bar.scrollLeft = left - 12;
+  }, [pathname]);
   return (
     <>
     <a className="skip" href="#main">
@@ -33,7 +43,7 @@ export function Header() {
           <Mark />
           <span>Cagar</span>
         </Link>
-        <nav className="nav" aria-label={t("nav.main")}>
+        <nav ref={nav} className="nav" aria-label={t("nav.main")}>
           {links(config.web.judgeListing).map((l) => {
             const active = l.match === "/" ? pathname === "/" : pathname.startsWith(l.match);
             return (

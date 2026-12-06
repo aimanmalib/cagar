@@ -109,7 +109,9 @@
       "stage": "The product as it runs",
       "phoneAlt": "The guest checkout on a phone: {merchant} is shown as verified on chain before the guest authorizes a hold",
       "browserAlt": "A hold receipt read from Aevum testnet: the amount held, each itemized charge checked against the itemsHash on chain, and the amount released",
-      "browserBar": "Hold receipt"
+      "browserBar": "Hold receipt",
+      "deck": "Slides (PDF)",
+      "source": "Source on GitHub"
     },
     "problem": {
       "title": "A card can hold a deposit. A stablecoin transfer can't.",
@@ -118,6 +120,18 @@
     "live": {
       "empty": "No holds on this network yet. Place the first one as a guest and watch it land here.",
       "error": "The counts could not be read just now. They come back on the next refresh."
+    },
+    "limits": {
+      "title": "What it does not do yet",
+      "body": "A testnet build for one token. These are the limits we know about, the same list as in the README.",
+      "items": {
+        "testnet": "Testnet only, with test tokens. No mainnet deployment and no audit.",
+        "scope": "One token, tUSD8. No refund after a capture, no incremental authorization, no disputes or chargebacks.",
+        "keys": "This demo keeps the demo merchants’ capture keys and a demo owner key on the server, so visitors need no wallet. A real merchant captures with its own key.",
+        "merchant": "A merchant listed in a mandate can capture an agent’s hold up to its amount. The mandate limits how much is exposed at once, not what a dishonest merchant does with its own holds.",
+        "relayer": "The relayer’s rate limits live in memory and reset on restart; the contract still refuses duplicate holds.",
+        "pq": "Signatures are secp256k1 only. Hybrid post-quantum signatures wait for QDay’s planned precompile."
+      }
     },
     "faq": {
       "title": "Questions",

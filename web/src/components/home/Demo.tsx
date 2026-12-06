@@ -2,14 +2,17 @@
 
 import Link from "next/link";
 import { useApp } from "@/lib/app-context";
+import { demoVideo } from "@/lib/video";
 
 /**
  * Demo: the two live entry points (the stay and the agent console) and the one-command Docker demo from the README.
- * web.videoUrl in config adds the demo video; empty = no video and no video link.
+ * web.videoUrl in config adds the demo video (ADR 0048): a YouTube link plays in the youtube-nocookie.com player, any
+ * other https URL in a video element; empty = no video and no video link.
  */
 export function Demo() {
   const { t, config } = useApp();
   const { judgeListing, repoUrl, videoUrl } = config.web;
+  const video = demoVideo(videoUrl);
   return (
     <section aria-labelledby="demo-title" className="band demo">
       <div className="band-head">
@@ -25,8 +28,19 @@ export function Demo() {
         </div>
       </div>
       <div className="demo-side">
-        {videoUrl ? (
-          <video className="demo-video" src={videoUrl} controls preload="metadata" playsInline title={t("home.demo.video")} />
+        {video?.kind === "youtube" ? (
+          <div className="demo-video demo-frame">
+            <iframe
+              src={video.src}
+              title={t("home.demo.video")}
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen"
+              allowFullScreen
+            />
+          </div>
+        ) : video?.kind === "file" ? (
+          <video className="demo-video" src={video.src} controls preload="metadata" playsInline title={t("home.demo.video")} />
         ) : null}
         <figure className="demo-code">
           <figcaption>{t("home.demo.code")}</figcaption>

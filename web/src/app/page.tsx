@@ -6,6 +6,7 @@ import { Hero } from "@/components/home/Hero";
 import { HoldSlip } from "@/components/home/HoldSlip";
 import { JudgeGuide } from "@/components/home/JudgeGuide";
 import { JudgeSteps } from "@/components/home/JudgeSteps";
+import { Limits } from "@/components/home/Limits";
 import { LiveCounts } from "@/components/home/LiveCounts";
 import { UnderTheHood } from "@/components/home/UnderTheHood";
 import { useLiveCounts } from "@/components/home/useLiveCounts";
@@ -13,7 +14,8 @@ import { useApp } from "@/lib/app-context";
 
 /**
  * `/`: the judge path (PRD D12), told in order (ADR 0039): the promise with the product in device frames, the problem
- * and one hold drawn to scale, the three steps with the guide, the live counts, what it runs on, questions, and the demo.
+ * and one hold drawn to scale, the three steps with the guide, the live counts, what it runs on, what it does not do
+ * yet (ADR 0048), questions, and the demo.
  */
 export default function Home() {
   const { t } = useApp();
@@ -33,6 +35,7 @@ export default function Home() {
       </JudgeSteps>
       <LiveCounts status={status} counts={counts} />
       <UnderTheHood />
+      <Limits />
       <Faq />
       <Demo />
     </main>

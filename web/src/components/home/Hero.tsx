@@ -2,12 +2,14 @@
 
 import Link from "next/link";
 import { useApp } from "@/lib/app-context";
+import { GitHubIcon } from "../Icons";
 import { DeviceStage } from "./DeviceStage";
 import type { LiveStatus } from "./useLiveCounts";
 
 /**
  * The hero: the promise in three short sentences set as three lines that come in once, the lede, the two ways in
- * (place a deposit, or read the judge path), one live line from the indexer, and the product in its device frames.
+ * (place a deposit, or read the judge path), the slides and the source (web.deckUrl, web.repoUrl; ADR 0048), one live
+ * line from the indexer, and the product in its device frames.
  */
 export function Hero({ status, holds, block }: { status: LiveStatus; holds: number; block: number | null }) {
   const { t, config } = useApp();
@@ -34,6 +36,19 @@ export function Hero({ status, holds, block }: { status: LiveStatus; holds: numb
               {t("home.hero.path")}
             </a>
           </div>
+          <p className="hero-links">
+            <a href={config.web.deckUrl} rel="noopener">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" aria-hidden="true">
+                <rect x="3" y="4" width="18" height="13" rx="2" />
+                <path d="M12 17v4M8 21h8" strokeLinecap="round" />
+              </svg>
+              {t("home.hero.deck")}
+            </a>
+            <a href={config.web.repoUrl} rel="noopener">
+              <GitHubIcon />
+              {t("home.hero.source")}
+            </a>
+          </p>
           <p className="pulse-line" data-live={live ? "on" : "off"}>
             <span className="pulse" aria-hidden="true" />
             <span>
