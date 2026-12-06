@@ -100,8 +100,7 @@ export interface HostConfig {
 export interface WebConfig {
   judgeListing: string;
   repoUrl: string;
-  /** Where the home page's "Under the hood" SDK link points (ADR 0032). */
-  sdkUrl: string;
+  /** Where the home page's "Under the hood" SDK link points (ADR 0032). */ sdkUrl: string;
   /** Where the home page hero's slides link points (an https URL, ADR 0048). */ deckUrl: string;
   /** The demo video on the home page's Demo section (an https URL); empty = the section shows no video. */ videoUrl: string;
   /** Link-preview crawlers robots.txt lets fetch every page in a group of their own (ADR 0040). */ previewBots: string[];
