@@ -52,6 +52,30 @@ const content = JSON.parse(read("deck/kandungan.json")) as Content;
 const generation = JSON.parse(read("deck/JANA.json")) as Generation;
 const slides = content.slaid;
 
+/** The deck's colour tokens from the generated :root block (`--pk-latar`, `--pk-dakwat`, ...). */
+function deckTokens(html: string): Record<string, string> {
+  const root = /:root\{([^}]*)\}/.exec(html)?.[1] ?? "";
+  return Object.fromEntries([...root.matchAll(/--pk-([\w-]+):([^;]*)/g)].map((m) => [m[1]!, m[2]!.trim()]));
+}
+
+const HEX = "#[0-9a-fA-F]{6}";
+const COLOUR = new RegExp(`^(${HEX}|rgba?\\([\\d.,\\s]+\\)|color-mix\\(in oklab, ${HEX} \\d+%, ${HEX}\\))$`);
+/** A value a browser paints as written: no var(), no unresolved light/dark switch, no colour-mix with an empty argument. */
+const isConcreteColour = (v: string) => COLOUR.test(v);
+
+/** WCAG 2 contrast ratio of two #rrggbb colours. */
+function contrast(a: string, b: string): number {
+  const lum = (hex: string) => {
+    const [r, g, bl] = [1, 3, 5].map((i) => {
+      const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * r! + 0.7152 * g! + 0.0722 * bl!;
+  };
+  const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+  return (hi! + 0.05) / (lo! + 0.05);
+}
+
 /** Every piece of text a slide shows. */
 function slideText(s: Slide): string {
   return [s.tajuk, s.kriteria, s.lead, s.kapsyen, ...(s.poin ?? []), ...(s.kaki ?? []), ...(s.angka ?? []).flatMap((a) => [a.nilai, a.label])]
@@ -120,6 +144,13 @@ describe("generated deck (regenerate after editing deck/kandungan.json)", () => 
     expect(pdfPageCount(readFileSync(join(ROOT, generation.pdf)))).toBe(slides.length);
   });
 
+  it("paints concrete theme colours, with ink and accent readable on the background (ADR 0047)", () => {
+    const tok = deckTokens(read(generation.html));
+    for (const k of ["latar", "dakwat", "aksen", "lembut", "garis"]) expect([k, isConcreteColour(tok[k] ?? "")]).toEqual([k, true]);
+    expect(contrast(tok.dakwat!, tok.latar!)).toBeGreaterThanOrEqual(4.5);
+    expect(contrast(tok.aksen!, tok.latar!)).toBeGreaterThanOrEqual(4.5);
+  });
+
   it("ships the HTML deck and the export's slide text for the current slides", () => {
     const html = read(generation.html);
     expect(html.match(/<section class="slide[^"]*"/g)?.length).toBe(slides.length);
@@ -137,5 +168,11 @@ describe("deck checks (regression guards for the checks themselves)", () => {
     const known = numbersIn("118 tests, 10,000 runs, 97.83 %");
     const found = numbersIn(slideText({ tajuk: "119 tests at 10,000 runs", kaki: ["https://x.test/42", "HoldVault 0x90ea…3c4a"] }));
     expect([...found].filter((n) => !known.has(n))).toEqual(["119"]);
+  });
+  it("rejects theme values the generator could not resolve", () => {
+    const broken = deckTokens(":root{--pk-latar:var(--if-light, color-mix(in oklab,  3%, ));--pk-aksen:initial var(--if-dark, color-mix(in oklab,  45%, ))}");
+    expect([broken.latar, broken.aksen].map((v) => isConcreteColour(v ?? ""))).toEqual([false, false]);
+    expect(["#fffcf6", "rgba(244,241,234,.22)", "color-mix(in oklab, #181818 72%, #fffcf6)"].map(isConcreteColour)).toEqual([true, true, true]);
+    expect(contrast("#f4f1ea", "#ffffff")).toBeLessThan(4.5);
   });
 });

@@ -8,6 +8,7 @@
     "config/cagar.json"
   ],
   "tema": [
+    "web/src/app/token.css",
     "web/src/app/globals.css",
     "deck/tema.css"
   ],

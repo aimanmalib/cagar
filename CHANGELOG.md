@@ -28,6 +28,9 @@ capture, release and expire there.
   `revoke` transaction and its key had no tQDAY. The owner now signs an EIP-712 `Revoke` and the relayer submits
   `MandateBook.revokeWithSig`, so revoking costs the owner nothing (ADR 0043). The relayer allowlist grows from five
   calls to six; the SDK gains `signRevoke` and `client.revokeWithSig`. No contract changed.
+- The slide deck (`docs/deck.pdf`, `deck/index.html`) was exported with no background, light ink on white. The
+  generator could not resolve the app's light/dark colour switch; the deck now takes the light theme's base tokens
+  directly, and a test fails when a deck colour is not concrete or ink is below 4.5:1 (ADR 0047).
 
 ## [1.0.0] - 2026-12-06
 
