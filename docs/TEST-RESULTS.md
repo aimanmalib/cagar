@@ -137,6 +137,26 @@ sent no transaction. Balances read on chain afterwards: demo guest 1.65 tUSD8 (2
 0.35 tUSD8, HoldVault 0. Both receipts were checked against the indexer (`itemsHash` `0x6a5405…0cc8` and
 `0xcc5b70…9524`, the same as on the fork, because the items are the same).
 
+## Demo funding cron and balance watch (Aevum, 2026-12-06)
+
+ADR 0044. Before (`balances --network aevum --json`, 19:05 UTC): demo guest 1.15 tUSD8 (below `recycle.guestBelow`),
+capture keys Seri Pantai 0.0088, Bukit Kabus 0 and Laguna Stay 0 tQDAY, relayer 0.9002 tQDAY, demo owner 2.85 tUSD8.
+`deploy/recycle-cron.sh` run once with `env -i HOME=$HOME PATH=/usr/bin:/bin` at 19:08:53 UTC:
+
+| Step | Transaction (all status 1, legacy, sent by the relayer `0x19D6…F90b`) |
+|---|---|
+| Recycle 1.00 tUSD8 Seri Pantai payout → demo guest (EIP-3009) | `0x219aef9877282e86f2158fbee5ea5cf4c67aabb739f073f1a66b8678058be377`, block 5,049,575, 81,338 gas |
+| Gas 0.01 tQDAY → Bukit Kabus capture key `0x2F72…7Abf` | `0xea6d711d595e697b18b41356cb5af9b180cb3d8fd72c445c17dfe3af81d09028`, block 5,049,591, 21,000 gas |
+| Gas 0.01 tQDAY → Laguna Stay capture key `0x9e8D…5281` | `0x85b53ddd48d1b1906661cacc31ae882742235f25f8f683f3df7872301345a24a`, block 5,049,596, 21,000 gas |
+
+After: guest 2.15 tUSD8 (at or above `guestBelow`; the merchants held only 1.00 to return, shortfall to
+`guestTarget` 2.85), capture keys 0.0088 / 0.01 / 0.01 tQDAY, relayer 0.8801 tQDAY. A second run and the run
+through the installed cron line (`kawal.sh -- deploy/recycle-cron.sh`) sent nothing (`0 transfer(s)`, `0 top-up(s)`).
+
+`deploy/monitor.sh` under `env -i`: with the live config, silent and `lowids=''`. A copy with `BALANCE_CONFIG`
+pointing at thresholds of 100,000,000 wrote six warnings to its notify file (relayer, three capture keys, guest,
+owner); switched back to the live thresholds it wrote one recovery note and nothing else.
+
 ## Revoke from the agent console on the live site (2026-12-06)
 
 Before: the console's Revoke answered HTTP 503 `owner_out_of_gas`; the demo owner key `0x630b…c0cf` held 0 tQDAY.

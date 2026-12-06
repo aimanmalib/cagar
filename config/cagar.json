@@ -154,6 +154,14 @@
     "guestTarget": "5.00",
     "signatureSeconds": 600
   },
+  "balanceWatch": {
+    "$comment": "Balances the live demo depends on (ADR 0044). deploy/monitor.sh runs scripts/balances.ts and warns once when one drops below its threshold: the relayer's and each demo capture key's tQDAY, the demo guest's and the demo owner's tUSD8. guestTokenBelow is one guest hold (guestHold.amount), ownerTokenBelow one agent hold (demoMandate.maxPerHold). deploy/recycle-cron.sh runs scripts/recycle.ts, then scripts/topup-gas.ts: a capture key below captureGasBelow is topped up to captureGasTarget from the relayer, never taking the relayer under relayerGasBelow.",
+    "relayerGasBelow": "0.20",
+    "captureGasBelow": "0.002",
+    "captureGasTarget": "0.01",
+    "guestTokenBelow": "1.00",
+    "ownerTokenBelow": "1.50"
+  },
   "indexer": {
     "$comment": "Indexer and keeper (ADR 0009). The public RPC has no WebSocket and answers eth_getLogs for at most 1,000 blocks, so the indexer polls over HTTPS in chunks. A block counts once it has `confirmations` blocks on top; every poll reads the last `rescanBlocks` again and replaces their events, so a short reorg cannot leave stale rows.",
     "pollSeconds": 3,

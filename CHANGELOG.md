@@ -9,6 +9,13 @@ capture, release and expire there.
 
 ## [Unreleased]
 
+### Added
+
+- A host cron job (`deploy/recycle-cron.sh`) keeps the live demo funded: it returns captured tUSD8 to the demo guest
+  below `recycle.guestBelow` and tops a demo capture key below `balanceWatch.captureGasBelow` up from the relayer
+  (`scripts/topup-gas.ts`). `deploy/monitor.sh` now warns once when the relayer, a capture key, the demo guest or the
+  demo owner drops below its `balanceWatch` threshold (`scripts/balances.ts`). ADR 0044.
+
 ### Fixed
 
 - The agent console's Revoke button failed with `owner_out_of_gas` on the live demo: the demo owner sent its own

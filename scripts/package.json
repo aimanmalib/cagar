@@ -6,11 +6,13 @@
   "type": "module",
   "description": "Operator scripts: on-chain cycles against a deployed Cagar (local fork, anvil or Aevum testnet).",
   "scripts": {
+    "balances": "tsx balances.ts",
     "cycle-a": "tsx --env-file-if-exists=../.env cycle-a.ts",
     "cycle-api": "tsx --env-file-if-exists=../.env cycle-api.ts",
     "gas-aevum": "tsx gas-aevum.ts",
     "measure-live": "tsx --env-file-if-exists=../.env measure-live.ts",
     "recycle": "tsx --env-file-if-exists=../.env recycle.ts",
+    "topup-gas": "tsx --env-file-if-exists=../.env topup-gas.ts",
     "secret-scan": "tsx secret-scan.ts",
     "typecheck": "tsc --noEmit"
   },

@@ -193,6 +193,22 @@ cycle_local() {
   pnpm --filter @cagar/scripts recycle --network anvil --rpc "$rpc" \
     --deployment "$DEPLOY_DIR/31337.json" --out "$LOG_DIR/recycle-idle.json" >/dev/null || fail "idle recycle on anvil"
   grep -q '"needed": false' "$LOG_DIR/recycle-idle.json" || fail "recycle moved tUSD8 while the guest was funded"
+  # Demo funding (ADR 0044): at the config thresholds the gas top-up funds the one demo capture key anvil leaves
+  # empty (laguna-stay's) and no other; a second run sends nothing. With thresholds forced above every balance the
+  # balance watch reports each watched balance.
+  pnpm --filter @cagar/scripts topup-gas --network anvil --rpc "$rpc" --out "$LOG_DIR/topup.json" >/dev/null \
+    || fail "gas top-up on anvil"
+  [ "$(grep -c '"hash": "0x' "$LOG_DIR/topup.json")" = 1 ] && grep -q '"merchant": "laguna-stay",$' "$LOG_DIR/topup.json" \
+    || fail "gas top-up did not fund exactly the empty capture key"
+  pnpm --filter @cagar/scripts topup-gas --network anvil --rpc "$rpc" --out "$LOG_DIR/topup-idle.json" >/dev/null \
+    || fail "idle gas top-up on anvil"
+  grep -q '"txs": \[\]' "$LOG_DIR/topup-idle.json" || fail "gas top-up sent tQDAY to funded capture keys"
+  python3 -c 'import json,sys; c=json.load(open("config/cagar.json")); c["balanceWatch"].update(dict.fromkeys(["relayerGasBelow","captureGasBelow","captureGasTarget","guestTokenBelow","ownerTokenBelow"],"100000000")); json.dump(c,open(sys.argv[1],"w"))' "$LOG_DIR/balance-high.json"
+  pnpm --silent --filter @cagar/scripts balances --network anvil --rpc "$rpc" --deployment "$DEPLOY_DIR/31337.json" \
+    --config "$LOG_DIR/balance-high.json" > "$LOG_DIR/balances-high.txt" || fail "balance watch on anvil"
+  for id in relayer-gas capture-gas-seri-pantai guest-token owner-token; do
+    grep -q "^low	$id	" "$LOG_DIR/balances-high.txt" || fail "balance watch did not report $id under forced thresholds"
+  done
   kill "$ANVIL_PID" && wait "$ANVIL_PID" 2>/dev/null || true
   ANVIL_PID=
 }
