@@ -137,6 +137,20 @@ sent no transaction. Balances read on chain afterwards: demo guest 1.65 tUSD8 (2
 0.35 tUSD8, HoldVault 0. Both receipts were checked against the indexer (`itemsHash` `0x6a5405…0cc8` and
 `0xcc5b70…9524`, the same as on the fork, because the items are the same).
 
+## Revoke from the agent console on the live site (2026-12-06)
+
+Before: the console's Revoke answered HTTP 503 `owner_out_of_gas`; the demo owner key `0x630b…c0cf` held 0 tQDAY.
+As a stopgap the relayer sent it 0.01 tQDAY (tx `0x4fafe6ef11d9f97beef8228d73216b8038b4a50be00ae4876ee2106d71e4100c`).
+Then commit `8dd9488` (ADR 0043) was deployed and the buttons were pressed on https://cagar.sasateguh.com/agent in
+Chromium 1440 × 1000:
+
+| Step | Result |
+|---|---|
+| Create (relayed `permitAndRegister`) | HTTP 200, mandate `0x816344c84a8a07e1beaa3e8d5e872a93ab62f2803cbc6ace40168c394cc45bed`, tx `0x9dc7846f1bf099c025a968b9f76a259e8ce5eae587ad167b10d517a942e286cf` |
+| Revoke | HTTP 200, tx `0x5c3939886d2ebd3f741d7760b7f8f63b5c354589299bd9129b80a92398595d3d`: status 1, block 5,046,997, from the relayer `0x19D6…F90b` to MandateBook `0x188f…cbe2`, selector `0x3e75223c` = `revokeWithSig(bytes32,uint256,bytes)`, 54,419 gas |
+| Card after Revoke | status Revoked |
+| Demo owner key balance after | 0.01 tQDAY, unchanged: the owner sent nothing |
+
 ## Healthcheck and deploy rollback on the live site (2026-12-02)
 
 ADR 0041. `deploy/deploy.sh` deployed `e002862` (image tag `e002862-202612020245`): the container was healthy **4 s**
