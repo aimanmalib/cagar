@@ -9,6 +9,23 @@ capture, release and expire there.
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-06
+
+The build entered in Aevum Builder Challenge #1, tagged when features were frozen. The contracts at the addresses
+in `config/cagar.json` for Aevum testnet (chain 44005) are the ones this release runs against. Every workspace package
+and the MCP server report `1.0.0` (ADR 0042).
+
+### Look and home page
+
+- Type, color and spacing come from one generated token file (`web/src/app/token.css`, ADR 0038) with a light and a
+  dark theme; a toggle beside EN/BM keeps the choice in a cookie, and with no choice the page follows the system.
+  Figtree and Geist Mono are served from this site instead of a font host.
+- The home page opens on the product itself: a real hold receipt in a browser frame and the guest checkout in a phone
+  frame, captured from the running site in both themes, followed by the problem, the three steps, live counts, what
+  it runs on, questions and the demo (ADR 0039).
+- The share card is the home page's first screen in small, built from the same tokens and captures, and `robots.txt`
+  names the link-preview crawlers from `web.previewBots` (ADR 0040).
+
 ### Deploy
 
 - The container's healthcheck runs every 120 s instead of 30 s, every 2 s while the container starts, and uses Node's
@@ -130,3 +147,6 @@ capture, release and expire there.
   it names.
 - `docs/ARCHITECTURE.md` "When something fails": what a visitor sees and what the system does for each failure, with a
   unit test that fails when a failure code, banner or config key is missing from the table or no longer exists.
+
+[Unreleased]: https://github.com/aimanmalib/cagar/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/aimanmalib/cagar/releases/tag/v1.0.0

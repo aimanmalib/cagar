@@ -3,7 +3,7 @@ import { z } from "zod";
 import type { McpTools, ToolResult } from "./tools";
 
 export const SERVER_NAME = "cagar";
-export const SERVER_VERSION = "0.1.0";
+export const SERVER_VERSION = "1.0.0";
 
 const hex32 = z.string().regex(/^0x[0-9a-fA-F]{64}$/, "32 bytes of hex");
 
