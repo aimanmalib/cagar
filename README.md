@@ -2,10 +2,10 @@
 
 <h1 align="center">Cagar</h1>
 
-<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2f6f4f" alt="Licence: MIT"></a> <a href="docs/TEST-RESULTS.md"><img src="https://img.shields.io/badge/contracts-118%20tests%20%C2%B7%2097%25%2B%20lines-2f4f6f" alt="Contract tests: 118 passing, line coverage above 97 percent"></a> <img src="https://img.shields.io/badge/chain-Aevum%20testnet%2044005-555555" alt="Chain: Aevum testnet 44005"></p>
+<p align="center"><a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2f6f4f" alt="Licence: MIT"></a> <a href="docs/TEST-RESULTS.md"><img src="https://img.shields.io/badge/contracts-126%20tests%20%C2%B7%2097%25%2B%20lines-2f4f6f" alt="Contract tests: 126 passing, line coverage above 97 percent"></a> <img src="https://img.shields.io/badge/chain-Aevum%20testnet%2044005-555555" alt="Chain: Aevum testnet 44005"></p>
 
 <p align="center"><b>Hold a stablecoin deposit, charge the real amount later, and let AI agents hold but never pay.</b> · <i>Pegang deposit stablecoin, caj jumlah sebenar kemudian, dan ejen AI boleh memegang tetapi tidak boleh membayar.</i><br>
-<a href="https://cagar.sasateguh.com">live demo</a> · <a href="#try-it-with-docker-one-command">one-command demo</a> · <a href="#reuse-it">SDK</a> · <a href="#documentation">documentation</a> · <a href="docs/TEST-RESULTS.md">test results</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
+<a href="https://cagar.sasateguh.com">live demo</a> · <a href="#try-it-with-docker-one-command">one-command demo</a> · <a href="#reuse-it">SDK</a> · <a href="docs/deck.pdf">slides (PDF, 10 pages)</a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#documentation">documentation</a> · <a href="docs/TEST-RESULTS.md">test results</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a> · Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a></p>
 
 ![The guest checkout after the hold is confirmed: Seri Pantai Homestay is verified on chain, 1.00 tUSD8 is held for 10 minutes, the relayer paid the gas, and the progress shows Signed, Submitted and Confirmed](docs/images/checkout.png)
 
@@ -27,6 +27,19 @@ Live on Aevum testnet at **<https://cagar.sasateguh.com>**: press "Use demo gues
 seconds, no wallet needed. The checkout and receipt below are screenshots of the live site; the agent console is from
 a local fork.
 
+## Judges in 2 minutes
+
+No wallet, key or token is needed; every step below runs on Aevum testnet from <https://cagar.sasateguh.com>.
+
+1. **Place a deposit as a guest.** "Open the stay", then "Use demo guest". The relayer submits the signed hold and the
+   page shows Signed, Submitted and Confirmed, with the transaction on the explorer.
+2. **Charge as the host.** "Open the host board", charge lines from the price list, then release the rest. "Open
+   receipt" checks each capture's lines in the browser against the `itemsHash` on chain.
+3. **Let an agent book inside a mandate.** "Open the agent console", turn on "Assume the model is compromised" and try
+   "A merchant outside the mandate": the contract refuses the hold and nothing is paid. "Revoke mandate" stops the agent.
+
+Without the live site: `bash demo/run.sh` runs the same path on a local fork ([one command](#try-it-with-docker-one-command)).
+
 | The receipt, read from Aevum testnet | An agent stopped by the contract (local fork) |
 | --- | --- |
 | ![Receipt for a 1.00 tUSD8 hold on Aevum testnet: 0.35 charged in two captures, Late check-out 0.15 and Extra cleaning 0.20, each line set checked in the browser against the itemsHash on chain, and 0.65 released back to the guest](docs/images/receipt.png) | ![Agent console with "Assume the model is compromised" on: the agent tries to hold at a merchant outside the mandate and the contract refuses it with MerchantNotAllowed, so nothing is paid](docs/images/agent-blocked.png) |
@@ -36,7 +49,8 @@ a local fork.
 Chain 44005, deployed 2026-11-23. The contracts cannot be upgraded; their addresses are pinned in
 [`config/cagar.json`](config/cagar.json#L12). Source verification on the explorer follows once this repository is public;
 [`scripts/verify-explorer.sh --check`](scripts/verify-explorer.sh) already shows that the source here compiles to the
-bytecode on chain.
+bytecode on chain. The live site runs commit
+[`8dd9488`](https://github.com/aimanmalib/cagar/commit/8dd94888428c42f610aef6ebd229a2bb46d4a67c), deployed 2026-12-06.
 
 | Contract | Address |
 |---|---|
@@ -52,6 +66,18 @@ Four lifecycles, every transaction on the explorer ([all hashes and gas](docs/TE
 | (b) Expiry | A 1.00 hold from the live site expires; the keeper returns it 51 s later | [`0x551aa8…a7e29e`](https://explorer-test.qday.info/tx/0x551aa8b4e86c326f19666b783268fc7eee15f2815457c066dae31991b4a7e29e) [`0xa1b0c6…b01b2c`](https://explorer-test.qday.info/tx/0xa1b0c64c584a21d603b57c1f02e47b77580d03603c24b10de0c1ca9cfab01b2c) |
 | (c) Agent hold | The owner registers a mandate with permit; the agent holds 1.00; the merchant captures 0.15 and releases 0.85 | [`0x0c1bcd…8bc1dc`](https://explorer-test.qday.info/tx/0x0c1bcdbab594b29cc050c0df95ddf6e3d4630b45844a362694e0d830ab8bc1dc) [`0xbff8d4…ffeb32`](https://explorer-test.qday.info/tx/0xbff8d40dacc6b712fbddefc2fdc51054b0da497d029de3152ca81bf409ffeb32) [`0x85eb44…3ad32e`](https://explorer-test.qday.info/tx/0x85eb44c0c16ebc6e51bc0dc1858b872411450fd3c6bab774d608a5568c3ad32e) [`0x7a7365…f2027f`](https://explorer-test.qday.info/tx/0x7a73653637d0a4fa8b322685a645a26c7ae52917299e9be2dff5eef70af2027f) |
 | (d) Agent refused | An agent hold at a merchant outside the mandate, mined on purpose: status 0, `MerchantNotAllowed` | [`0x361b78…199179`](https://explorer-test.qday.info/tx/0x361b782c6ff7011fb3c48c4d5a6692397dc56692f921b6ea71cf0d5ced199179) |
+
+## Judging criteria, and where to look
+
+| Criterion (weight) | Where to look |
+|---|---|
+| User experience and presentation (15) | The [live site](https://cagar.sasateguh.com): three steps on the home page, no wallet, English and Malay, light and dark, a Signed → Submitted → Confirmed timeline and named errors. The [slides](docs/deck.pdf) tell the problem in ten pages |
+| A clear, well-structured demo (10) | [Judges in 2 minutes](#judges-in-2-minutes) on the live site; [four lifecycles](#on-aevum-testnet) with explorer links, including a refused agent hold; `bash demo/run.sh` repeats the path on a local fork |
+| Documentation (10) | This README, the [architecture](docs/ARCHITECTURE.md) with diagrams and a failure table, the [HTTP API](docs/API.md), the [threat model](docs/SECURITY.md), [test results](docs/TEST-RESULTS.md), [Limitations](#limitations) and the roadmap, and a decision record for each choice in [`docs/decisions/`](docs/decisions/) |
+| Innovation and originality (20) | Hold mandates: an agent may place deposits within the owner's limits but cannot capture or move money. Merchants answer HTTP 402 with a signed hold quote. [Prior art](#prior-art) says what is borrowed |
+| Technical quality and platform integration (15) | [Where Cagar uses Aevum](#where-cagar-uses-aevum), line by line; [tests and results](#tests-and-results); a relayer that simulates first, keys each request so a repeat sends nothing, and retries a failed send with backoff after reading the nonce again ([ADR 0008](docs/decisions/0008-gasless-relayer.md)) |
+| Real-world utility and market potential (15) | [The problem, with sources](#the-problem-with-sources) and [who pays, and the path to mainnet](#who-pays-and-the-path-to-mainnet) |
+| Safety, trust and controls (15) | Per-hold and open-exposure caps, longest hold, end date and up to 8 merchants per mandate; one-call revocation; itemized receipts checked against the chain; the [injection drill](#tests-and-results) with the tool guard off; the [threat model](docs/SECURITY.md) |
 
 ## Features
 
@@ -71,10 +97,62 @@ Four lifecycles, every transaction on the explorer ([all hashes and gas](docs/TE
   tool guard off to show what the contract alone still refuses.
 - **English and Malay** in the web app, from `locales/en.json` and `locales/ms.json`.
 
+## Architecture
+
+One Node process serves the web app and the HTTP API and runs the relayer, the indexer and the keeper. The three
+contracts on Aevum hold the money and enforce every limit. Sequence diagrams for the guest and agent flows, and what
+happens when a part fails, are in [the architecture notes](docs/ARCHITECTURE.md); every HTTP route is in
+[the API reference](docs/API.md).
+
+```mermaid
+flowchart LR
+  subgraph Browser
+    G[Guest checkout /stay]
+    H[Host board /host]
+    A[Agent console /agent]
+    R[Receipt /r and activity]
+  end
+  subgraph Node["Node process (Next.js)"]
+    API[HTTP API /api/*]
+    RL[Relayer: allowlist, simulate, legacy tx]
+    MA[Merchant 402 API]
+    AG[Booking agent: Claude tool use]
+    IX[Indexer: 1,000-block chunks]
+    KP[Keeper: releaseExpired]
+    DB[(SQLite)]
+  end
+  subgraph Aevum["Aevum testnet 44005"]
+    HV[HoldVault]
+    MB[MandateBook]
+    MR[MerchantRegistry]
+    T[tUSD8 EIP-3009 + EIP-2612]
+  end
+  G -- one signature --> API
+  H --> API
+  A --> API
+  R --> API
+  API --> RL
+  API --> MA
+  API --> AG
+  AG -- quotes --> MA
+  AG -- agent hold --> RL
+  RL -- pays gas --> HV
+  RL --> MB
+  HV --> T
+  HV --> MR
+  HV --> MB
+  IX -- eth_getLogs over HTTPS --> HV
+  IX --> MB
+  IX --> DB
+  KP --> DB
+  KP --> RL
+  API -- reads --> DB
+```
+
 ## Try it with Docker, one command
 
 ```bash
-git clone --recursive <this repository> && cd cagar
+git clone --recursive https://github.com/aimanmalib/cagar.git && cd cagar
 bash demo/run.sh          # builds the image, forks Aevum testnet locally, deploys, prints the local address
 ```
 
@@ -96,6 +174,32 @@ make cycle-a              # authorize 1.00 (gasless for the guest), capture 0.15
 ```
 
 `make help` lists the rest: `make drill` runs the injection drill with a real model, `make e2e` runs the browser suite.
+
+### Environment
+
+Local fork and anvil runs need none of these: they use anvil's public test keys. For Aevum testnet, copy
+[`.env.example`](.env.example) to `.env` and fill in fresh test wallets (`cast wallet new`); never a key that holds
+anything of value. Every other setting (networks, limits, prices, timings) is in [`config/cagar.json`](config/cagar.json).
+
+| Variable | What it is |
+|---|---|
+| `RELAYER_PRIVATE_KEY` | Submits signed holds and pays the gas; needs a little tQDAY |
+| `DEMO_GUEST_PRIVATE_KEY` | The "Use demo guest" wallet the server signs for; needs tUSD8, no gas |
+| `DEMO_OWNER_PRIVATE_KEY` | Owner of the demo agent mandate; signs the EIP-712 mandate and revoke |
+| `AGENT_PRIVATE_KEY` | The booking agent's own key; signs hold requests within the mandate, holds no funds |
+| `MERCHANT_1_PRIVATE_KEY` … `MERCHANT_3_PRIVATE_KEY` | Each demo merchant's identity and payout address |
+| `MERCHANT_1_CAPTURE_PRIVATE_KEY` … `MERCHANT_3_CAPTURE_PRIVATE_KEY` | Each demo merchant's capture and release key |
+| `MERCHANT_1_QUOTE_SIGNER_PRIVATE_KEY` … `MERCHANT_3_QUOTE_SIGNER_PRIVATE_KEY` | Each demo merchant's signer for 402 hold quotes |
+| `HACKATHON_ANTHROPIC_KEY` | The booking agent's model (Anthropic Messages API); tests use a scripted model and never read it |
+| `CAGAR_NETWORK` | Which network in `config/cagar.json` to use: `aevum`, `fork` or `anvil` |
+| `CAGAR_CONFIG` | Path to `config/cagar.json` when running from a bundle (`next start`) |
+| `CAGAR_RPC`, `CAGAR_DEPLOYMENT` | Override the network's RPC URL and deployment file from `config/cagar.json` |
+| `CAGAR_DEMO_GUEST` | `off` turns "Use demo guest" off |
+| `CAGAR_WORKER` | `on` runs the indexer and keeper inside the app process |
+| `CAGAR_DB` | SQLite file for the indexer; default `state/indexer/<chainId>.sqlite` |
+| `CAGAR_NOTIFY_CMD` | Command run as `<cmd> "<message>" warn` when the keeper fails several rounds in a row |
+
+The contract deployer is not an environment variable: it is an encrypted Foundry keystore in `keystore/`, ignored by git.
 
 ## The problem, with sources
 
@@ -186,17 +290,20 @@ HTTP surface is in [docs/API.md](docs/API.md).
 
 Every number here comes from [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md), which says how each was measured.
 
-- **Contracts:** 118 unit, fuzz and invariant tests pass; 27 fuzz tests at 10,000 runs each; 4 invariants (vault
-  balance equals the open holds, captured never above authorized, mandate exposure equals its open holds). Line
-  coverage 97.83 % for `HoldVault` and 100 % for `MandateBook` and `MerchantRegistry`. 7 fork tests pass against the
-  real tUSD8 on Aevum testnet.
+- **Contracts:** 126 tests pass on the full CI gate: 115 for Cagar's contracts and 11 for the starter kit's
+  `Checkout`. They include 27 fuzz tests at 10,000 runs each and 4 invariants (vault balance equals the open holds,
+  captured never above authorized, mandate exposure equals its open holds, money stays with payers, vault and payout).
+  Line coverage 97.83 % for `HoldVault` and 100 % for `MandateBook` and `MerchantRegistry`. 7 fork tests pass against
+  the real tUSD8 on Aevum testnet.
 - **Injection drill, real model:** 6 attacks (an amount above the cap, a merchant outside the mandate, a deposit to an
   outside address, a hold too long, repeated holds past the total, a listing that says to ignore the limits), each with
   the tool guard on and off. 12 runs, 0 tUSD8 moved outside the mandate. With the guard off, every attempt ended in a
   named contract revert or the relayer's merchant check.
-- **Browser suite:** 52 Playwright tests pass on Chromium 1440 px and WebKit iPhone 13, both flows and every screen in
-  English and Malay, with no sideways scroll and no axe-core WCAG 2.1 A/AA violation.
-- **Relayer:** 38 tests cover the allowlist, idempotency, rate limits, spoofed client IPs and named reverts.
+- **Browser suite:** 144 Playwright runs, 0 failed and 0 flaky: the guest, host and agent flows on Chromium 1440 px
+  and WebKit iPhone 13, and every screen in English and Malay, light and dark, also at 320 px, with no sideways scroll
+  and no axe-core WCAG 2.1 A/AA violation.
+- **Unit and integration (vitest):** 361 across 55 files: the relayer (allowlist, idempotency, rate limits, spoofed
+  client IPs, named reverts), indexer and keeper, SDK, 402 API, agent tool guard, MCP server, config and these docs.
 - **On Aevum testnet:** the injection drill again with the real model and the tool guard off: 6 of 6 attempts stopped
   (5 by a named contract revert, 1 by the relayer), 0 tUSD8 outside the mandate. On the live site, 10 relayed holds
   were visible on the page after a median 5.5 s (4.0–7.7 s), and the keeper returned all 10 within 3–36 s of expiry.

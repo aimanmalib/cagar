@@ -118,7 +118,7 @@
       "tajuk": "Tested on every clean checkout, measured on Aevum",
       "angka": [
         {
-          "nilai": "118",
+          "nilai": "126",
           "label": "unit, fuzz and invariant contract tests pass"
         },
         {
@@ -126,8 +126,8 @@
           "label": "line coverage of HoldVault"
         },
         {
-          "nilai": "52",
-          "label": "browser tests, Chromium and WebKit iPhone 13, EN and BM"
+          "nilai": "144",
+          "label": "browser runs, Chromium and WebKit iPhone 13, EN and BM, 0 flaky"
         },
         {
           "nilai": "5.5 s",

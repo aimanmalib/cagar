@@ -11,13 +11,27 @@ The PRD (§2) set these targets before the build. Each row points at the section
 
 | # | Target | Measured | Section |
 |---|---|---|---|
-| H1 | Every lifecycle path tested; fuzz ≥ 10,000 runs per public function; invariants; fork tests on the real tUSD8; core line coverage ≥ 95 % | 118 unit/fuzz/invariant tests pass (27 fuzz tests × 10,000 runs, 4 invariants with 0 reverts); 7 fork tests on the real tUSD8 (EIP-3009 and permit); line coverage HoldVault 97.83 %, MandateBook 100 %, MerchantRegistry 100 %. The contract sources have not changed since; the CI gate runs all of it on every commit | "H1 — Contracts" |
+| H1 | Every lifecycle path tested; fuzz ≥ 10,000 runs per public function; invariants; fork tests on the real tUSD8; core line coverage ≥ 95 % | 126 unit/fuzz/invariant tests pass on the full CI gate (115 for Cagar, 11 for the starter kit's `Checkout`; 118 on 2026-11-20, before 8 more Cagar tests), with 27 fuzz tests × 10,000 runs and 4 invariants with 0 reverts; 7 fork tests on the real tUSD8 (EIP-3009 and permit); line coverage HoldVault 97.83 %, MandateBook 100 %, MerchantRegistry 100 %. The CI gate runs all of it on every commit | "Full CI gate", "H1 — Contracts" |
 | H2 | ≥ 4 cycles on Aevum with tx hashes | (a) relayed hold, two captures, release; (b) expiry and keeper release; (c) agent hold under a mandate, capture, release; (d) agent hold refused by the contract, mined with status 0 (`MerchantNotAllowed`). Explorer verification waits for the public repo (PRD D14) | "H2 — Deploy and cycle (a)", "Live site", "Agent cycles" |
 | H3 | 6 injected variants in compromised mode → 0 tUSD8 outside the mandate | 6 of 6 stopped (5 by the contract with a named error, 1 by the relayer), 0 tUSD8 outside the mandate, on Aevum with the real model | "Agent cycles and the injection drill" |
 | H4 | Gas of each operation on Aevum | Median gas: `authorizeWithReceive` 184,444, `permitAndRegister` 257,801, `authorizeByAgent` 229,677, `capture` 91,581, `release` 102,867, `releaseExpired` 87,632; `registerMandate` without permit was not called on Aevum (196,062 locally) | "Gas, judge path and keeper on Aevum" |
 | H5 | No wallet: ≤ 3 clicks to an on-chain receipt; wallet: 1 signature, 0 tQDAY; authorize → visible ≤ 10 s (median of 10) | 3 clicks from `/` (WebKit iPhone 13, live site); 1 signature and 0 transactions from the payer; median 5.5 s (10 runs, 4.0–7.7 s) | "Gas, judge path and keeper on Aevum" |
 | H6 | Expired hold released ≤ 2 min after expiry (10 samples) | 10 of 10, 3–36 s after expiry (median 20 s), plus the 51 s sample of cycle (b) | "Gas, judge path and keeper on Aevum" |
 | H7 | Chromium 1440 + WebKit iPhone 13: no sideways scroll, every flow clickable, Malay and English complete | Browser suite (every screen in both languages on Chromium 1440, WebKit iPhone 13 and Chromium 320, plus the guest, host and agent flows) passes; live site: 12 of 12 page checks without sideways scroll; the judge path above on WebKit without sideways scroll or page errors | "H7 — Browser suite on two engines", "Live site" |
+
+## Full CI gate (Depot CI, 2026-12-06)
+
+`scripts/gerbang-ujian.sh` on a clean checkout of the commit, on Depot CI (run `3q0t3fktp5`, gate passed). The README, the badge and
+slide 9 take their counts from this table.
+
+| Step | Result |
+|---|---|
+| Contracts: unit, fuzz and invariant (`forge test`, default profile) | 126 passed, 0 failed, 0 skipped in 12 suites: 115 for Cagar (11 suites), 11 for the starter kit's `Checkout`; 27 fuzz tests at 10,000 runs; the invariant suite checks 4 invariants over 256 runs × 100 calls, 0 reverts |
+| Coverage (`forge coverage`, quick profile) | lines: `HoldVault` 97.83 %, `MandateBook` 100 %, `MerchantRegistry` 100 % |
+| Fork tests on the real tUSD8 | 7 passed, 0 failed |
+| Explorer verification inputs (`verify-explorer.sh --check`) | 3 of 3 runtime bytecodes match Aevum |
+| Unit and integration (`vitest run`) | 361 passed, 0 failed in 55 files |
+| Browser suite (Playwright) | 144 runs passed, 0 failed, 0 flaky, 0 skipped: Chromium 1440 and WebKit iPhone 13 run every spec, Chromium 320 runs the screen and outage specs |
 
 ## Gas, judge path and keeper on Aevum (2026-11-23)
 
@@ -369,8 +383,8 @@ check removed from `server/src/relayer/ip.ts`, 3 of these tests fail.
 
 ## Indexer and keeper (local, 2026-11-21)
 
-`pnpm exec vitest run server/src/indexer server/src/keeper server/src/worker.test.ts` (fake chain, frozen values): 12 tests
-pass. They cover chunked reads (every `eth_getLogs` range ≤ `chunkBlocks`, each chunk overlapping the last), nothing
+`pnpm exec vitest run server/src/indexer server/src/keeper server/src/worker.test.ts` (fake chain, frozen values): the 12
+indexer and keeper tests pass. They cover chunked reads (every `eth_getLogs` range ≤ `chunkBlocks`, each chunk overlapping the last), nothing
 stored before `confirmations`, a reorg inside the rescan window (dropped hold removed, replacement kept), open/expired
 holds and counts from events, a store reset when the deployment changes, the keeper releasing only holds past expiry by
 chain time, replays and `HoldClosed` counted as done, one alert after 3 failed rounds in a row (and again only after a
@@ -502,8 +516,8 @@ chain).
 
 ## Booking agent backend (local, 2026-11-21)
 
-`pnpm exec vitest run server/src/agent` (scripted model, fake chain, the real merchant 402 API, frozen limits): 31 tests
-pass. They cover every tool-guard refusal (10 names) and the exact caps passing; listing text fenced with markers inside
+`pnpm exec vitest run server/src/agent` (scripted model, fake chain, the real merchant 402 API, frozen limits): the 31
+agent tests pass. They cover every tool-guard refusal (10 names) and the exact caps passing; listing text fenced with markers inside
 it removed; a guarded booking end to end (402 quote, hold signed by the agent key and relayed, booking 200); the request
 the model gets (model, effort, tools, system prompt, whole assistant content sent back); guard refusals for a merchant
 outside the mandate, a raised amount, a longer hold, an unregistered payee and a revoked mandate, with nothing relayed;
@@ -522,7 +536,7 @@ no tUSD8.
 
 ## MCP server (local, 2026-11-21)
 
-`pnpm exec vitest run packages/cagar-mcp` (fake chain and API, real signatures, the official MCP client): 12 tests pass.
+`pnpm exec vitest run packages/cagar-mcp` (fake chain and API, real signatures, the official MCP client): the 12 MCP tests pass.
 They cover `place_hold` signing the merchant's quote unchanged (the agent recovered from the `HoldRequest` signature,
 deadline = chain time + `requestSeconds`), relayed and booked, with no key or signature in the result; the contract's
 named revert passed through with nothing booked; a quote for another vault refused before signing; a reverted

@@ -21,6 +21,11 @@ capture, release and expire there.
 - README "Who pays, and the path to mainnet": the merchant pays, a per-capture fee stated as an untested hypothesis,
   distribution through the SDK, the 402 handshake and the MCP server, and three steps to mainnet. "The problem" cites a
   second public source on how long refundable deposits take to come back. Slide 2 carries both; the deck is regenerated.
+- README for judges: "Judges in 2 minutes", a table of the seven judging criteria and where to look, the architecture
+  diagram, the environment variables, the deployed commit, the real clone URL and a link to the slides PDF. Tests keep
+  the diagram equal to `docs/ARCHITECTURE.md` and the variable table equal to `.env.example`. Test counts measured
+  again on the full CI gate (126 contract tests, 144 browser runs) in the README, the badge, the test results and
+  slide 9.
 
 ### Fixed
 

@@ -54,3 +54,35 @@ describe("documentation links", () => {
     }
   });
 });
+
+describe("README sections kept in step with their source", () => {
+  it("the architecture diagram is the first diagram in docs/ARCHITECTURE.md", () => {
+    const firstDiagram = (doc: string) => read(doc).split("```mermaid\n")[1]?.split("```")[0];
+    expect(firstDiagram("README.md")).toBeDefined();
+    expect(firstDiagram("README.md")).toBe(firstDiagram("docs/ARCHITECTURE.md"));
+  });
+
+  it("the environment table names every variable in .env.example, and no other", () => {
+    // Every assignment, plus the CAGAR_* overrides .env.example names only in a comment.
+    const example = read(".env.example");
+    const fromExample = new Set([...example.matchAll(/^([A-Z][A-Z0-9_]*)=/gm), ...example.matchAll(/\b(CAGAR_[A-Z_]+)\b/g)].map((m) => m[1]!));
+    const section = read("README.md").split("### Environment")[1]!.split("\n## ")[0]!;
+    const rows = section.split("\n").filter((l) => l.startsWith("| `"));
+    const inTable = new Set(rows.flatMap((row) => expandRange([...row.split("|")[1]!.matchAll(/`([A-Z0-9_]+)`/g)].map((m) => m[1]!))));
+    expect([...inTable].sort()).toEqual([...fromExample].sort());
+  });
+
+  it("expands a `X_1_Y` … `X_3_Y` range in the environment table", () => {
+    expect(expandRange(["M_1_KEY", "M_3_KEY"])).toEqual(["M_1_KEY", "M_2_KEY", "M_3_KEY"]);
+    expect(expandRange(["A", "B"])).toEqual(["A", "B"]);
+  });
+});
+
+/** `M_1_KEY`, `M_3_KEY` (a range written with an ellipsis) → M_1_KEY, M_2_KEY, M_3_KEY; other names stay as they are. */
+function expandRange(names: string[]): string[] {
+  const [a, b] = names;
+  const m = a && b && names.length === 2 ? /^(.*?_)(\d+)(_.*)$/.exec(a) : null;
+  const end = m && b ? new RegExp(`^${m[1]}(\\d+)${m[3]}$`).exec(b) : null;
+  if (!m || !end) return names;
+  return Array.from({ length: Number(end[1]) - Number(m[2]) + 1 }, (_, i) => `${m[1]}${Number(m[2]) + i}${m[3]}`);
+}

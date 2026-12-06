@@ -62,7 +62,7 @@
   "links": []
  },
  {
-  "text": "Aevum Builder Challenge #1\nTechnical quality and platform integration\nTested on every clean checkout, measured on Aevum\n118\nunit, fuzz and invariant contract tests pass\n97.83 %\nline coverage of HoldVault\n52\nbrowser tests, Chromium and WebKit iPhone 13, EN and BM\n5.5 s\nmedian relayed hold to the live site, 10 runs on Aevum\n10 of 10\nexpired holds returned within 36 s on Aevum\n184,444\nmedian gas of a guest hold on Aevum\n\nMethod for each number: docs/TEST-RESULTS.md",
+  "text": "Aevum Builder Challenge #1\nTechnical quality and platform integration\nTested on every clean checkout, measured on Aevum\n126\nunit, fuzz and invariant contract tests pass\n97.83 %\nline coverage of HoldVault\n144\nbrowser runs, Chromium and WebKit iPhone 13, EN and BM, 0 flaky\n5.5 s\nmedian relayed hold to the live site, 10 runs on Aevum\n10 of 10\nexpired holds returned within 36 s on Aevum\n184,444\nmedian gas of a guest hold on Aevum\n\nMethod for each number: docs/TEST-RESULTS.md",
   "links": []
  },
  {
