@@ -51,7 +51,7 @@ const homeReady = async (page: Page, d: Dict) => {
   await expect(page.getByRole("link", { name: d.home.hero.deck })).toHaveAttribute("href", CONFIG.web.deckUrl);
   await expect(page.getByRole("link", { name: d.home.hero.source })).toHaveAttribute("href", CONFIG.web.repoUrl);
   await expect(page.locator(".limits-list li")).toHaveCount(Object.keys(d.home.limits.items).length);
-  await expect(page.locator(".limits-list li").first()).toHaveText(Object.values(d.home.limits.items)[0]);
+  await expect(page.locator(".limits-list li").first()).toHaveText(Object.values(d.home.limits.items as Record<string, string>)[0]);
   const rows = await page.locator(".nav a").evaluateAll((links) => new Set(links.map((a) => (a as HTMLElement).offsetTop)).size);
   expect(rows, "nav links on one line").toBe(1);
   const player = page.locator(".demo-frame iframe");
