@@ -29,11 +29,12 @@
       "lead": "Card payments have two steps. Stablecoin payments have one.",
       "poin": [
         "Hotels, homestays, car rentals and EV chargers hold a deposit, charge what was used, and the rest goes back on its own. Card networks call it authorization and capture.",
-        "A stablecoin moves by transfer. A merchant that accepts tUSD8 takes the whole amount up front, so the customer carries the risk, or refunds deposits by hand.",
-        "Agent wallets usually get a spending budget. An agent that reads a malicious listing can send money anywhere inside it. A deposit is the one payment an agent should make on its own."
+        "A stablecoin moves by transfer. A merchant that accepts tUSD8 takes the whole amount up front, or refunds by hand. Off card rails a deposit can take up to 14 days to come back.",
+        "Who pays: the merchant. Guest and agent pay no gas. Hypothesis, not yet tested with merchants: a fee on each capture covers the relayer. Reached through the SDK, the 402 handshake and an MCP server."
       ],
       "kaki": [
-        "Source: Stripe, place a hold on a payment method https://docs.stripe.com/payments/place-a-hold-on-a-payment-method"
+        "Sources: Stripe, place a hold on a payment method https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+        "Vrbo, about refundable damage deposits https://help.vrbo.com/articles/About-refundable-damage-deposits"
       ]
     },
     {

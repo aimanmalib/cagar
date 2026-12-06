@@ -18,6 +18,9 @@ capture, release and expire there.
 - `scripts/verify-explorer.sh` prepares the explorer source verification of the three contracts without sending it;
   `--check` (now in the test gate) compiles each input again and compares it with the bytecode on Aevum, and
   `--hantar` submits only once the repository is public. ADR 0046.
+- README "Who pays, and the path to mainnet": the merchant pays, a per-capture fee stated as an untested hypothesis,
+  distribution through the SDK, the 402 handshake and the MCP server, and three steps to mainnet. "The problem" cites a
+  second public source on how long refundable deposits take to come back. Slide 2 carries both; the deck is regenerated.
 
 ### Fixed
 

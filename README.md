@@ -106,6 +106,10 @@ transfer, so there is nothing to reserve. The second problem is agentic. Agent w
 spending budget, and an agent that reads a malicious listing can still send money anywhere inside that budget. A
 deposit is the one payment an agent should be able to make on its own, because it is meant to come back.
 
+Off card rails the refund is slow and done by people. Vrbo
+[tells guests](https://help.vrbo.com/articles/About-refundable-damage-deposits) that a refundable damage deposit can take
+up to 14 days to be released after the stay, and their bank may take another five to seven working days.
+
 ## Prior art
 
 | Project | What it does | Where Cagar differs |
@@ -113,6 +117,32 @@ deposit is the one payment an agent should be able to make on its own, because i
 | [Stripe holds](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method) | Authorize and capture on cards | Same model, for a stablecoin, with the hold and receipt on chain |
 | [`base/commerce-payments`](https://github.com/base/commerce-payments) | Escrow with authorize, capture, void, reclaim and refund for commerce on Base | Cagar adds agent hold mandates, itemized receipt hashes, gasless guest holds through a relayer, and targets Aevum's Shanghai EVM with legacy transactions |
 | [EIP-3009](https://eips.ethereum.org/EIPS/eip-3009) | Transfer with a signed authorization | Cagar uses `receiveWithAuthorization` so only the vault can submit it, and binds the hold terms into the nonce |
+
+## Who pays, and the path to mainnet
+
+**Who pays: the merchant.** The guest signs once and pays no gas, and so does the agent. The relayer pays gas for six
+calls; on Aevum testnet it paid 0.00716 tQDAY for 44 transactions ([gas per function](docs/TEST-RESULTS.md#h4--gas-per-function)).
+The merchant is the party that gains: it gets the deposit without card rails and without returning it by hand.
+
+**Fee, a hypothesis.** Not built and not tested with merchants: a fee on each capture, paid by the merchant, sized to
+cover the relayer's gas and the operator. Nothing would be charged on a hold or a release, so a deposit that comes back
+in full costs the merchant nothing. The contracts in this repository take no fee; adding one means new contracts,
+because these cannot be upgraded. No merchant has been asked whether it would pay.
+
+**Distribution.** A booking platform or a merchant's own site adds a deposit step without running a node or writing
+Solidity: [`@cagar/sdk`](#reuse-it) signs holds, talks to the relayer and checks receipts; the
+[402 booking handshake](docs/API.md#merchant-booking-the-x402-style-hold-handshake) answers a booking request with a
+quote the merchant signed; the [MCP server](packages/cagar-mcp/README.md) gives agent frameworks a hold tool that
+cannot pay anyone.
+
+**Three steps to mainnet.**
+
+1. An independent audit of `HoldVault`, `MandateBook` and `MerchantRegistry`. The contract tests are where it starts,
+   not a substitute for it.
+2. Merchant checks run by the operator. `MerchantRegistry.register` is owner-only and the owner is one key today; on
+   mainnet the owner becomes a multisig that registers a merchant only after checking the business behind it.
+3. Deployment on Aevum mainnet once it is open, with a stablecoin that supports EIP-3009 `receiveWithAuthorization`
+   and EIP-2612 `permit`, as a new network entry in `config/cagar.json`, with the relayer funded from capture fees.
 
 ## Where Cagar uses Aevum
 

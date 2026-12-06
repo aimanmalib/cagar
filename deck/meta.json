@@ -19,13 +19,20 @@
   ]
  },
  {
-  "text": "Aevum Builder Challenge #1\nReal-world utility and market potential\nA deposit is money that should come back\n\nCard payments have two steps. Stablecoin payments have one.\n\nHotels, homestays, car rentals and EV chargers hold a deposit, charge what was used, and the rest goes back on its own. Card networks call it authorization and capture.\nA stablecoin moves by transfer. A merchant that accepts tUSD8 takes the whole amount up front, so the customer carries the risk, or refunds deposits by hand.\nAgent wallets usually get a spending budget. An agent that reads a malicious listing can send money anywhere inside it. A deposit is the one payment an agent should make on its own.\n\nSource: Stripe, place a hold on a payment method https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+  "text": "Aevum Builder Challenge #1\nReal-world utility and market potential\nA deposit is money that should come back\n\nCard payments have two steps. Stablecoin payments have one.\n\nHotels, homestays, car rentals and EV chargers hold a deposit, charge what was used, and the rest goes back on its own. Card networks call it authorization and capture.\nA stablecoin moves by transfer. A merchant that accepts tUSD8 takes the whole amount up front, or refunds by hand. Off card rails a deposit can take up to 14 days to come back.\nWho pays: the merchant. Guest and agent pay no gas. Hypothesis, not yet tested with merchants: a fee on each capture covers the relayer. Reached through the SDK, the 402 handshake and an MCP server.\n\nSources: Stripe, place a hold on a payment method https://docs.stripe.com/payments/place-a-hold-on-a-payment-method\n\nVrbo, about refundable damage deposits https://help.vrbo.com/articles/About-refundable-damage-deposits",
   "links": [
    {
     "href": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
-    "x": 688,
-    "y": 930.40625,
+    "x": 701,
+    "y": 890.8125,
     "w": 800,
+    "h": 31
+   },
+   {
+    "href": "https://help.vrbo.com/articles/About-refundable-damage-deposits",
+    "x": 586,
+    "y": 930.40625,
+    "w": 749,
     "h": 31
    }
   ]
