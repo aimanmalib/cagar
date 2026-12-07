@@ -11,6 +11,10 @@ capture, release and expire there.
 
 ### Added
 
+- "Building on Aevum: what we measured" in the README, with the requests and answers in TEST-RESULTS: the
+  `eth_getLogs` range limit (1,000), the transaction types the chain mines, tUSD8's EIP-712 version, the ERC-4337
+  EntryPoint and bundler that answer on testnet, and the kit's notes on account abstraction and ERC-8004, each with
+  the line of Cagar code it shapes.
 - Unit economics in the README: the measured Aevum gas price (1 gwei) times the measured gas of a hold, a capture and
   the keeper's release, 363,657 gas per deposit, and the mainnet cost as a formula. Three public pages show the same
   hold-and-capture payment in car rental, hotels and EV charging, and the README names the first pilot customer type.
@@ -33,6 +37,11 @@ capture, release and expire there.
 - Home page on phones: the lede and "Place a demo deposit" now sit on the first screen, before the device frames
   (main button bottom 984 → 523 px on an iPhone 13). The Demo section (video and the Docker command) moves to straight
   after the hero. The nav marks the end that still hides links with a fade and a chevron (ADR 0049).
+
+### Fixed
+
+- The README called legacy (type 0) "the only kind Aevum takes". Aevum testnet also mines type 2 (15 of the latest
+  50 transactions); the row now says Cagar sends legacy transactions as the starter kit does.
 
 ## [1.0.1] - 2026-12-07
 

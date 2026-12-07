@@ -100,6 +100,27 @@ curl -s -X POST -H 'content-type: application/json' \
   --data '{"jsonrpc":"2.0","id":1,"method":"eth_gasPrice","params":[]}' https://rpc-test.qday.info
 ```
 
+## Building on Aevum, measured (2026-12-07)
+
+Read-only JSON-RPC calls with `curl` on 2026-12-07 around 23:00 UTC; head block `0x4e8c2f` (5,147,695). No
+transaction was sent.
+
+| Request | Answer |
+|---|---|
+| `eth_getLogs`, `toBlock − fromBlock` = 1,000 (1,001 blocks inclusive), no filter | 6 logs |
+| `eth_getLogs`, `toBlock − fromBlock` = 1,001 | error -32000 `block range too large, max range: 1000` |
+| `eth_getLogs`, 2,000 / 5,000 / 10,001 / 50,000 blocks | the same error each time |
+| Explorer `GET /api/v2/transactions?filter=validated`, latest 50, field `type` | 35 type 0, 15 type 2 |
+| tUSD8 `0x4565…3483` `version()` (`0x54fd4d50`) | `"2"` |
+| `eth_getCode` at `0x0000000071727De22E5E9d8BAf0edAc6f37da032` (ERC-4337 EntryPoint v0.7) | 16,035 bytes |
+| `https://bundler.qday.info` `eth_supportedEntryPoints` | `["0x0000000071727De22E5E9d8BAf0edAc6f37da032"]` |
+| `https://bundler.qday.info` `eth_chainId` | `0xabe5` (44005) |
+
+Cagar's indexer asks for 1,000 blocks per call (`indexer.chunkBlocks` in `config/cagar.json`), so each request spans
+999 and stays inside the limit. The relayer sends `legacy` transactions, as the starter kit does; the chain also mines
+type 2. Cagar does not use the EntryPoint or the bundler: holds and mandates work from any wallet through EIP-3009,
+EIP-2612 and EIP-712 signatures that the relayer submits.
+
 ## Gas, judge path and keeper on Aevum (2026-11-23)
 
 ADR 0026. Chain 44005, the contracts above, the live site at `https://cagar.sasateguh.com` (commit `3244e01`).

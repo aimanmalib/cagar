@@ -319,15 +319,32 @@ cannot pay anyone.
 
 ## Where Cagar uses Aevum
 
+The kit's note on account abstraction says: "For budgets, limits, expiry and revoke, write them into your own
+contract" ([kit commit `f7bc531`](https://github.com/qday-io/aevum-starter-kit/commit/f7bc5313cfa5c39ccfeeabfd7702e1a2317e9825)).
+`MandateBook` is that contract.
+
 | What | Code |
 |---|---|
 | tUSD8's EIP-3009 `receiveWithAuthorization` pulls the guest's deposit into the vault | [`contracts/src/HoldVault.sol#L125`](contracts/src/HoldVault.sol#L125) |
 | tUSD8's EIP-2612 `permit` lets a mandate owner approve the vault in the same relayed call | [`contracts/src/MandateBook.sol#L133`](contracts/src/MandateBook.sol#L133) |
 | tUSD8's EIP-712 domain, name `tUSD8`, version `2` | [`packages/cagar-sdk/src/typed-data.ts#L25`](packages/cagar-sdk/src/typed-data.ts#L25) |
-| `legacy` (type 0) transactions, the only kind Aevum takes | [`server/src/relayer/chain.ts#L48`](server/src/relayer/chain.ts#L48) |
+| `legacy` (type 0) transactions, as the kit's scripts and relayer send them | [`server/src/relayer/chain.ts#L48`](server/src/relayer/chain.ts#L48) |
 | `eth_getLogs` in chunks of at most 1,000 blocks (`chunkBlocks`), the public RPC limit | [`server/src/indexer/indexer.ts#L57`](server/src/indexer/indexer.ts#L57) |
 | `shanghai` EVM target, checked for Cancun-only opcodes on every build | [`contracts/foundry.toml#L8`](contracts/foundry.toml#L8), [`tools/check-shanghai.mjs`](tools/check-shanghai.mjs) |
 | The `aevum` network: chain 44005, its RPC, explorer and tUSD8 address | [`config/cagar.json#L5`](config/cagar.json#L5) |
+
+## Building on Aevum: what we measured
+
+Read-only calls to `https://rpc-test.qday.info`, `https://bundler.qday.info` and the explorer API on 2026-12-07; the
+requests and answers are in [TEST-RESULTS](docs/TEST-RESULTS.md#building-on-aevum-measured-2026-12-07).
+
+| Measured | What Cagar does | Code |
+|---|---|---|
+| `eth_getLogs` refuses a range over 1,000 (`block range too large, max range: 1000`): 1,001 blocks inclusive pass, 1,002 fail | The indexer reads 1,000 blocks per call (`chunkBlocks`) and polls over HTTPS | [`config/cagar.json#L168`](config/cagar.json#L168), [`server/src/indexer/indexer.ts#L57`](server/src/indexer/indexer.ts#L57) |
+| Type 0 and type 2 transactions are both mined: 35 and 15 of the latest 50 on the explorer | The relayer sends `legacy` transactions, as the kit does, with the gas price read from the node | [`server/src/relayer/chain.ts#L48`](server/src/relayer/chain.ts#L48) |
+| tUSD8 `version()` returns `"2"`; the EIP-712 domain is `tUSD8` / `2` | The SDK signs EIP-3009 and EIP-2612 messages with that `version` | [`packages/cagar-sdk/src/typed-data.ts#L25`](packages/cagar-sdk/src/typed-data.ts#L25) |
+| An ERC-4337 EntryPoint v0.7 is deployed at `0x0000000071727De22E5E9d8BAf0edAc6f37da032` (16,035 bytes of code), and `bundler.qday.info` lists it for chain 44005 (`0xabe5`). The kit says account abstraction "isn't required" and "there's no officially supported bundler or paymaster" ([`f7bc531`](https://github.com/qday-io/aevum-starter-kit/commit/f7bc5313cfa5c39ccfeeabfd7702e1a2317e9825)) | No smart accounts. A guest signs one EIP-3009 authorization and the relayer pays gas; an agent's limits are checked by `MandateBook` (`maxPerHold`, open exposure, merchants, expiry, revoke), so any wallet works | [`contracts/src/MandateBook.sol#L179`](contracts/src/MandateBook.sol#L179) |
+| The kit says QDay's ERC-8004 registry "is still in internal testing and isn't open for this challenge, so keep the name-to-address mapping in your own contract" ([`e87bcff`](https://github.com/qday-io/aevum-starter-kit/commit/e87bcff10fbaffcc920df658b2fdf79b4586b277)) | `MerchantRegistry` maps each merchant to its name, capture key and payout address | [`contracts/src/MerchantRegistry.sol#L13`](contracts/src/MerchantRegistry.sol#L13) |
 
 ## Reuse it
 
@@ -392,7 +409,8 @@ the browser suite and a secret scan.
 - A merchant listed in a mandate can capture an agent's hold up to its amount. The mandate limits how much is exposed
   at once, not what a dishonest merchant does with its own holds ([threat model](docs/SECURITY.md)).
 - Relayer rate-limit windows are kept in memory and reset on restart; the contract still refuses duplicate holds.
-- No ERC-4337, paymaster or ERC-8004; the relayer is a plain server that pays gas for six calls.
+- No ERC-4337 smart accounts, paymaster or ERC-8004, although an EntryPoint and a bundler answer on Aevum testnet
+  ([measured](#building-on-aevum-what-we-measured)); the relayer is a plain server that pays gas for six calls.
 - Signatures are secp256k1 only. Hybrid post-quantum signatures wait for QDay's planned precompile.
 
 **Roadmap:** incremental authorization, partial refunds after capture, more tokens, and mainnet once Aevum mainnet is

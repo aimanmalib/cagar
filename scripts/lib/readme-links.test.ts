@@ -66,6 +66,26 @@ describe("documentation links", () => {
       }
     }
   });
+  it("README: each line link in 'Building on Aevum: what we measured' lands on a line naming its row's code", () => {
+    const section = read("README.md").split("## Building on Aevum: what we measured")[1]!.split("\n## ")[0]!;
+    const rows = section.split("\n").filter((l) => l.startsWith("| ") && l.includes("#L"));
+    expect(rows.length).toBeGreaterThanOrEqual(5);
+    for (const row of rows) {
+      const cells = row.split("|");
+      const names = [...cells.slice(1, -2).join("|").matchAll(/`([^`]+)`/g)].map((m) => m[1]!.toLowerCase());
+      for (const m of cells.at(-2)!.matchAll(/\]\(([^)#]+)#L(\d+)\)/g)) {
+        const line = read(m[1]!).split("\n")[Number(m[2]) - 1]?.toLowerCase() ?? "";
+        expect(names.some((n) => line.includes(n)), `${m[1]}#L${m[2]} should contain one of ${names.join(", ")}: ${line.trim()}`).toBe(true);
+      }
+    }
+  });
+
+  it("README: the kit commits quoted in 'Building on Aevum' are full 40-character SHAs", () => {
+    const section = read("README.md").split("## Building on Aevum: what we measured")[1]!.split("\n## ")[0]!;
+    const shas = [...section.matchAll(/aevum-starter-kit\/commit\/([0-9a-f]+)\)/g)].map((m) => m[1]!);
+    expect(shas.length).toBeGreaterThanOrEqual(2);
+    for (const sha of shas) expect(sha).toMatch(/^[0-9a-f]{40}$/);
+  });
 });
 
 describe("README sections kept in step with their source", () => {
