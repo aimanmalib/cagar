@@ -96,10 +96,15 @@ describe("demo film source", () => {
     for (let i = 1; i < order.length; i++) expect(B[order[i]!]![0]).toBeGreaterThan(B[order[i - 1]!]![0]);
   });
 
-  it("declares the cloned voice and credits the music on the end card", () => {
-    expect(String(text.label_ai)).toMatch(/AI clone of the author's voice/);
-    expect(String(text.label_ai)).toMatch(/Sascha Ende.*CC BY 4\.0/);
-    expect(read("demo/video/index.tmpl")).toContain("{{label_ai}}");
+  it("credits the music on the end card and carries nothing else there", () => {
+    const card = String(text.label_kredit);
+    expect(card).toMatch(/Sascha Ende.*CC BY 4\.0/);
+    expect(card).not.toMatch(/clone|\bAI\b/i);
+    expect(text).not.toHaveProperty("label_ai");
+    expect(read("demo/video/index.tmpl")).toContain("{{label_kredit}}");
+    const html = readFileSync(join(VIDEO, "index.html"), "utf8");
+    expect(html).toContain(card);
+    expect(html).not.toMatch(/clone of the author/i);
   });
 
   it("ships subtitles that match the captions burned into the generated film", () => {

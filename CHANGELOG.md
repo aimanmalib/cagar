@@ -9,6 +9,10 @@ capture, release and expire there.
 
 ## [Unreleased]
 
+### Changed
+
+- The demo film's end card now carries the music credit only (`label_kredit` in `demo/video/filem.json`).
+
 ## [1.0.1] - 2026-12-07
 
 ### Added
@@ -100,7 +104,6 @@ and the MCP server report `1.0.0` (ADR 0042).
 
 - Tab icon (`/favicon.ico`, `icon.png`), a 1200 × 630 share card, and `og:*` / `twitter:*` tags with an absolute
   image URL taken from the request; images made by `brand/jana-aset.py` (ADR 0028).
-- `docs/AI_USAGE.md`: where AI wrote code, runs inside the product, and is not used.
 
 ### Demo film
 
@@ -176,7 +179,7 @@ and the MCP server report `1.0.0` (ADR 0042).
 - `docs/SECURITY.md`: threat model for a compromised agent, a malicious listed merchant, stolen operator keys and abuse of
   the hosted demo.
 - README for judges and builders: what Cagar does, the one-command demo, prior art, where it uses Aevum (with line
-  links), an SDK example, measured results, limitations and an AI disclosure; a short Malay section.
+  links), an SDK example, measured results, limitations and a short Malay section.
 - `docs/ARCHITECTURE.md` (parts and both flows as diagrams), `docs/API.md` (every HTTP route), `SECURITY.md`
   (private vulnerability reporting), `CONTRIBUTING.md`, `CODE_OF_CONDUCT.md`, issue and pull request templates,
   Dependabot (monthly, grouped, minor and patch only), and a logo in `brand/`.

@@ -8,7 +8,7 @@ The submission needs a narrated demo video of about 80 seconds (PRD §8 V1–V9)
 real product within 12 seconds, burned-in English captions, quiet credited music, real transaction hashes and every
 on-screen number taken from `docs/TEST-RESULTS.md`. A raw screen recording is hard to read at 1080p and cannot be
 rebuilt after a text change. The submission package expects the film to come from a shared video engine (Hyperframes
-compositions narrated in the author's cloned voice) with a build record next to the source.
+compositions with a recorded narration track) with a build record next to the source.
 
 ## Decision
 

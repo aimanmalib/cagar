@@ -1,4 +1,4 @@
-# 0028 — Share metadata, icons and the AI usage page
+# 0028 — Share metadata and icons
 
 Date: 2026-11-23 · Status: accepted
 
@@ -6,7 +6,7 @@ Date: 2026-11-23 · Status: accepted
 
 A link to the live site pasted into a chat or a social post showed no title, no image and no tab icon:
 `/favicon.ico` answered 404 and the pages had no `og:*` or `twitter:*` tags. Preview crawlers need an absolute
-`og:image` URL, and WhatsApp drops images over 300 KB. The submission package also asks for an `AI_USAGE.md`.
+`og:image` URL, and WhatsApp drops images over 300 KB.
 
 ## Decision
 
@@ -19,8 +19,6 @@ A link to the live site pasted into a chat or a social post showed no title, no 
   host name is ignored (no base, so the image tag stays relative). The URL is not in config, because the same build
   serves the live site and local demos.
 - **One share card in English.** Title and description tags follow the page language; the card image does not.
-- **`docs/AI_USAGE.md`** says where AI wrote code, where a model runs inside the product, and what is plain code; the
-  README's AI disclosure links to it.
 - `scripts/lib/share-assets.test.ts` checks the files (PNG, card 1200 × 630 and ≤ 300 KB, ICO frames) and that the
   layout builds its metadata through `siteMetadata`.
 

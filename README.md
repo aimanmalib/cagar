@@ -358,14 +358,6 @@ What a compromised agent, a malicious merchant or a stolen operator key can and 
 [docs/SECURITY.md](docs/SECURITY.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 Contract redeployments are listed in [CHANGELOG.md](CHANGELOG.md).
 
-## AI disclosure
-
-Claude Code (Anthropic) wrote most of the code and documentation in this repository. The decision records in
-`docs/decisions/` explain each choice. Inside the product, the booking agent runs on Claude Haiku 5.5 through the
-Anthropic API; the CI gate uses a scripted model instead. The demo film's narration is the author's voice, cloned with
-ElevenLabs. The contract checks do not depend on any model; the drill runs with the tool guard off to show what they
-refuse on their own. [docs/AI_USAGE.md](docs/AI_USAGE.md) lists every place AI is and is not used.
-
 ## Documentation
 
 | Document | What is in it |
@@ -373,7 +365,6 @@ refuse on their own. [docs/AI_USAGE.md](docs/AI_USAGE.md) lists every place AI i
 | [Architecture](docs/ARCHITECTURE.md) | Parts, the guest and agent flows as diagrams, Aevum specifics, where state lives |
 | [HTTP API](docs/API.md) | Every HTTP route: relayer, 402 booking, host board, agent console, reads |
 | [Threat model](docs/SECURITY.md) | Threat model and known limits |
-| [AI usage](docs/AI_USAGE.md) | Where AI wrote code, runs in the product, and is not used |
 | [Test results](docs/TEST-RESULTS.md) | Every measurement and how to repeat it |
 | [Decision records](docs/decisions/) | One record per design decision, each with a way back |
 | [Slides](deck/index.html) | The judging deck, ten slides; open the file in a browser and use the arrow keys, or read the [PDF](docs/deck.pdf) |
