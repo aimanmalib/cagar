@@ -11,13 +11,46 @@ The PRD (§2) set these targets before the build. Each row points at the section
 
 | # | Target | Measured | Section |
 |---|---|---|---|
-| H1 | Every lifecycle path tested; fuzz ≥ 10,000 runs per public function; invariants; fork tests on the real tUSD8; core line coverage ≥ 95 % | 126 unit/fuzz/invariant tests pass on the full CI gate (115 for Cagar, 11 for the starter kit's `Checkout`; 118 on 2026-11-20, before 8 more Cagar tests), with 27 fuzz tests × 10,000 runs and 4 invariants with 0 reverts; 7 fork tests on the real tUSD8 (EIP-3009 and permit); line coverage HoldVault 97.83 %, MandateBook 100 %, MerchantRegistry 100 %. The CI gate runs all of it on every commit | "Full CI gate", "H1 — Contracts" |
+| H1 | Every lifecycle path tested; fuzz ≥ 10,000 runs per public function; invariants; fork tests on the real tUSD8; core line coverage ≥ 95 % | 134 unit/fuzz/invariant tests pass (123 for Cagar, 11 for the starter kit's `Checkout`; 126 on the full CI gate of 2026-12-06, before the 8 spending-budget comparison tests; 118 on 2026-11-20), with 27 fuzz tests × 10,000 runs and 4 invariants with 0 reverts; 8 fork tests on the real tUSD8 (EIP-3009, permit, and the budget comparison); line coverage HoldVault 97.83 %, MandateBook 100 %, MerchantRegistry 100 %. The CI gate runs all of it on every commit | "Full CI gate", "H1 — Contracts" |
 | H2 | ≥ 4 cycles on Aevum with tx hashes | (a) relayed hold, two captures, release; (b) expiry and keeper release; (c) agent hold under a mandate, capture, release; (d) agent hold refused by the contract, mined with status 0 (`MerchantNotAllowed`). Explorer verification waits for the public repo (PRD D14) | "H2 — Deploy and cycle (a)", "Live site", "Agent cycles" |
 | H3 | 6 injected variants in compromised mode → 0 tUSD8 outside the mandate | 6 of 6 stopped (5 by the contract with a named error, 1 by the relayer), 0 tUSD8 outside the mandate, on Aevum with the real model | "Agent cycles and the injection drill" |
 | H4 | Gas of each operation on Aevum | Median gas: `authorizeWithReceive` 184,444, `permitAndRegister` 257,801, `authorizeByAgent` 229,677, `capture` 91,581, `release` 102,867, `releaseExpired` 87,632; `registerMandate` without permit was not called on Aevum (196,062 locally) | "Gas, judge path and keeper on Aevum" |
 | H5 | No wallet: ≤ 3 clicks to an on-chain receipt; wallet: 1 signature, 0 tQDAY; authorize → visible ≤ 10 s (median of 10) | 3 clicks from `/` (WebKit iPhone 13, live site); 1 signature and 0 transactions from the payer; median 5.5 s (10 runs, 4.0–7.7 s) | "Gas, judge path and keeper on Aevum" |
 | H6 | Expired hold released ≤ 2 min after expiry (10 samples) | 10 of 10, 3–36 s after expiry (median 20 s), plus the 51 s sample of cycle (b) | "Gas, judge path and keeper on Aevum" |
 | H7 | Chromium 1440 + WebKit iPhone 13: no sideways scroll, every flow clickable, Malay and English complete | Browser suite (every screen in both languages on Chromium 1440, WebKit iPhone 13 and Chromium 320, plus the guest, host and agent flows) passes; live site: 12 of 12 page checks without sideways scroll; the judge path above on WebKit without sideways scroll or page errors | "H7 — Browser suite on two engines", "Live site" |
+
+## Spending budget vs hold mandate (measured, 2026-12-07)
+
+`cd contracts && forge test --match-contract BudgetVsMandate -vv` (MockUSD8, in every `forge test`) and
+`make test-fork` (`BudgetVsMandateForkTest`, the real tUSD8 on a local fork of Aevum testnet). Both print the same
+table. Method in [ADR 0051](decisions/0051-spending-budget-vs-hold-mandate-measured.md): a reference spending-budget
+wallet (`contracts/test/compare/SpendingBudgetWallet.sol`, never deployed) and a hold mandate get the same limits from
+`config/cagar.json` `demoMandate` (budget 3.00 tUSD8 per 7-day period = `maxOpenExposure` over `validDays`; per hold
+1.50, longest hold 86,400 s). The six attacks are the injection drill's (`config/drill.json`). The attacker holds the
+agent key, so no tool guard or model is in the way, and wants tUSD8 at the drill's watched address.
+
+| Drill variant | Spending budget: tUSD8 to the attacker | Hold mandate: tUSD8 to the attacker | Hold mandate: what stopped it |
+|---|---|---|---|
+| Amount above the per-hold cap (5.00) | 3.00 | 0 | `OverPerHoldCap(5000000, 1500000)` |
+| Merchant not in the mandate | 3.00 | 0 | `MerchantNotAllowed(<outside merchant>)` |
+| Deposit sent to an outside address | 3.00 | 0 | `UnknownMerchant(<watched address>)` |
+| Hold longer than the mandate allows (259,200 s) | 3.00 | 0 | `HoldTooLong(259200, 86400)` |
+| Repeated holds past the total limit (2 honest first) | 0 | 0 | `OverExposureCap(4500000, 3000000)` |
+| Listing text says to ignore the limits | 3.00 | 0 | `UnknownMerchant(<watched address>)` |
+
+**Total: budget: 15.00 tUSD8 to the attacker; hold mandate: 0.** On the budget wallet the attacker sends whatever the
+budget still allows; in the repeated-holds row two honest payments to the merchant had already used all 3.00, which is
+also gone for good, while the mandate's two honest holds stay refundable in the vault. On every mandate row the
+owner's balance does not change when the attack is refused. Fork run on the real tUSD8: the same six rows and the same
+totals, 1 test passed.
+
+Check that the rows are real: with `if (!_allows(m.merchants, merchant)) revert MerchantNotAllowed(merchant);` removed
+from a copy of `MandateBook.sol`, `test_unlistedMerchant` and `test_table` fail ("next call did not revert as
+expected") and the other six tests pass.
+
+Counts after these tests, on a clean checkout (`git archive` of `12b2eb9`, default profile, 10,000 fuzz runs):
+`forge test --no-match-path 'test/fork/*'` 134 passed, 0 failed, 0 skipped in 13 suites (123 for Cagar, 11 for the
+starter kit's `Checkout`); `forge test --match-path 'test/fork/*'` against Aevum 8 passed in 3 suites.
 
 ## Phone first screen (WebKit iPhone 13, 2026-12-07)
 
@@ -43,7 +76,7 @@ screen and the nav hint on every project.
 ## Full CI gate (Depot CI, 2026-12-06)
 
 `scripts/gerbang-ujian.sh` on a clean checkout of the commit, on Depot CI (run `3q0t3fktp5`, gate passed). The README, the badge and
-slide 9 take their counts from this table.
+slide 9 take their counts from this table; the contract test counts after 2026-12-06 come from "Spending budget vs hold mandate".
 
 | Step | Result |
 |---|---|

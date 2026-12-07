@@ -11,6 +11,10 @@ capture, release and expire there.
 
 ### Added
 
+- Spending budget vs hold mandate, measured (ADR 0051): a reference budget wallet under `contracts/test/compare/`
+  (never deployed) and a hold mandate get the same `demoMandate` limits and the six injection-drill attacks, with the
+  attacker holding the agent key. Budget: 15.00 tUSD8 to the attacker; hold mandate: 0, each attack refused with a
+  named revert. A fork copy runs on the real tUSD8. The README comparison table gains a measured column.
 - Public CI (`.github/workflows/ci.yml`) on every push and pull request to `main`: contract build with the Shanghai
   opcode check, `forge test` without the Aevum fork suite, TypeScript types across the workspace and the vitest unit
   tests. Actions are pinned by commit, Foundry is the same release as the full gate, and the workflow uses no

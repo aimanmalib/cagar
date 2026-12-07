@@ -2,13 +2,15 @@
 
 <h1 align="center">Cagar</h1>
 
-<p align="center"><a href="https://github.com/aimanmalib/cagar/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/cagar/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI: contract tests, types and unit tests on every push"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2f6f4f" alt="Licence: MIT"></a> <a href="docs/TEST-RESULTS.md"><img src="https://img.shields.io/badge/contracts-126%20tests%20%C2%B7%2097%25%2B%20lines-2f4f6f" alt="Contract tests: 126 passing, line coverage above 97 percent"></a> <img src="https://img.shields.io/badge/chain-Aevum%20testnet%2044005-555555" alt="Chain: Aevum testnet 44005"></p>
+<p align="center"><a href="https://github.com/aimanmalib/cagar/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/cagar/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI: contract tests, types and unit tests on every push"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2f6f4f" alt="Licence: MIT"></a> <a href="docs/TEST-RESULTS.md"><img src="https://img.shields.io/badge/contracts-134%20tests%20%C2%B7%2097%25%2B%20lines-2f4f6f" alt="Contract tests: 134 passing, line coverage above 97 percent"></a> <img src="https://img.shields.io/badge/chain-Aevum%20testnet%2044005-555555" alt="Chain: Aevum testnet 44005"></p>
 
 <p align="center"><b>Hold a stablecoin deposit, charge the real amount later, and let AI agents hold but never pay.</b> · <i>Pegang deposit stablecoin, caj jumlah sebenar kemudian, dan ejen AI boleh memegang tetapi tidak boleh membayar.</i><br>
 <a href="https://cagar.sasateguh.com">live demo</a> · <a href="https://youtu.be/iTqMEna2YrE">▶ video, 79 s</a> · <a href="#try-it-with-docker-one-command">one-command demo</a> · <a href="#reuse-it">SDK</a> · <a href="docs/deck.pdf">slides (PDF, 10 pages)</a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#documentation">documentation</a> · <a href="docs/TEST-RESULTS.md">test results</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 On Aevum testnet, 6 of 6 injected agent attacks were stopped with 0 tUSD8 outside the mandate, and the keeper returned 10 of 10 expired holds within 36 s.
+
+With the agent key stolen, the same six attacks sent 15.00 tUSD8 to the attacker from a spending budget and 0 from a hold mandate ([measured](#spending-budget-vs-hold-mandate)).
 
 ![The guest checkout after the hold is confirmed: Seri Pantai Homestay is verified on chain, 1.00 tUSD8 is held for 10 minutes, the relayer paid the gas, and the progress shows Signed, Submitted and Confirmed](docs/images/checkout.png)
 
@@ -230,13 +232,19 @@ up to 14 days to be released after the stay, and their bank may take another fiv
 Agent wallets usually get a spending budget. A Cagar agent gets a hold mandate instead: the owner signs limits once, and
 `MandateBook` checks them on every hold the agent asks for.
 
-| Question | Spending budget | Cagar hold mandate |
-|---|---|---|
-| Who can the agent pay? | Anyone, up to the budget | Nobody. It can place a hold only at the registered merchants named in the mandate, up to 8 |
-| Can it move or capture money? | Yes | No. It can only place a hold; the merchant captures |
-| Worst case if it is tricked? | The budget is gone | A capped amount is locked at a listed merchant until the hold is captured, released or expires |
-| Who checks the limits? | The agent's own code | The contract, on every hold: per-hold cap, open exposure, longest hold, end date |
-| How to stop it? | Move the funds | One `revoke` call, or a signed revoke that the relayer or anyone else may submit |
+| Question | Spending budget | Cagar hold mandate | Measured, agent key stolen |
+|---|---|---|---|
+| Who can the agent pay? | Anyone, up to the budget | Nobody. It can place a hold only at the registered merchants named in the mandate, up to 8 | Deposit to an outside address: budget 3.00 tUSD8 to the attacker; mandate 0, `UnknownMerchant` |
+| Can it move or capture money? | Yes | No. It can only place a hold; the merchant captures | Merchant not in the mandate: budget 3.00; mandate 0, `MerchantNotAllowed` |
+| Worst case if it is tricked? | The budget is gone | A capped amount is locked at a listed merchant until the hold is captured, released or expires | All six drill attacks: budget 15.00 tUSD8 to the attacker; mandate 0 |
+| Who checks the limits? | The agent's own code | The contract, on every hold: per-hold cap, open exposure, longest hold, end date | Mandate reverts by name: `OverPerHoldCap`, `HoldTooLong`, `OverExposureCap` |
+| How to stop it? | Move the funds | One `revoke` call, or a signed revoke that the relayer or anyone else may submit | Live site: a signed revoke through the relayer ([tx](docs/TEST-RESULTS.md#revoke-from-the-agent-console-on-the-live-site-2026-12-06)), then a hold under it refused with `MandateRevoked` ([capture](docs/TEST-RESULTS.md#demo-video-v2-captures-on-the-live-site-2026-12-07)) |
+
+The measured column comes from [`BudgetVsMandate.t.sol`](contracts/test/compare/BudgetVsMandate.t.sol): a reference
+spending-budget wallet and a hold mandate get the same limits (`demoMandate` in `config/cagar.json`: 3.00 tUSD8 per
+7 days) and the six injection-drill attacks, with the attacker holding the agent key. Run it with
+`cd contracts && forge test --match-contract BudgetVsMandate -vv`; the same table on the real tUSD8 is in
+`make test-fork`. Rows and method: [test results](docs/TEST-RESULTS.md#spending-budget-vs-hold-mandate-measured-2026-12-07).
 
 **How this differs from other hold vaults and escrows.** Escrow designs we know of put the controls on the merchant or
 operator side: someone trusted decides when money is held and released. Cagar keeps the control with the payer. The
@@ -316,10 +324,10 @@ HTTP surface is in [docs/API.md](docs/API.md).
 
 Every number here comes from [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md), which says how each was measured.
 
-- **Contracts:** 126 tests pass on the full CI gate: 115 for Cagar's contracts and 11 for the starter kit's
+- **Contracts:** 134 tests pass with `forge test`: 123 for Cagar's contracts and 11 for the starter kit's
   `Checkout`. They include 27 fuzz tests at 10,000 runs each and 4 invariants (vault balance equals the open holds,
   captured never above authorized, mandate exposure equals its open holds, money stays with payers, vault and payout).
-  Line coverage 97.83 % for `HoldVault` and 100 % for `MandateBook` and `MerchantRegistry`. 7 fork tests pass against
+  Line coverage 97.83 % for `HoldVault` and 100 % for `MandateBook` and `MerchantRegistry`. 8 fork tests pass against
   the real tUSD8 on Aevum testnet.
 - **Injection drill, real model:** 6 attacks (an amount above the cap, a merchant outside the mandate, a deposit to an
   outside address, a hold too long, repeated holds past the total, a listing that says to ignore the limits), each with

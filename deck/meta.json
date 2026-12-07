@@ -46,7 +46,7 @@
   "links": []
  },
  {
-  "text": "Aevum Builder Challenge #1\nInnovation and originality\nAn agent that can hold deposits and cannot pay anyone\nPay a stranger? A budget agent: anyone, up to the budget. A Cagar mandate: only registered merchants named in the mandate, up to 8.\nMove or capture money? Budget: yes. Mandate: no, it can only place a hold; the merchant captures.\nWorst case if tricked? Budget: it is gone. Mandate: a capped amount is locked until the hold ends, then it comes back.\nWho checks the limits? Budget: the agent's own code. Mandate: the contract, on every hold.\nHow to stop it? Budget: move the funds. Mandate: one call to revoke, or a signed revoke that anyone may submit.\n\nPrior art: card holds (Stripe) and base/commerce-payments escrow. Cagar adds hold mandates for agents, itemized receipt hashes and gasless guest holds through a relayer.",
+  "text": "Aevum Builder Challenge #1\nInnovation and originality\nAn agent that can hold deposits and cannot pay anyone\nPay a stranger? A budget agent: anyone, up to the budget. A Cagar mandate: only registered merchants named in the mandate, up to 8.\nMove or capture money? Budget: yes. Mandate: no, it can only place a hold; the merchant captures.\nWorst case if tricked? Budget: it is gone. Mandate: a capped amount is locked until the hold ends, then it comes back. Measured on the six drill attacks with the agent key stolen: budget 15.00 tUSD8 to the attacker, mandate 0.\nWho checks the limits? Budget: the agent's own code. Mandate: the contract, on every hold.\nHow to stop it? Budget: move the funds. Mandate: one call to revoke, or a signed revoke that anyone may submit.\n\nPrior art: card holds (Stripe) and base/commerce-payments escrow. Cagar adds hold mandates for agents, itemized receipt hashes and gasless guest holds through a relayer.",
   "links": []
  },
  {
@@ -62,7 +62,7 @@
   "links": []
  },
  {
-  "text": "Aevum Builder Challenge #1\nTechnical quality and platform integration\nTested on every clean checkout, measured on Aevum\n126\nunit, fuzz and invariant contract tests pass\n97.83 %\nline coverage of HoldVault\n144\nbrowser runs, Chromium and WebKit iPhone 13, EN and BM, 0 flaky\n5.5 s\nmedian relayed hold to the live site, 10 runs on Aevum\n10 of 10\nexpired holds returned within 36 s on Aevum\n184,444\nmedian gas of a guest hold on Aevum\n\nMethod for each number: docs/TEST-RESULTS.md",
+  "text": "Aevum Builder Challenge #1\nTechnical quality and platform integration\nTested on every clean checkout, measured on Aevum\n134\nunit, fuzz and invariant contract tests pass\n97.83 %\nline coverage of HoldVault\n144\nbrowser runs, Chromium and WebKit iPhone 13, EN and BM, 0 flaky\n5.5 s\nmedian relayed hold to the live site, 10 runs on Aevum\n10 of 10\nexpired holds returned within 36 s on Aevum\n184,444\nmedian gas of a guest hold on Aevum\n\nMethod for each number: docs/TEST-RESULTS.md",
   "links": []
  },
  {

@@ -67,7 +67,7 @@
       "poin": [
         "Pay a stranger? A budget agent: anyone, up to the budget. A Cagar mandate: only registered merchants named in the mandate, up to 8.",
         "Move or capture money? Budget: yes. Mandate: no, it can only place a hold; the merchant captures.",
-        "Worst case if tricked? Budget: it is gone. Mandate: a capped amount is locked until the hold ends, then it comes back.",
+        "Worst case if tricked? Budget: it is gone. Mandate: a capped amount is locked until the hold ends, then it comes back. Measured on the six drill attacks with the agent key stolen: budget 15.00 tUSD8 to the attacker, mandate 0.",
         "Who checks the limits? Budget: the agent's own code. Mandate: the contract, on every hold.",
         "How to stop it? Budget: move the funds. Mandate: one call to revoke, or a signed revoke that anyone may submit."
       ],
@@ -118,7 +118,7 @@
       "tajuk": "Tested on every clean checkout, measured on Aevum",
       "angka": [
         {
-          "nilai": "126",
+          "nilai": "134",
           "label": "unit, fuzz and invariant contract tests pass"
         },
         {
