@@ -1,6 +1,6 @@
 {
   "name": "cagar",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "private": true,
   "type": "module",
   "description": "Cagar: pre-authorized tUSD8 holds and agent hold mandates on Aevum testnet. Based on Aevum Starter Kit (MIT, PQA Labs).",

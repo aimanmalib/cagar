@@ -187,7 +187,7 @@
     "repoUrl": "https://github.com/aimanmalib/cagar",
     "sdkUrl": "https://github.com/aimanmalib/cagar/tree/main/packages/cagar-sdk",
     "deckUrl": "https://github.com/aimanmalib/cagar/blob/main/docs/deck.pdf",
-    "videoUrl": "",
+    "videoUrl": "https://youtu.be/iTqMEna2YrE",
     "previewBots": ["facebookexternalhit", "Facebot", "WhatsApp", "Twitterbot", "LinkedInBot", "TelegramBot", "Slackbot", "Discordbot"],
     "statusPollSeconds": 15,
     "rpcTimeoutMs": 4000,

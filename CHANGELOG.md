@@ -9,8 +9,12 @@ capture, release and expire there.
 
 ## [Unreleased]
 
+## [1.0.1] - 2026-12-07
+
 ### Added
 
+- The demo film (79 s) is published: the home page's Demo section plays it from `web.videoUrl` in
+  `config/cagar.json`, and the README links it at the top.
 - Home page: the Demo section plays a YouTube `web.videoUrl` in the youtube-nocookie.com player; the hero links the
   slides (`web.deckUrl`) and the source; a "What it does not do yet" section lists the README's limits in EN and BM;
   the nav stays on one line on phones and scrolls sideways. ADR 0048.
@@ -181,5 +185,6 @@ and the MCP server report `1.0.0` (ADR 0042).
 - `docs/ARCHITECTURE.md` "When something fails": what a visitor sees and what the system does for each failure, with a
   unit test that fails when a failure code, banner or config key is missing from the table or no longer exists.
 
-[Unreleased]: https://github.com/aimanmalib/cagar/compare/v1.0.0...HEAD
+[Unreleased]: https://github.com/aimanmalib/cagar/compare/v1.0.1...HEAD
+[1.0.1]: https://github.com/aimanmalib/cagar/releases/tag/v1.0.1
 [1.0.0]: https://github.com/aimanmalib/cagar/releases/tag/v1.0.0
