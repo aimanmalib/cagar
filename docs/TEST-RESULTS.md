@@ -52,6 +52,38 @@ Counts after these tests, on a clean checkout (`git archive` of `12b2eb9`, defau
 `forge test --no-match-path 'test/fork/*'` 134 passed, 0 failed, 0 skipped in 13 suites (123 for Cagar, 11 for the
 starter kit's `Checkout`); `forge test --match-path 'test/fork/*'` against Aevum 8 passed in 3 suites.
 
+## Demo walkthrough, timed per step on the live site (2026-12-07)
+
+`scripts/demo-timing.ts` (Playwright Chromium, 1440 × 900, English) clicked through the presenter's path on
+`https://cagar.sasateguh.com` three times, 23:12–23:16 UTC. Each value is ms from the click or page open to what the
+audience sees; the median is over the three runs.
+
+| Step | Ends when | Runs (ms) | Median (ms) |
+|---|---|---|---|
+| Home | "Place a demo deposit" is visible | 4,969 · 3,471 · 2,236 | 3,471 |
+| Stay | the merchant shows "Verified on chain" | 1,513 · 1,488 · 824 | 1,488 |
+| Hold | "Use demo guest" reaches Confirmed | 2,811 · 2,661 · 2,671 | 2,671 |
+| Receipt | the receipt reads the hold from chain | 696 · 327 · 496 | 496 |
+| Host board | the new hold's card is on `/host` | 5,934 · 4,805 · 4,795 | 4,805 |
+| Capture | Late check-out 0.15 is confirmed | 2,617 · 2,657 · 2,499 | 2,617 |
+
+The three holds on Aevum testnet (each: 1 tUSD8 held, 0.15 captured, the rest released):
+
+| Hold | Authorize | Capture | Release |
+|---|---|---|---|
+| `0xa1e4…2796` | `0x8664eff12c7b675e25243488b0a000ae499c73b21e9b9d9b64b61226eb4fad00` (block 5,149,220) | `0xda2a99b2436ec5c5719df2e49555d10ff0abb5f1a9ca2cc8c0a75813700d204d` | `0xee233502d8e66a85c10ef5979b60a45d62e01c77c6a1d32e961695adb8b07dc5` |
+| `0x8a3d…b4f1` | `0x4eaa08886a52de0ea8981c3b60e73bb8bb346021afa3dd7a80016145dd3aca85` (block 5,149,242) | `0xef2a3c62f685b2879d40252adf6a3584e7b79b67a32bcca198b66b4ee225fa31` | `0xb69a2cd1dd07a5e76ca676021f2b2b1b88fb59f4e5b6663e6f3fa68bd97110db` |
+| `0xb6ad…7152` | `0x6e8cf85c038e133c0ff26fcc511136a90481ca0705b89e0d850f327c05015d64` (block 5,149,261) | `0x51d2ae023e6cc777c2850feceb4701fa90b362b55d6276e693fcb1922f114625` | `0xe05c49103ef9a7521da159c339927f0dfb9a768b509add740ffe3c18cd816744` |
+
+Not timed yet: Release, and the agent half (open `/agent`, create the mandate, the compromised run refused by the
+contract, revoke). In these runs the script waited for the released card to leave the board with Playwright's 5 s
+default instead of its own step timeout, so the release has a transaction in every run but no time; the script now
+uses the step timeout. The agent half then answered HTTP 429 on `/api/agent/mandate`, and two more guest runs answered
+429 on `/api/relay/demo-authorize`: this machine had used its per-visitor caps for the day (`agent.mandatesPerIpPerDay`
+3, `relayer.demoGuestPerIpPerDay` 5 in `config/cagar.json`, a rolling 24 h). The script also waits for the agent and
+stay pages to go idle before clicking, because a click on the server-rendered mandate button before hydration did
+nothing.
+
 ## Phone first screen (WebKit iPhone 13, 2026-12-07)
 
 ADR 0049. Playwright WebKit with the `iPhone 13` device (390 × 664 viewport), the home page in English and Malay, plus
