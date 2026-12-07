@@ -5,11 +5,9 @@ of the demo film is an AI clone of the author's voice. No model decides whether 
 
 ## Building the project
 
-- The code, tests and documents in this repository were written with Claude Code (Anthropic) as the coding agent,
-  working from a product brief and design decisions that the author approved.
+- The code, tests and documents in this repository were written with Claude Code (Anthropic) as the coding agent.
 - Each design choice has a decision record in [`decisions/`](decisions/), with the reason and how to undo it. The
   build log is [`BUILD-LOG.md`](BUILD-LOG.md).
-- The author chose the idea, approved the design, reviewed the results and submits the entry.
 - Commits made by the coding agent carry a `Co-Authored-By` line.
 
 ## Inside the product
