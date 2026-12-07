@@ -130,6 +130,7 @@
         "keys": "Demo ini menyimpan kunci caj peniaga demo dan kunci pemilik demo di pelayan, supaya pelawat tidak perlu dompet. Peniaga sebenar mengecaj dengan kuncinya sendiri.",
         "merchant": "Peniaga yang disenaraikan dalam mandat boleh mengecaj pegangan ejen sehingga jumlahnya. Mandat menghadkan berapa banyak terdedah pada satu masa, bukan apa yang peniaga tidak jujur buat dengan pegangannya sendiri.",
         "relayer": "Had kadar relayer disimpan dalam memori dan bermula semula bila pelayan dimulakan semula; kontrak tetap menolak pegangan berganda.",
+        "erc4337": "Tiada ERC-4337, paymaster atau ERC-8004; relayer ialah pelayan biasa yang membayar gas untuk enam panggilan.",
         "pq": "Tandatangan secp256k1 sahaja. Tandatangan hibrid pasca-kuantum menunggu precompile yang dirancang QDay."
       }
     },
