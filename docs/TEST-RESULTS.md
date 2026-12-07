@@ -23,18 +23,20 @@ The PRD (§2) set these targets before the build. Each row points at the section
 
 ADR 0049. Playwright WebKit with the `iPhone 13` device (390 × 664 viewport), the home page in English and Malay, plus
 the same device narrowed to 320 px. Values are `getBoundingClientRect()` bottoms in CSS px from the top of the page.
-"Before" = the live site at `f08a5da`; "after" = a local production build (`next build` + `next start`) of this change.
+"Before" = the live site at `f08a5da`; "after" = the live site at `7880c7c` (tag `7880c7c-202612071832`). A local production build of the same commit, with
+no indexer behind it, gave the same lede and button numbers; the frame and demo rows moved by up to 24 px with the
+length of the live-count line.
 
 | Viewport | Lang | Lede bottom before → after | "Place a demo deposit" bottom before → after | Device frames top after | Demo section top before → after |
 |---|---|---|---|---|---|
 | 390 | EN | 904 → 451 | 984 → 523 | 775 | 7,403 → 1,234 |
-| 390 | BM | 932 → 419 | 1,012 → 491 | 683 | 7,615 → 1,142 |
-| 320 | EN | 939 → 508 | 1,019 → 580 | 875 | 7,859 → 1,276 |
+| 390 | BM | 932 → 419 | 1,012 → 491 | 660 | 7,615 → 1,118 |
+| 320 | EN | 939 → 508 | 1,019 → 580 | 899 | 7,859 → 1,299 |
 | 320 | BM | 967 → 501 | 1,047 → 573 | 892 | 8,358 → 1,292 |
 
 The phone title is 31.92 px (0.6 × the 53.2 px phone h1 token; was 38.3 px). `scrollWidth` equals the viewport width
-at 390 and 320 in both languages. Desktop 1440 × 900 is unchanged apart from the section order (main button bottom 663
-before and after). The nav reports `data-edge="end"` at load on the phone (578 px of links in a 382 px bar) and shows
+at 390 and 320 in both languages. Desktop 1440 × 900 keeps its layout; only the section order changed (main button bottom 663 before, 676 after;
+the text column is centred against the frames, so its height moves with the live-count line). The nav reports `data-edge="end"` at load on the phone (578 px of links in a 382 px bar) and shows
 the chevron; scrolled to the end it reports `start` and hides it. `e2e/pages.spec.ts` checks the order, the first
 screen and the nav hint on every project.
 
