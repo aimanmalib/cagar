@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useApp } from "@/lib/app-context";
 import { GitHubIcon } from "../Icons";
+import { sentences } from "@/lib/sentences";
 import { DeviceStage } from "./DeviceStage";
 import type { LiveStatus } from "./useLiveCounts";
 
@@ -14,7 +15,7 @@ import type { LiveStatus } from "./useLiveCounts";
 export function Hero({ status, holds, block }: { status: LiveStatus; holds: number; block: number | null }) {
   const { t, config } = useApp();
   // One line per sentence; a title without sentence breaks stays one line.
-  const lines = t("home.title").split(/(?<=[.!?])\s+/);
+  const lines = sentences(t("home.title"));
   const live = status === "ada" && block !== null;
   return (
     <section className="hero" aria-labelledby="hero-title">
