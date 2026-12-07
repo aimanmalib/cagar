@@ -32,6 +32,8 @@ capture, release and expire there.
 
 ### Fixed
 
+- The hero title no longer splits its sentences with a regex lookbehind, which Safari before 16.4 cannot parse; the
+  page chunk that carried it failed to load there. A unit test keeps lookbehinds out of the web source.
 - The agent console's Revoke button failed with `owner_out_of_gas` on the live demo: the demo owner sent its own
   `revoke` transaction and its key had no tQDAY. The owner now signs an EIP-712 `Revoke` and the relayer submits
   `MandateBook.revokeWithSig`, so revoking costs the owner nothing (ADR 0043). The relayer allowlist grows from five
