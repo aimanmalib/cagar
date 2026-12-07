@@ -267,6 +267,41 @@ cover the relayer's gas and the operator. Nothing would be charged on a hold or 
 in full costs the merchant nothing. The contracts in this repository take no fee; adding one means new contracts,
 because these cannot be upgraded. No merchant has been asked whether it would pay.
 
+### Unit economics
+
+Gas for one deposit, from the medians measured on Aevum ([gas per function](docs/TEST-RESULTS.md#h4--gas-per-function)):
+a guest hold (`authorizeWithReceive`) 184,444, one capture 91,581, and the keeper returning the rest
+(`releaseExpired`) 87,632, so 363,657 gas. `eth_gasPrice` on Aevum testnet read 1 gwei on 2026-12-07
+([measured](docs/TEST-RESULTS.md#aevum-gas-price-and-cost-per-deposit-measured-2026-12-07)), which makes one deposit
+0.000364 tQDAY. tQDAY is a testnet token with no price, so the mainnet cost is a formula:
+
+```
+cost per deposit = (184,444 + 91,581 × captures + 87,632) × gas price × QDAY price
+```
+
+Each extra capture adds 91,581 gas. The fee is the hypothesis above: it has to be larger than that cost per capture,
+and nobody has priced it yet.
+
+**Who already pays for holds today.** The same two-step payment runs in three industries, each on card rails:
+
+- Car rental. Enterprise [authorizes the rental and a security deposit](https://www.enterprise.com/en/help/faqs/car-rental-deposit-refunds.html)
+  at pick-up; on a debit card both are charged and the deposit is refunded in "approximately 5 to 10 business days",
+  and a cash deposit comes back by mailed check "within 20 business days".
+- Hotels. Arlo Hotels [holds $100 to $500 for incidentals](https://arlohotels.com/policies/incidentals-and-holds-policy/),
+  charges extras such as late check-out against the hold, and releases the rest at check-out, which the bank can take
+  "up to 30 days" to clear.
+- EV charging. ChargePoint [places a pre-authorization hold](https://www.chargepoint.com/drivers/support/faqs/what-pre-authorization-hold)
+  before a session, "released by your bank after the transaction settles for the actual amount used".
+
+A merchant without card acceptance, or whose guest pays by transfer, has none of this: it takes the full amount or
+returns the deposit by hand.
+
+**First pilot customer.** A homestay or short-let operator that already takes a refundable damage deposit by bank
+transfer and refunds it by hand after check-out. It has the problem Cagar solves, a price list of extras such as late
+check-out and cleaning, and no card terminal to lose. The way in is to show the live site to operators we know,
+register them as merchants on testnet with their own price list, and run their next few deposits next to the
+transfer they use now.
+
 **Distribution.** A booking platform or a merchant's own site adds a deposit step without running a node or writing
 Solidity: [`@cagar/sdk`](#reuse-it) signs holds, talks to the relayer and checks receipts; the
 [402 booking handshake](docs/API.md#merchant-booking-the-x402-style-hold-handshake) answers a booking request with a

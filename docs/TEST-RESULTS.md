@@ -87,6 +87,19 @@ slide 9 take their counts from this table; the contract test counts after 2026-1
 | Unit and integration (`vitest run`) | 372 passed, 0 failed in 58 files (measured again on 2026-12-07, run `3qmnt1d7c1`, which matched every other row except the fork tests: that run skipped them because the Aevum RPC was unreachable) |
 | Browser suite (Playwright) | 144 runs passed, 0 failed, 0 flaky, 0 skipped: Chromium 1440 and WebKit iPhone 13 run every spec, Chromium 320 runs the screen and outage specs |
 
+## Aevum gas price and cost per deposit (measured, 2026-12-07)
+
+`eth_gasPrice` from the public Aevum testnet RPC (`rpc-test.qday.info`), three reads 5 s apart at 22:34 UTC, blocks
+5,147,040 to 5,147,050: `0x3b9aca00` each time, 1 gwei. One deposit with one capture, from the H4 medians below:
+184,444 (`authorizeWithReceive`) + 91,581 (`capture`) + 87,632 (`releaseExpired`) = 363,657 gas, so
+0.000363657 tQDAY (0.000364 rounded) at 1 gwei. Each extra capture adds 91,581 gas (0.0000916 tQDAY). The 44 transactions in H4 paid
+1 or 1.2 gwei. tQDAY has no market price; the README gives the mainnet cost as a formula.
+
+```
+curl -s -X POST -H 'content-type: application/json' \
+  --data '{"jsonrpc":"2.0","id":1,"method":"eth_gasPrice","params":[]}' https://rpc-test.qday.info
+```
+
 ## Gas, judge path and keeper on Aevum (2026-11-23)
 
 ADR 0026. Chain 44005, the contracts above, the live site at `https://cagar.sasateguh.com` (commit `3244e01`).

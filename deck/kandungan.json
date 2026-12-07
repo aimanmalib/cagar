@@ -29,13 +29,14 @@
       "tajuk": "A deposit is money that should come back",
       "lead": "Card payments have two steps. Stablecoin payments have one.",
       "poin": [
-        "Hotels, homestays, car rentals and EV chargers hold a deposit, charge what was used, and the rest goes back on its own. Card networks call it authorization and capture.",
+        "Hotels, car rentals and EV chargers already hold a deposit on cards, charge what was used, and release the rest. Card networks call it authorization and capture.",
         "A stablecoin moves by transfer. A merchant that accepts tUSD8 takes the whole amount up front, or refunds by hand. Off card rails a deposit can take up to 14 days to come back.",
-        "Who pays: the merchant. Guest and agent pay no gas. Hypothesis, not yet tested with merchants: a fee on each capture covers the relayer. Reached through the SDK, the 402 handshake and an MCP server."
+        "Who pays: the merchant. Guest and agent pay no gas. One deposit is 363,657 gas, 0.000364 tQDAY at the 1 gwei measured on Aevum testnet. Hypothesis, not yet tested with merchants: a fee on each capture covers the relayer."
       ],
       "kaki": [
-        "Sources: Stripe, place a hold on a payment method https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
-        "Vrbo, about refundable damage deposits https://help.vrbo.com/articles/About-refundable-damage-deposits"
+        "Sources: Stripe https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+        "Vrbo https://help.vrbo.com/articles/About-refundable-damage-deposits",
+        "Enterprise, Arlo Hotels, ChargePoint: links in the README, Unit economics"
       ]
     },
     {

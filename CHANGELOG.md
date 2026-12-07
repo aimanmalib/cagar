@@ -11,6 +11,9 @@ capture, release and expire there.
 
 ### Added
 
+- Unit economics in the README: the measured Aevum gas price (1 gwei) times the measured gas of a hold, a capture and
+  the keeper's release, 363,657 gas per deposit, and the mainnet cost as a formula. Three public pages show the same
+  hold-and-capture payment in car rental, hotels and EV charging, and the README names the first pilot customer type.
 - Spending budget vs hold mandate, measured (ADR 0051): a reference budget wallet under `contracts/test/compare/`
   (never deployed) and a hold mandate get the same `demoMandate` limits and the six injection-drill attacks, with the
   attacker holding the agent key. Budget: 15.00 tUSD8 to the attacker; hold mandate: 0, each attack refused with a
