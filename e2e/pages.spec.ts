@@ -61,6 +61,28 @@ const homeReady = async (page: Page, d: Dict) => {
   }
   await expect(page.locator("main h2")).toHaveCount(7);
   await page.evaluate(() => window.scrollTo(0, 0));
+  // ADR 0049: the demo section comes straight after the hero; on a phone the lede and the main button are on the first
+  // screen, before the device frames; a nav that scrolls marks its hidden end and shows the chevron.
+  await expect(page.locator("main > section").nth(1)).toHaveClass(/\bdemo\b/);
+  const viewport = page.viewportSize()!;
+  if (viewport.width <= 430) {
+    const box = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
+    const [lede, cta, stage] = [await box(".hero-lede"), await box(".hero .actions .btn"), await box(".stage")];
+    expect(lede.bottom, "lede on the first screen").toBeLessThanOrEqual(viewport.height);
+    expect(cta.bottom, "main button on the first screen").toBeLessThanOrEqual(viewport.height);
+    expect(cta.bottom, "main button before the device frames").toBeLessThanOrEqual(stage.top);
+  }
+  const bar = page.locator(".nav");
+  if (await bar.evaluate((el) => el.scrollWidth > el.clientWidth + 1)) {
+    await expect(page.locator(".nav-wrap")).toHaveAttribute("data-edge", /^(end|both)$/);
+    await expect(page.locator(".nav-more")).toBeVisible();
+    await bar.evaluate((el) => el.scrollTo({ left: el.scrollWidth }));
+    await expect(page.locator(".nav-wrap")).toHaveAttribute("data-edge", "start");
+    await expect(page.locator(".nav-more")).toBeHidden();
+    await bar.evaluate((el) => el.scrollTo({ left: 0 }));
+  } else {
+    await expect(page.locator(".nav-more")).toBeHidden();
+  }
 };
 const SCREENS: Screen[] = [
   { name: "home", path: () => "/", ready: homeReady },

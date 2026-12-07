@@ -49,10 +49,18 @@ main.shell.home { display: block; padding-top: 0; padding-bottom: 0; }
 .shot-light { display: var(--if-light, block) var(--if-dark, none); }
 .shot-dark { display: var(--if-light, none) var(--if-dark, block); }
 
-/* On a phone the product comes straight after the title, so the first screen shows it. */
+/* On a phone the first screen carries the title, the lede and the main button (ADR 0049); the product follows. */
 @media (max-width: 959px) {
-  .stage { order: -1; padding-bottom: 30%; }
+  .hero { gap: calc(var(--u) * 3); }
+  .hero-body { gap: calc(var(--u) * 5); }
+  .hero-lede { font-size: 1em; }
+  .hero-text .actions { margin-top: calc(var(--u) * 3); }
+  .stage { padding-bottom: 30%; }
   .phone { width: 38%; }
+}
+@media (max-width: 430px) {
+  .hero { padding-top: calc(var(--u) * 3); }
+  .hero-title { max-width: none; font-size: calc(var(--saiz-telefon-h1) * .6); letter-spacing: -0.035em; }
 }
 @media (min-width: 960px) {
   .hero { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); column-gap: calc(var(--u) * 7); row-gap: calc(var(--u) * 5);

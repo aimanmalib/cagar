@@ -12,6 +12,9 @@ capture, release and expire there.
 ### Changed
 
 - The demo film's end card now carries the music credit only (`label_kredit` in `demo/video/filem.json`).
+- Home page on phones: the lede and "Place a demo deposit" now sit on the first screen, before the device frames
+  (main button bottom 984 → 523 px on an iPhone 13). The Demo section (video and the Docker command) moves to straight
+  after the hero. The nav marks the end that still hides links with a fade and a chevron (ADR 0049).
 
 ## [1.0.1] - 2026-12-07
 

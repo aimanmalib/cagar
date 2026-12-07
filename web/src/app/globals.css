@@ -93,6 +93,17 @@ main.narrow { max-width: 720px; gap: 20px; }
 .nav { display: flex; flex-wrap: nowrap; gap: 4px; flex: 1; min-width: 0; overflow-x: auto; overscroll-behavior-x: contain;
   scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 .nav::-webkit-scrollbar { display: none; }
+/* Scroll hint (ADR 0049): the bar fades at an end that still hides links, and a drawn chevron sits at the right while
+   more links are to come. Static masks only; nothing here animates. */
+.nav-wrap { position: relative; display: flex; flex: 1; min-width: 0; }
+.nav-wrap[data-edge="end"] .nav { -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent calc(100% - 22px));
+  mask-image: linear-gradient(to right, #000 calc(100% - 64px), transparent calc(100% - 22px)); }
+.nav-wrap[data-edge="start"] .nav { -webkit-mask-image: linear-gradient(to right, transparent, #000 40px);
+  mask-image: linear-gradient(to right, transparent, #000 40px); }
+.nav-wrap[data-edge="both"] .nav { -webkit-mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 64px), transparent calc(100% - 22px));
+  mask-image: linear-gradient(to right, transparent, #000 40px, #000 calc(100% - 64px), transparent calc(100% - 22px)); }
+.nav-more { display: none; position: absolute; right: 4px; top: 50%; margin-top: -8px; color: var(--held); pointer-events: none; }
+.nav-wrap[data-edge="end"] .nav-more, .nav-wrap[data-edge="both"] .nav-more { display: block; }
 .nav a { display: inline-flex; align-items: center; flex: none; min-height: 44px; color: var(--ink-2); text-decoration: none; font-weight: 500;
   white-space: nowrap; padding: 0 12px; border-radius: var(--radius-sm); }
 .nav a:focus-visible { outline-offset: -3px; }
@@ -117,9 +128,7 @@ main.narrow { max-width: 720px; gap: 20px; }
 }
 @media (max-width: 520px) {
   .topbar-row { padding-top: 10px; padding-bottom: 10px; }
-  .nav { order: 3; flex-basis: 100%; margin: 0 -12px; padding-right: 24px;
-    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent);
-    mask-image: linear-gradient(to right, #000 calc(100% - 32px), transparent); }
+  .nav-wrap { order: 3; flex-basis: 100%; margin: 0 -12px; }
   .tools { margin-left: auto; }
 }
 
