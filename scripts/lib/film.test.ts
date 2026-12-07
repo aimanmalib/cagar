@@ -34,9 +34,9 @@ function speechSeconds(id: string): number {
 }
 
 describe("demo film source", () => {
-  it("is 80 ± 5 s long, and every narration line starts in order and ends inside the film", () => {
-    expect(film.tempoh).toBeGreaterThanOrEqual(75);
-    expect(film.tempoh).toBeLessThanOrEqual(85);
+  it("is 100 to 120 s long, and every narration line starts in order and ends inside the film", () => {
+    expect(film.tempoh).toBeGreaterThanOrEqual(100);
+    expect(film.tempoh).toBeLessThanOrEqual(120);
     expect(film.suara.map((s) => s.id)).toEqual(script.baris.map((b) => b.id));
     let end = 0;
     for (const { id, mula } of film.suara) {
@@ -58,8 +58,8 @@ describe("demo film source", () => {
       .concat(script.baris.map((b) => b.sari))
       .join(" ")
       .replace(/0x[0-9a-fA-F]+…?[0-9a-fA-F]*/g, " ")
-      .replace(/\btUSD8\b|\bCC BY 4\.0\b|\b44005\b|\b2026-11-23\b|^\d · /gm, " ")
-      .replace(/\b[1-4] · /g, " ");
+      .replace(/\btUSD8\b|\bCC BY 4\.0\b|\b44005\b|\b\d{4}-\d{2}-\d{2}\b|^\d · /gm, " ")
+      .replace(/\b[1-5] · /g, " ");
     const numbers = [...shown.matchAll(/\d+(?:\.\d+)?/g)].map((m) => m[0]);
     expect(numbers.length).toBeGreaterThan(3);
     for (const n of numbers) {
@@ -69,10 +69,13 @@ describe("demo film source", () => {
     }
   });
 
-  it("names a real transaction from the test results", () => {
-    const hash = String(text.tx_h);
-    expect(hash).toMatch(/^0x[0-9a-f]{64}$/);
-    expect(read("docs/TEST-RESULTS.md")).toContain(hash);
+  it("shows only transactions recorded in the test results", () => {
+    const results = read("docs/TEST-RESULTS.md");
+    const shown = [...String(text.h_json).matchAll(/\/tx\/(0x[0-9a-f]+)…([0-9a-f]+)/g)];
+    expect(shown.length).toBeGreaterThanOrEqual(4);
+    for (const [, head, tail] of shown) {
+      expect(new RegExp(`${head}[0-9a-f]*${tail}\\b`).test(results), `${head}…${tail} is not in TEST-RESULTS`).toBe(true);
+    }
   });
 
   it("only shows captures that exist, and every capture has its measured page height", () => {

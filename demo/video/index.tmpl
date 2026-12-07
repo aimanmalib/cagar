@@ -40,15 +40,16 @@
       .cincin { position: absolute; border: 4px solid var(--charged); border-radius: 14px; z-index: 8; }
       .lakar { position: absolute; left: 560px; top: 120px; width: 1264px; height: 760px; }
       .lakar text { font-family: var(--fon-teks); }
-      .bukti { position: absolute; left: 560px; top: 170px; width: 1264px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
+      .bukti { position: absolute; left: 560px; top: 150px; width: 1264px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 28px; }
       .bukti .k { border-top: 6px solid var(--returned); background: var(--latar-2); padding: 34px 30px 36px; border-radius: 0 0 18px 18px; }
       .bukti .n { font: 900 104px/1 var(--fon-paparan); }
       .bukti .l { font: 500 28px/1.3 var(--fon-teks); color: var(--lembut); margin-top: 18px; }
-      .tx { position: absolute; left: 560px; top: 640px; width: 1264px; background: var(--latar-2); border-left: 6px solid var(--charged); border-radius: 0 18px 18px 0; padding: 30px 36px; }
+      .tx { position: absolute; left: 560px; top: 520px; width: 1264px; background: var(--latar-2); border-left: 6px solid var(--charged); border-radius: 0 18px 18px 0; padding: 30px 36px; }
       .tx .a { font: 500 28px/1.2 var(--fon-mono); color: var(--lembut); letter-spacing: .06em; text-transform: uppercase; }
       .tx .h { font: 500 27px/1.3 var(--fon-mono); margin-top: 14px; }
-      .tx .s { font: 500 30px/1.3 var(--fon-teks); color: var(--lembut); margin-top: 12px; }
-      .sumber { position: absolute; left: 560px; top: 870px; font: 500 28px/1.3 var(--fon-mono); color: var(--lembut); }
+      .tx .s { font: 500 23px/1.3 var(--fon-mono); color: var(--lembut); margin-top: 10px; }
+      .tx .ok { color: var(--returned); }
+      .sumber { position: absolute; left: 560px; top: 892px; font: 500 28px/1.3 var(--fon-mono); color: var(--lembut); }
       .akhir { position: absolute; left: 0; right: 0; top: 230px; text-align: center; }
       .cap { position: absolute; left: 0; right: 0; top: 958px; text-align: center; z-index: 50; }
       .cap span { display: inline-block; font: 700 38px/1.3 var(--fon-teks); color: var(--dakwat); background: rgba(12,16,32,.86); border: 1px solid var(--garis); padding: 10px 28px; border-radius: 16px; max-width: 1640px; }
@@ -88,6 +89,7 @@
       <div id="s-guest" class="clip scene" data-start="{{b_guest_a}}" data-duration="{{d_guest}}" data-track-index="1" data-track-kind="graphics"></div>
       <div id="s-host" class="clip scene" data-start="{{b_host_a}}" data-duration="{{d_host}}" data-track-index="1" data-track-kind="graphics"></div>
       <div id="s-receipt" class="clip scene" data-start="{{b_receipt_a}}" data-duration="{{d_receipt}}" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-expiry" class="clip scene" data-start="{{b_expiry_a}}" data-duration="{{d_expiry}}" data-track-index="1" data-track-kind="graphics"></div>
       <div id="s-agent" class="clip scene" data-start="{{b_agent_a}}" data-duration="{{d_agent}}" data-track-index="1" data-track-kind="graphics"></div>
       <div id="s-proof" class="clip scene" data-start="{{b_proof_a}}" data-duration="{{d_proof}}" data-track-index="1" data-track-kind="graphics">
         <div class="bukti">
@@ -95,7 +97,7 @@
           <div class="k"><div class="n">{{pf_n2}}</div><div class="l">{{pf_l2}}</div></div>
           <div class="k"><div class="n">{{pf_n3}}</div><div class="l">{{pf_l3}}</div></div>
         </div>
-        <div class="tx"><div class="a">{{tx_a}}</div><div class="h">{{tx_h}}</div><div class="s">{{tx_s}}</div></div>
+        <div class="tx"><div class="a">{{tx_a}}</div><div class="h">{{tx_cmd}}</div><div class="s">{{tx_l1}}</div><div class="s">{{tx_l2}}</div><div class="s">{{tx_l3}}</div><div class="h ok">{{tx_l4}}</div></div>
         <div class="sumber">{{pf_src}}</div>
       </div>
       <div id="s-akhir" class="clip scene" data-start="{{b_akhir_a}}" data-duration="{{d_akhir}}" data-track-index="2" data-track-kind="graphics" style="background: var(--latar)">

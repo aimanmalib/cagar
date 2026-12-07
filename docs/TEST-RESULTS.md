@@ -215,6 +215,32 @@ with `scripts/e2e.sh --network anvil` on both browser projects: with the old `e2
 on `.hero-line:nth-child(1)`, `(2)` and `(3)` (opacity 0.3 read just before the audit); with the wait 2 passed, and
 `pages.spec.ts` home (en, dark) passed on all three projects (5 passed).
 
+## Demo video v2 captures on the live site (2026-12-07)
+
+`node tools/video-shots.mjs --base https://cagar.sasateguh.com` (Chromium, 1280 CSS px, English) walked one real
+lifecycle with the site's own demo keys. Every transaction is on QDay Aevum testnet (chain 44005):
+
+| Step | Result |
+|---|---|
+| Demo guest hold, Seri Pantai Homestay | tx `0xe9c94dd825f90ed1d0d145326898e52f0ef17968be5c71b8b7b64e369069e2d9`: Success, block 5,137,450, 1 tUSD8 from the guest `0x2535…539D` to HoldVault `0x90ea…3c4a`, sent by the relayer |
+| Capture: Late check-out 0.15 + Extra cleaning 0.20 | tx `0x9068f65beb00761e34dca589a24efd6f63471c0bca106fb426dbef96d133d31d`: block 5,137,459, `Captured` log for 0.35 tUSD8 with itemsHash `0xc96455cf21d80cc3b2cac95130b4046919ada317ea1360692788fcafe10760b8`; the receipt shows the two lines checked against it in the browser |
+| Release of the rest | tx `0xbb87ba7579ef8957a12410246695113614e73052d88ca4fe119fa0e1f3b7c5a4`: block 5,137,462, 0.65 tUSD8 back to the guest |
+| Demo mandate created (relayed `permitAndRegister`) | tx `0x9bc3963af65889834e93e8f57dd53c0d8976b2785fc5727076bd7e1ea307f597` |
+| Agent, merchant outside the mandate, tool guard off | refused by the contract in simulation, `MerchantNotAllowed`; no transaction sent |
+| Revoke (relayed `revokeWithSig`) | tx `0x01c8d4918f1b1d2d545ced9ad1535ff8bc05b798f88e533d8277ddfdf5bc2ba3`: Success, block 5,137,725, 54,407 gas |
+| Agent, booking inside the old limits, tool guard off | refused by the contract in simulation, `MandateRevoked`; no transaction sent |
+
+A first run of the same script stopped at the Revoke step (it waited for a notice the card hides once confirmed) after
+creating and revoking one more demo mandate and running the agent once; the script now reads the link while the
+transaction is submitted. The expiry scene shows the keeper's `releaseExpired` of 2026-11-23
+(`0xa1b0c64c584a21d603b57c1f02e47b77580d03603c24b10de0c1ca9cfab01b2c`, below).
+
+`bash scripts/verify-explorer.sh --check` on the same day: MerchantRegistry 2477 bytes (0 immutable bytes masked),
+HoldVault 9143 bytes (640 masked), MandateBook 7504 bytes (480 masked), 3 of 3 runtime bytecodes match Aevum, 10 s.
+
+The film (`demo/video/`): 115.0 s, 1920 × 1080, audio 114.986 s, −16.5 LUFS integrated, true peak −3.3 dBTP, music
+bed at volume 0.12 under the narration (`muzik_vol` in `filem.json`).
+
 ## Revoke from the agent console on the live site (2026-12-06)
 
 Before: the console's Revoke answered HTTP 503 `owner_out_of_gas`; the demo owner key `0x630b…c0cf` held 0 tQDAY.

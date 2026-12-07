@@ -12,29 +12,42 @@
   },
   {
    "id": "guest",
-   "sari": "The guest signs once. The relayer pays the gas, and the money waits in the contract, not with the host."
+   "sari": "The guest taps Use demo guest and signs once. The relayer pays the gas. The explorer shows success: the tUSD8 moved into the HoldVault contract, not to the host.",
+   "baca": "The guest taps Use demo guest and signs once. The relayer pays the gas. The explorer shows success: the tee U S D eight moved into the Hold Vault contract, not to the host."
   },
   {
    "id": "host",
-   "sari": "The host charges what the stay cost, one itemized line: late check-out 0.15. Then it releases the rest.",
-   "baca": "The host charges what the stay cost, one itemized line: late check-out, zero point one five. Then it releases the rest."
+   "sari": "After the stay, the host charges two itemized lines: late check-out 0.15 and extra cleaning 0.20. The Captured log carries the hash of those lines. Then the host releases the rest.",
+   "baca": "After the stay, the host charges two itemized lines: late check-out, zero point one five, and extra cleaning, zero point two zero. The Captured log carries the hash of those lines. Then the host releases the rest."
   },
   {
    "id": "receipt",
-   "sari": "The receipt reads the chain and checks those lines in your browser. If the host does nothing, the rest comes back by itself."
+   "sari": "The receipt reads the chain and hashes the lines again in your browser. They match the itemsHash stored on chain.",
+   "baca": "The receipt reads the chain and hashes the lines again in your browser. They match the items hash stored on chain."
+  },
+  {
+   "id": "expiry",
+   "sari": "If the host does nothing, the keeper calls releaseExpired when the hold ends, and the whole deposit goes back to the guest.",
+   "baca": "If the host does nothing, the keeper calls release expired when the hold ends, and the whole deposit goes back to the guest."
   },
   {
    "id": "agent",
-   "sari": "Now give a booking agent a mandate: how much it may hold, for how long, and where. Then assume the model is compromised."
+   "sari": "Now give a booking agent a mandate: at most 1.50 tUSD8 per hold, 3.00 open at once, two allowed stays. Then assume the model is compromised.",
+   "baca": "Now give a booking agent a mandate: at most one point five tee U S D eight per hold, three open at once, two allowed stays. Then assume the model is compromised."
   },
   {
    "id": "agent2",
-   "sari": "It tries to hold at a stay outside the mandate. The contract refuses. An agent can hold a deposit. It cannot pay anyone."
+   "sari": "It tries to hold at a stay outside the mandate. The contract refuses: MerchantNotAllowed.",
+   "baca": "It tries to hold at a stay outside the mandate. The contract refuses: merchant not allowed."
+  },
+  {
+   "id": "revoke",
+   "sari": "The owner revokes the mandate with one signature, and the relayer sends it. Now the contract refuses even a booking inside the old limits. The agent can hold a deposit. It can never pay anyone."
   },
   {
    "id": "proof",
-   "sari": "On Aevum testnet, six of six injected attacks were stopped. Zero tUSD8 left the mandate.",
-   "baca": "On Aevum testnet, six of six injected attacks were stopped. Zero tee U S D eight left the mandate."
+   "sari": "On Aevum testnet, six of six injected attacks were stopped, and zero tUSD8 left the mandate. 126 contract tests pass, and the three deployed contracts match this source, byte for byte.",
+   "baca": "On Aevum testnet, six of six injected attacks were stopped, and zero tee U S D eight left the mandate. One hundred and twenty-six contract tests pass, and the three deployed contracts match this source, byte for byte."
   },
   {
    "id": "tutup",

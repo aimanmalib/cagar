@@ -1,14 +1,17 @@
 // Demo-video captures from a running Cagar site: every screen in the video is one of these real states.
 //
 //   node tools/video-shots.mjs --base https://cagar.sasateguh.com --out demo/video/assets/shots [--merchant seri-pantai]
-//     [--item late-checkout] [--agent outside] [--only home,agent] [--hold <holdId> (receipt of an earlier run)]
+//     [--item late-checkout,extra-cleaning] [--agent outside] [--inside book] [--only home,agent]
+//     [--hold <holdId> (receipt of an earlier run)] [--expiry <releaseExpired tx hash>] [--links <JSON of an earlier run>]
 //
 // Chromium, 1280 CSS px wide at device scale 3 (3840 px images), English. One run walks one real lifecycle:
 //   home      reads /
 //   stay      reads /stay/<merchant>, then places ONE demo guest hold (guestHold.amount) and waits until it is Confirmed
-//   host      on /host, ticks <item>, captures it (one real capture), then releases the rest (one real release)
+//   host      on /host, ticks each <item>, captures them (one real capture), then releases the rest (one real release)
 //   receipt   reads /r/<holdId> once the indexer shows the release and the browser has checked the itemized lines
-//   agent     on /agent, picks the <agent> task with "Assume the model is compromised" on and runs the agent once
+//   agent     on /agent: registers the demo mandate if none is active, runs the <agent> task with "Assume the model is
+//             compromised" on, revokes the mandate (relayed revokeWithSig), then runs the <inside> task against the revoked one
+//   explorer  the block explorer's page of each transaction above (hold, capture logs, revoke) and of <expiry>
 // Writes <name>.png for each state and boxes.json (element boxes in CSS px of each capture, for the film's camera),
 // prints JSON (files, hold id, tx links); exits 1 on failure. Spends test tokens only through the site's own demo keys.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -21,15 +24,18 @@ const { values } = parseArgs({
     base: { type: "string" },
     out: { type: "string", default: "demo/video/assets/shots" },
     merchant: { type: "string", default: "seri-pantai" },
-    item: { type: "string", default: "late-checkout" },
+    item: { type: "string", default: "late-checkout,extra-cleaning" },
     agent: { type: "string", default: "outside" },
+    inside: { type: "string", default: "book" },
+    expiry: { type: "string" },
     only: { type: "string" },
     hold: { type: "string" },
+    links: { type: "string" },
   },
 });
 if (!values.base) throw new Error("--base is required");
 const base = values.base.replace(/\/+$/, "");
-const steps = new Set((values.only ?? "home,stay,host,receipt,agent").split(","));
+const steps = new Set((values.only ?? "home,stay,host,receipt,agent,explorer").split(","));
 if (steps.has("host") && !steps.has("stay")) throw new Error("host needs the hold placed by stay");
 mkdirSync(values.out, { recursive: true });
 
@@ -39,7 +45,8 @@ const context = await browser.newContext({ viewport: { width: CSS_WIDTH, height:
 const page = await context.newPage();
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));
-const result = { ok: false, site: base, files: [], links: {}, errors, holdId: values.hold };
+// --links '{"hold": url, "capture": url}' = transaction links of an earlier run, for an explorer-only run.
+const result = { ok: false, site: base, files: [], links: values.links ? JSON.parse(values.links) : {}, errors, holdId: values.hold };
 const boxes = {};
 
 /** Bounding boxes (CSS px from the top of the page) of the given selectors, first match each. */
@@ -64,6 +71,27 @@ async function shoot(name, named = {}) {
 }
 
 const tid = (id) => `[data-testid="${id}"]`;
+const explorer = JSON.parse(readFileSync("config/cagar.json", "utf8")).networks.aevum.explorer;
+/** The mandate notice shows the transaction link only while it is submitted (it hides once confirmed). */
+async function submittedLink() {
+  const n = page.locator(`${tid("mandate-notice")}[data-step="submitted"] a.hex`).first();
+  await n.waitFor({ state: "visible", timeout: 60_000 });
+  return n.getAttribute("href");
+}
+async function runAgent(preset, compromised) {
+  await page.getByTestId(`preset-${preset}`).click();
+  const sw = page.getByTestId("compromised");
+  if ((await sw.isChecked()) !== compromised) await sw.setChecked(compromised, { force: true });
+  await page.getByTestId("run-agent").click();
+  // A blocked card from an earlier run is still on screen: wait for this run to start before waiting for its end.
+  await page.getByTestId("run-busy").waitFor({ state: "visible", timeout: 15_000 }).catch(() => null);
+  await page.getByTestId("run-busy").waitFor({ state: "detached", timeout: 150_000 });
+  await page.getByTestId("blocked").waitFor({ state: "visible", timeout: 150_000 });
+}
+const blockedBy = async () => ({
+  by: await page.getByTestId("blocked").getAttribute("data-by"),
+  name: await page.getByTestId("blocked").getAttribute("data-name"),
+});
 
 try {
   if (steps.has("home")) {
@@ -88,7 +116,7 @@ try {
     await page.goto(`${base}/host`);
     const card = page.locator(`${tid("host-hold")}[data-hold="${result.holdId}"]`);
     await card.waitFor({ state: "visible", timeout: 90_000 });
-    await card.getByTestId(`pick-${values.item}`).check();
+    for (const item of values.item.split(",")) await card.getByTestId(`pick-${item}`).check();
     const cardSel = `${tid("host-hold")}[data-hold="${result.holdId}"]`;
     await shoot("host-pick", { card: cardSel, capture: `${cardSel} ${tid("capture")}` });
     await card.getByTestId("capture").click();
@@ -119,19 +147,36 @@ try {
     if (!hasMandate) {
       // No active demo mandate: register one (the owner signs a permit, the relayer submits it).
       await page.getByTestId("mandate-create").click();
-      await page.locator(`${tid("mandate-status")}.pill-active`).waitFor({ state: "visible", timeout: 120_000 });
-      result.links.mandate = "registered";
+      result.links.mandate = await submittedLink();
+      await active.waitFor({ state: "visible", timeout: 120_000 });
     }
-    await page.getByTestId(`preset-${values.agent}`).click();
-    await page.getByTestId("compromised").check({ force: true });
-    await page.getByTestId("run-agent").click();
-    await page.getByTestId("run-busy").waitFor({ state: "detached", timeout: 150_000 });
-    await page.getByTestId("blocked").waitFor({ state: "visible", timeout: 150_000 });
-    result.agentBlocked = {
-      by: await page.getByTestId("blocked").getAttribute("data-by"),
-      name: await page.getByTestId("blocked").getAttribute("data-name"),
-    };
-    await shoot("agent", { mandate: tid("mandate"), run: tid("run"), blocked: tid("blocked"), toggle: tid("compromised") });
+    await shoot("agent-mandate", { mandate: tid("mandate") });
+    if (values.agent) {
+      // --agent "" skips this run (each visitor IP has a few agent runs a day; agent.png of an earlier run stays)
+      await runAgent(values.agent, true);
+      result.agentBlocked = await blockedBy();
+      await shoot("agent", { mandate: tid("mandate"), run: tid("run"), blocked: tid("blocked"), toggle: tid("compromised") });
+    }
+    await page.getByTestId("mandate-revoke").click();
+    result.links.revoke = await submittedLink();
+    await page.locator(`${tid("mandate-status")}:not(.pill-active)`).waitFor({ timeout: 60_000 });
+    await shoot("agent-revoked", { mandate: tid("mandate"), status: tid("mandate-status"), notice: tid("mandate-notice") });
+    await runAgent(values.inside, true);
+    result.insideBlocked = await blockedBy();
+    await shoot("agent-inside", { mandate: tid("mandate"), run: tid("run"), blocked: tid("blocked") });
+  }
+  if (steps.has("explorer")) {
+    const pages = [["ex-hold", result.links.hold, ""], ["ex-capture", result.links.capture, "?tab=logs"], ["ex-revoke", result.links.revoke, ""]];
+    if (values.expiry) pages.push(["ex-expiry", `${explorer}/tx/${values.expiry}`, ""]);
+    for (const [name, link, tab] of pages) {
+      if (!link?.startsWith("http")) continue;
+      await page.goto(`${link}${tab}`);
+      await page.waitForLoadState("networkidle").catch(() => null);
+      await page.getByText(tab ? /topics/i : /success/i).first().waitFor({ timeout: 60_000 });
+      await page.waitForTimeout(2_000);
+      await shoot(name);
+      result.links[name] = `${link}${tab}`;
+    }
   }
   result.ok = errors.length === 0;
 } catch (err) {

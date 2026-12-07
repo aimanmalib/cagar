@@ -11,6 +11,10 @@ capture, release and expire there.
 
 ### Changed
 
+- Demo film v2 (115 s, ADR 0050): block explorer pages of the hold, the `Captured` log and the revoke, two itemized
+  lines in one capture, the keeper's `releaseExpired`, the agent mandate revoked through the relayer and then refused
+  with `MandateRevoked`, and the `verify-explorer.sh --check` result. `tools/video-shots.mjs` gains the `explorer`
+  step and the revoke run.
 - The demo film's end card now carries the music credit only (`label_kredit` in `demo/video/filem.json`).
 - Home page on phones: the lede and "Place a demo deposit" now sit on the first screen, before the device frames
   (main button bottom 984 → 523 px on an iPhone 13). The Demo section (video and the Docker command) moves to straight

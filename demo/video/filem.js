@@ -87,7 +87,12 @@
           e.style.opacity = Math.min(eo(pr(t, r.a, r.a + 0.35)), 1 - pr(t, r.b - 0.3, r.b));
           Object.assign(e.style, { left: px(r.x - 10), top: px(r.y - 8), width: px(r.w + 20), height: px(r.h + 16), borderWidth: px(4 / (BASE * z)) });
         });
-        if (shots[on].url !== shown) { shown = shots[on].url; url.innerHTML = `${LOCK}https://<b>${esc(X.hos)}</b>${esc(shown)}`; }
+        if (shots[on].url !== shown) {
+          shown = shots[on].url;
+          // An absolute URL is another site (the block explorer); a path is on the Cagar site.
+          const m = /^https:\/\/([^/]+)(.*)$/.exec(shown);
+          url.innerHTML = m ? `${LOCK}https://<b>${esc(m[1])}</b>${esc(m[2])}` : `${LOCK}https://<b>${esc(X.hos)}</b>${esc(shown)}`;
+        }
       },
     };
   }
@@ -98,23 +103,38 @@
   const hook = column(S("hook"), H.hook.k, [[0, H.hook.h]]);
   const home = column(S("home"), H.home.k, [[0, H.home.h]]);
   const pHome = browser(S("home"), [{ f: "home", url: "/", from: 0 }],
-    [[B.home[0] + 1.2, 640, 389, 1], [T.hotel, 640, 389, 1], [T.hotel + 1.6, 950, 310, 2]]);
-  const guest = column(S("guest"), H.guest.k, [[0, H.guest.h], [T.relayer, H.guest.h2]]);
-  const pGuest = browser(S("guest"), [{ f: "stay", url: "/stay/seri-pantai", from: 0 }, { f: "stay-done", url: "/stay/seri-pantai", from: T.signs }],
-    [[B.guest[0], 760, 470, 1.35], [T.signs, 760, 470, 1.35], [T.relayer, 924, 740, 1.75]],
-    [ring(box("stay", "pay"), B.guest[0] + 0.6, T.signs), { x: 672, y: 745, w: 520, h: 95, a: T.relayer + 0.6, b: B.guest[1] }]);
-  const host = column(S("host"), H.host.k, [[0, H.host.h], [T.releases, H.host.h2]]);
-  const pHost = browser(S("host"), [{ f: "host-pick", url: "/host", from: 0 }, { f: "host-captured", url: "/host", from: T.zero }],
-    [[B.host[0], 640, 520, 1.15], [T.line - 0.6, 640, 520, 1.15], [T.line + 0.6, 330, 860, 1.85], [T.zero, 330, 860, 1.85], [T.zero + 0.8, 440, 600, 2]],
-    [{ x: 120, y: 770, w: 285, h: 40, a: T.late, b: T.zero }, { x: 84, y: 573, w: 690, h: 71, a: T.zero + 0.9, b: B.host[1] }]);
-  const receipt = column(S("receipt"), H.receipt.k, [[0, H.receipt.h]], [T.nothing, H.receipt.note]);
+    [[B.home[0] + 1.2, 640, 420, 1], [T.hotel, 640, 420, 1], [T.hotel + 1.6, 940, 630, 1.8]]);
+  const EX = H.ex;
+  const guest = column(S("guest"), H.guest.k, [[0, H.guest.h], [T.relayer, H.guest.h2], [T.explorer, H.guest.h3]]);
+  const pGuest = browser(S("guest"),
+    [{ f: "stay", url: "/stay/seri-pantai", from: 0 }, { f: "stay-done", url: "/stay/seri-pantai", from: T.signs }, { f: "ex-hold", url: EX.hold, from: T.explorer }],
+    [[B.guest[0], 760, 470, 1.35], [T.signs, 760, 470, 1.35], [T.relayer - 0.2, 924, 775, 1.6], [T.explorer, 924, 775, 1.6], [T.explorer + 0.05, 450, 640, 1.5]],
+    [ring(box("stay", "pay"), B.guest[0] + 0.6, T.signs), ring(box("stay-done", "timeline"), T.relayer + 0.4, T.explorer),
+      { x: 266, y: 494, w: 86, h: 30, a: T.explorer + 0.7, b: T.moved }, { x: 266, y: 750, w: 425, h: 32, a: T.moved, b: B.guest[1] }]);
+  const host = column(S("host"), H.host.k, [[0, H.host.h], [T.captured, H.host.h2], [T.releases, H.host.h3]]);
+  const pHost = browser(S("host"),
+    [{ f: "host-pick", url: "/host", from: 0 }, { f: "host-captured", url: "/host", from: T.cleaning + 1.4 }, { f: "ex-capture", url: EX.capture, from: T.captured }],
+    [[B.host[0], 640, 640, 1.15], [T.line - 0.6, 640, 640, 1.15], [T.line + 0.4, 300, 860, 1.75], [T.cleaning + 1.4, 300, 860, 1.75], [T.cleaning + 2, 640, 700, 1.3], [T.captured, 640, 700, 1.3], [T.captured + 0.05, 640, 560, 1.05]],
+    [{ x: 118, y: 778, w: 290, h: 30, a: T.late, b: T.cleaning + 1.4 }, { x: 118, y: 822, w: 290, h: 30, a: T.cleaning, b: T.cleaning + 1.4 },
+      ring(box("host-captured", "notice"), T.cleaning + 1.8, T.captured), { x: 256, y: 619, w: 990, h: 77, a: T.captured + 0.6, b: B.host[1] }]);
+  const receipt = column(S("receipt"), H.receipt.k, [[0, H.receipt.h]]);
   const pRec = browser(S("receipt"), [{ f: "receipt", url: H.receipt.url, from: 0 }],
-    [[B.receipt[0], 640, 420, 1.1], [T.checks - 0.8, 640, 420, 1.1], [T.checks + 0.4, 924, 520, 1.85], [T.nothing, 924, 520, 1.85], [T.nothing + 1, 924, 640, 1.85]],
-    [ring(box("receipt", "lines"), T.browser, T.nothing + 0.6), ring(box("receipt", "released"), T.nothing + 1.2, B.receipt[1])]);
-  const agent = column(S("agent"), H.agent.k, [[0, H.agent.h], [T.refuses, H.agent.h2], [T.cannot, H.agent.h3]]);
-  const pAg = browser(S("agent"), [{ f: "agent", url: "/agent", from: 0 }],
-    [[B.agent[0], 330, 700, 1.7], [T.compromised - 0.9, 330, 700, 1.7], [T.compromised, 330, 1440, 1.7], [T.tries + 0.4, 330, 1440, 1.7], [T.tries + 1.6, 900, 1040, 1.7], [T.cannot, 900, 1110, 1.7]],
-    [{ x: 104, y: 1380, w: 450, h: 140, a: T.compromised + 0.3, b: T.tries + 0.6 }, ring(box("agent", "blocked"), T.refuses, B.agent[1])]);
+    [[B.receipt[0], 640, 420, 1.1], [T.checks - 0.6, 640, 420, 1.1], [T.checks + 0.6, 924, 600, 1.9]],
+    [ring(box("receipt", "lines"), T.browser, T.match + 0.4), { x: 690, y: 645, w: 482, h: 42, a: T.match + 0.4, b: B.receipt[1] }]);
+  const expiry = column(S("expiry"), H.expiry.k, [[0, H.expiry.h]], [T.whole, H.expiry.note]);
+  const pExp = browser(S("expiry"), [{ f: "ex-expiry", url: H.expiry.url, from: 0 }],
+    [[B.expiry[0], 640, 520, 1.1], [T.keeper, 640, 520, 1.1], [T.relexp, 450, 640, 1.5]],
+    [{ x: 360, y: 494, w: 112, h: 30, a: T.relexp + 0.3, b: T.whole }, { x: 266, y: 750, w: 425, h: 32, a: T.whole, b: B.expiry[1] }]);
+  const agent = column(S("agent"), H.agent.k, [[0, H.agent.h], [T.refuses, H.agent.h2], [T.revokes, H.agent.h3], [T.cannot, H.agent.h4]]);
+  const pAg = browser(S("agent"),
+    [{ f: "agent-mandate", url: "/agent", from: 0 }, { f: "agent", url: "/agent", from: T.assume - 0.4 }, { f: "agent-revoked", url: "/agent", from: T.revokes },
+      { f: "ex-revoke", url: EX.revoke, from: T.relayer2 - 0.2 }, { f: "agent-inside", url: "/agent", from: T.inside - 0.6 }],
+    [[B.agent[0], 330, 700, 1.6], [T.assume - 0.4, 330, 700, 1.6], [T.compromised, 330, 1440, 1.7], [T.tries + 0.4, 330, 1440, 1.7], [T.tries + 1.6, 900, 1060, 1.7],
+      [T.revokes, 900, 1060, 1.7], [T.revokes + 0.05, 330, 750, 1.45], [T.relayer2 - 0.2, 330, 750, 1.45], [T.relayer2 - 0.15, 450, 640, 1.5],
+      [T.inside - 0.6, 450, 640, 1.5], [T.inside - 0.55, 900, 1100, 1.7]],
+    [ring(box("agent-mandate", "mandate"), T.mandate, T.assume - 0.4), { x: 104, y: 1380, w: 450, h: 140, a: T.compromised + 0.3, b: T.tries + 0.6 },
+      ring(box("agent", "blocked"), T.refuses, T.revokes), ring(box("agent-revoked", "status"), T.revokes + 0.4, T.relayer2 - 0.2),
+      { x: 360, y: 494, w: 112, h: 30, a: T.relayer2 + 0.2, b: T.inside - 0.6 }, ring(box("agent-inside", "blocked"), T.inside, B.agent[1])]);
   const proof = column(S("proof"), H.proof.k, [[0, H.proof.h]]);
   const nums = [...S("proof").querySelectorAll(".bukti .k")], tx = S("proof").querySelector(".tx"), src = S("proof").querySelector(".sumber");
   const ak = ["ak-logo", "ak-h", "ak-u", "ak-s"].map((id) => document.getElementById(id));
@@ -138,10 +158,11 @@
     scene(t, "guest", guest, pGuest);
     scene(t, "host", host, pHost);
     scene(t, "receipt", receipt, pRec);
+    scene(t, "expiry", expiry, pExp);
     scene(t, "agent", agent, pAg);
     scene(t, "proof", proof);
-    nums.forEach((n, i) => { const at = [T.six, T.six + 0.5, T.zero2][i], k = eo(pr(t, at, at + 0.5)); n.style.opacity = k; n.style.transform = `translateY(${(1 - k) * 40}px)`; });
-    const kt = eo(pr(t, T.zero2 + 1.2, T.zero2 + 1.8)); tx.style.opacity = kt; src.style.opacity = kt;
+    nums.forEach((n, i) => { const at = [T.six, T.zero2, T.tests][i], k = eo(pr(t, at, at + 0.5)); n.style.opacity = k; n.style.transform = `translateY(${(1 - k) * 40}px)`; });
+    const kt = eo(pr(t, T.match3 - 0.6, T.match3)); tx.style.opacity = kt; src.style.opacity = kt;
     // end card
     const ka = eo(pr(t, B.akhir[0], B.akhir[0] + 0.6)); S("akhir").style.opacity = ka;
     S("proof").style.visibility = ka >= 1 ? "hidden" : "visible";
