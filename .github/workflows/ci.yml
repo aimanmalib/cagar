@@ -1,0 +1,61 @@
+# Public CI: the checks anyone can rerun from a clean clone, with no secrets and no network beyond package
+# downloads. Contracts (build, Shanghai opcode check, unit and property tests without the Aevum fork), TypeScript
+# types across the workspace, and the unit tests. The full gate (fork tests, coverage, gas snapshot, end-to-end
+# cycles, browser suite, secret scan) stays in scripts/gerbang-ujian.sh.
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      FOUNDRY_DISABLE_NIGHTLY_WARNING: "1"
+      NO_COLOR: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          submodules: recursive
+          persist-credentials: false
+
+      # The same Foundry release as the Dockerfile and scripts/gerbang-ujian.sh.
+      - uses: foundry-rs/foundry-toolchain@dba66c27052e63476d886f22216e119ba7e615bf # v1.9.2
+        with:
+          version: v1.8.7
+          cache: false
+
+      # pnpm version from "packageManager" in package.json, Node version from .nvmrc.
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Contracts build and Shanghai check
+        run: make build
+
+      - name: Contract tests (no fork)
+        working-directory: contracts
+        run: forge test --no-match-path 'test/fork/**'
+
+      - name: Typecheck
+        run: |
+          pnpm -r typecheck
+          pnpm exec tsc -p e2e/tsconfig.json
+
+      - name: Unit tests
+        run: pnpm exec vitest run --reporter=dot

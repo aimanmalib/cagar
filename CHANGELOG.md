@@ -9,6 +9,13 @@ capture, release and expire there.
 
 ## [Unreleased]
 
+### Added
+
+- Public CI (`.github/workflows/ci.yml`) on every push and pull request to `main`: contract build with the Shanghai
+  opcode check, `forge test` without the Aevum fork suite, TypeScript types across the workspace and the vitest unit
+  tests. Actions are pinned by commit, Foundry is the same release as the full gate, and the workflow uses no
+  secrets. The CI badge sits in the README badge row.
+
 ### Changed
 
 - Demo film v2 (115 s, ADR 0050): block explorer pages of the hold, the `Captured` log and the revoke, two itemized
