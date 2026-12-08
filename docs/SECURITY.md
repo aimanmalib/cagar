@@ -153,6 +153,9 @@ three demo merchants, so a visitor needs no wallet (PRD D7). Anyone can therefor
 - The contracts cannot be upgraded. A defect is fixed by deploying new contracts, updating `config/cagar.json` and
   recording it in [CHANGELOG.md](../CHANGELOG.md); money in old holds still releases through the old vault.
 - Front-running a payer's EIP-3009 signature only submits the same hold earlier; it cannot change it.
+- Someone else can open a hold of their own under the same `(merchant, merchantRef)` first; the payer's signed hold
+  then reverts `HoldExists` and must be signed again with a new reference. No payer money moves
+  ([review](SECURITY-REVIEW.md#manual-checklist)).
 - Fairness of a charge is off-chain (receipt + price list). Disputes and chargebacks are not part of Cagar.
 - The indexer and the web app are read-only views. If they are down, holds still capture, release and expire on-chain.
 

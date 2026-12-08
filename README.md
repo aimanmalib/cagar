@@ -84,7 +84,7 @@ Four lifecycles, every transaction on the explorer ([all hashes and gas](docs/TE
 | Innovation and originality (20) | Hold mandates: an agent may place deposits within the owner's limits but cannot capture or move money. Merchants answer HTTP 402 with a signed hold quote. [Spending budget vs hold mandate](#spending-budget-vs-hold-mandate) sets the two side by side; [prior art](#prior-art) says what is borrowed |
 | Technical quality and platform integration (15) | [Where Cagar uses Aevum](#where-cagar-uses-aevum), line by line; [tests and results](#tests-and-results); a relayer that simulates first, keys each request so a repeat sends nothing, and retries a failed send with backoff after reading the nonce again ([ADR 0008](docs/decisions/0008-gasless-relayer.md)) |
 | Real-world utility and market potential (15) | [The problem, with sources](#the-problem-with-sources) and [who pays, and the path to mainnet](#who-pays-and-the-path-to-mainnet) |
-| Safety, trust and controls (15) | Per-hold and open-exposure caps, longest hold, end date and up to 8 merchants per mandate; one-call revocation; itemized receipts checked against the chain; the [injection drill](#tests-and-results) with the tool guard off; the [threat model](docs/SECURITY.md) |
+| Safety, trust and controls (15) | Per-hold and open-exposure caps, longest hold, end date and up to 8 merchants per mandate; one-call revocation; itemized receipts checked against the chain; the [injection drill](#tests-and-results) with the tool guard off; the [threat model](docs/SECURITY.md); [static analysis and manual review](docs/SECURITY-REVIEW.md) |
 
 ## Features
 
@@ -423,6 +423,8 @@ the browser suite and a secret scan.
 - A merchant listed in a mandate can capture an agent's hold up to its amount. The mandate limits how much is exposed
   at once, not what a dishonest merchant does with its own holds ([threat model](docs/SECURITY.md)).
 - Relayer rate-limit windows are kept in memory and reset on restart; the contract still refuses duplicate holds.
+  Anyone can use up a hold reference first, and the guest then signs again with a new one
+  ([review](docs/SECURITY-REVIEW.md#manual-checklist)).
 - No ERC-4337 smart accounts, paymaster or ERC-8004, although an EntryPoint and a bundler answer on Aevum testnet
   ([measured](#building-on-aevum-what-we-measured)); the relayer is a plain server that pays gas for six calls.
 - Signatures are secp256k1 only. Hybrid post-quantum signatures wait for QDay's planned precompile.
@@ -436,7 +438,8 @@ the browser suite and a secret scan.
 ## Security
 
 What a compromised agent, a malicious merchant or a stolen operator key can and cannot do is in
-[docs/SECURITY.md](docs/SECURITY.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
+[docs/SECURITY.md](docs/SECURITY.md); every Slither finding and a manual checklist, with a decision for each, are in
+[docs/SECURITY-REVIEW.md](docs/SECURITY-REVIEW.md). Report vulnerabilities privately as described in [SECURITY.md](SECURITY.md).
 Contract redeployments are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Documentation
@@ -446,6 +449,7 @@ Contract redeployments are listed in [CHANGELOG.md](CHANGELOG.md).
 | [Architecture](docs/ARCHITECTURE.md) | Parts, the guest and agent flows as diagrams, Aevum specifics, where state lives |
 | [HTTP API](docs/API.md) | Every HTTP route: relayer, 402 booking, host board, agent console, reads |
 | [Threat model](docs/SECURITY.md) | Threat model and known limits |
+| [Security review](docs/SECURITY-REVIEW.md) | Slither results and a manual checklist, with a decision for each finding |
 | [Test results](docs/TEST-RESULTS.md) | Every measurement and how to repeat it |
 | [Decision records](docs/decisions/) | One record per design decision, each with a way back |
 | [Slides](deck/index.html) | The judging deck, ten slides; open the file in a browser and use the arrow keys, or read the [PDF](docs/deck.pdf) |

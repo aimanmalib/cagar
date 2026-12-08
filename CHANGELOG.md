@@ -13,6 +13,9 @@ capture, release and expire there.
 
 - README "Judges in 2 minutes" step 4: one `curl` to the live merchant API that answers HTTP 402 with a signed hold
   quote, and a "Roadmap" section (audit, multisig registry owner, mainnet, a second token).
+- docs/SECURITY-REVIEW.md: Slither 0.11.6 results (0 high, 4 medium, 13 low, 4 informational) with a decision for
+  each, and a manual checklist. One real limit, a hold reference that someone else uses first, is added to the README
+  "Limitations" and docs/SECURITY.md. No contract changed.
 - docs/SECURITY.md "Privacy" (what the chain, the browser and the server each keep) and "Key storage".
 - "Measured on Aevum testnet" on the home page, after the three steps: with the agent key stolen, the drill's six
   attacks take 15.00 tUSD8 from a spending-budget wallet and 0 from a hold mandate, and 6 of 6 drill attacks are
