@@ -807,3 +807,16 @@ per IP replayed the 4th. Token use of the four, as returned by the Messages API:
 and 7,311 / 411 (input / output). The low-balance sentence `demo_guest_low` was checked on a local fork of Aevum by
 `e2e/guest-low.spec.ts` (guest balance one base unit under a hold) on Chromium 1440 and WebKit iPhone 13, English and
 Malay.
+
+## Demo film on the live home page (2026-12-08)
+
+Commit `7a35110` sets `web.videoUrl` to `https://youtu.be/s7piRgq1DH8` (film v2, 115 s), deployed as image tag
+`7a35110-202612081118`. Checked on https://cagar.sasateguh.com/ after the deploy:
+
+| Check | Result |
+|---|---|
+| `curl -s https://cagar.sasateguh.com/` contains `s7piRgq1DH8` / the 79 s film id `iTqMEna2YrE` | 2 matches / 0 |
+| YouTube oEmbed for `https://youtu.be/s7piRgq1DH8` (no sign-in) | HTTP 200 |
+| Demo section player `src`, WebKit iPhone 13 and Chromium 1440 (Playwright 1.65.1) | `https://www.youtube-nocookie.com/embed/s7piRgq1DH8?rel=0` in both |
+| Player title and channel shown in the frame | "Cagar — hold, charge, release (demo)", Sasa Teguh, in both |
+| Page `scrollWidth` / `clientWidth` with the player loaded | 390 / 390 (iPhone 13), 1440 / 1440 (Chromium) |
