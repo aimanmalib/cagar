@@ -143,7 +143,7 @@ slide 9 take their counts from this table; the contract test counts after 2026-1
 | Coverage (`forge coverage`, quick profile) | lines: `HoldVault` 97.83 %, `MandateBook` 100 %, `MerchantRegistry` 100 % |
 | Fork tests on the real tUSD8 | 7 passed, 0 failed |
 | Explorer verification inputs (`verify-explorer.sh --check`) | 3 of 3 runtime bytecodes match Aevum |
-| Unit and integration (`vitest run`) | 390 passed, 0 failed in 61 files (2026-12-08, Depot gate run `n989wb7mrb` on commit `63e773e`, which adds the agent code-span tests) |
+| Unit and integration (`vitest run`) | 399 passed, 0 failed in 62 files (2026-12-08, Depot gate run `rbb3vctqpc` on commit `3c13d57`, which adds the demo guest retry-time tests, ADR 0054) |
 | Browser suite (Playwright) | 146 runs passed, 0 failed, 0 flaky, 0 skipped (Depot gate run `dld0h0tv58`, commit `5cd3cbd`): Chromium 1440 and WebKit iPhone 13 run every spec, Chromium 320 runs the screen and outage specs |
 
 ## Aevum gas price and cost per deposit (measured, 2026-12-07)
@@ -900,4 +900,19 @@ Commits `06ad81a` and `4c81586` (ADR 0053), deployed as image tag `4c81586-20261
 | Section order, WebKit iPhone 13, WebKit 320 px and Chromium 1440, light and dark | the problem, then "Try it yourself" |
 | Page `scrollWidth` / `clientWidth` | 390 / 390 (iPhone 13), 320 / 320, 1440 / 1440, in light and dark, both badge states |
 | Step pictures | `loading="eager"`; all three loaded (`naturalWidth` > 0) in the browser suite |
+
+## Demo guest retry time on the live site (ADR 0054, 2026-12-08)
+
+Live tag `3c13d57-202612082235`. Playwright WebKit, `iPhone 13` device, `/stay/seri-pantai`, two "Use demo guest" holds
+in a row from one network while the demo guest held 2.15 tUSD8.
+
+| Check | Result |
+|---|---|
+| After hold 1 (guest 1.15 tUSD8) | "Place another hold" shown |
+| After hold 2 (guest 0.15 tUSD8) | "Place another hold" not shown; in its place "All demo deposits are in use. The next one is free at 22:50 (in 11 min), or use your own wallet." |
+| `GET /api/relay/status` `demo` | `{ "ready": false, "retryAt": "2026-12-08T22:50:42.000Z", "retrySeconds": 641 }`: hold 1's expiry (22:49:42) plus one keeper round (60 s) |
+| Page `scrollWidth > clientWidth` | false after each hold |
+| `scripts/balances.ts --network aevum` with the new thresholds | guest 2.15 below 3 tUSD8, owner 2.85 below 4.5 tUSD8, both reported low; `deploy/monitor.sh` recorded both once |
+| Sabotage: `retryAt` replaced by now + 3 h | 4 of the new tests fail (3 in `demo-free.test.ts`, 1 in `relayer.test.ts`) |
+| Sabotage: the old locale sentences | the new `relay-errors.test.ts` case fails |
 
