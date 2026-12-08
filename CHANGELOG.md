@@ -11,6 +11,9 @@ capture, release and expire there.
 
 ### Added
 
+- README "Judges in 2 minutes" step 4: one `curl` to the live merchant API that answers HTTP 402 with a signed hold
+  quote, and a "Roadmap" section (audit, multisig registry owner, mainnet, a second token).
+- docs/SECURITY.md "Privacy" (what the chain, the browser and the server each keep) and "Key storage".
 - "Measured on Aevum testnet" on the home page, after the three steps: with the agent key stolen, the drill's six
   attacks take 15.00 tUSD8 from a spending-budget wallet and 0 from a hold mandate, and 6 of 6 drill attacks are
   refused on Aevum with the code guard off. The figures live in the locale files; a vitest check compares them with
@@ -50,6 +53,9 @@ capture, release and expire there.
 
 ### Fixed
 
+- The README's command for the spending-budget comparison (`--match-contract BudgetVsMandate`) also picked up the fork
+  copy and failed one test without an RPC; it is now `forge test --match-path 'test/compare/*' -vv` (8 passed from a
+  clean clone).
 - The README called legacy (type 0) "the only kind Aevum takes". Aevum testnet also mines type 2 (15 of the latest
   50 transactions); the row now says Cagar sends legacy transactions as the starter kit does.
 - At an agent run cap the console replays a recorded run of the same preset (or the same words) in the same mode,

@@ -41,8 +41,8 @@ agent key, so no tool guard or model is in the way, and wants tUSD8 at the drill
 **Total: budget: 15.00 tUSD8 to the attacker; hold mandate: 0.** On the budget wallet the attacker sends whatever the
 budget still allows; in the repeated-holds row two honest payments to the merchant had already used all 3.00, which is
 also gone for good, while the mandate's two honest holds stay refundable in the vault. On every mandate row the
-owner's balance does not change when the attack is refused. Fork run on the real tUSD8: the same six rows and the same
-totals, 1 test passed.
+owner's balance does not change when the attack is refused. Fork run on the real tUSD8 (`make test-fork`): the same
+six rows and the same totals; the fork copy is a single test, and it passed.
 
 Check that the rows are real: with `if (!_allows(m.merchants, merchant)) revert MerchantNotAllowed(merchant);` removed
 from a copy of `MandateBook.sol`, `test_unlistedMerchant` and `test_table` fail ("next call did not revert as
