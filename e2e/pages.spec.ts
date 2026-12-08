@@ -69,9 +69,10 @@ const homeReady = async (page: Page, d: Dict) => {
   await expect(measured.getByRole("link", { name: d.home.measured.link })).toHaveAttribute("href", /\/docs\/TEST-RESULTS\.md#/);
   await expect(page.locator("main h2")).toHaveCount(8);
   await page.evaluate(() => window.scrollTo(0, 0));
-  // ADR 0049: the demo section comes straight after the hero; on a phone the lede and the main button are on the first
-  // screen, before the device frames; a nav that scrolls marks its hidden end and shows the chevron.
-  await expect(page.locator("main > section").nth(1)).toHaveClass(/\bdemo\b/);
+  // ADR 0053 (over ADR 0049): the problem comes straight after the hero, then the demo; on a phone the lede and the main
+  // button are on the first screen, before the device frames; a nav that scrolls marks its hidden end and shows the chevron.
+  await expect(page.locator("main > section").nth(1)).toHaveClass(/\bproblem\b/);
+  await expect(page.locator("main > section").nth(2)).toHaveClass(/\bdemo\b/);
   const viewport = page.viewportSize()!;
   if (viewport.width <= 430) {
     const box = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);

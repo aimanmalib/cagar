@@ -2,6 +2,8 @@
 
 Date: 2026-12-08 · Status: accepted
 
+Supersedes: ADR 0049, only where it puts the demo section straight after the hero.
+
 ## Context
 
 The three contracts are not yet source-verified on the Aevum explorer: verification follows once the repository is
