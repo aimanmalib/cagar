@@ -58,6 +58,7 @@
 .log { border-left: 3px solid var(--line-strong); padding: 6px 0 6px 14px; display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
 .log-task { border-left-color: var(--ink); }
 .log-text { color: var(--ink-2); }
+.log-text code { font-size: 0.875em; color: var(--ink); }
 .log-tool_call { border-left-color: var(--held); }
 .log-ok { border-left-color: var(--returned); }
 .log-no { border-left-color: var(--charged-fill); }
