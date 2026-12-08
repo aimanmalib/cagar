@@ -116,8 +116,8 @@ slide 9 take their counts from this table; the contract test counts after 2026-1
 | Coverage (`forge coverage`, quick profile) | lines: `HoldVault` 97.83 %, `MandateBook` 100 %, `MerchantRegistry` 100 % |
 | Fork tests on the real tUSD8 | 7 passed, 0 failed |
 | Explorer verification inputs (`verify-explorer.sh --check`) | 3 of 3 runtime bytecodes match Aevum |
-| Unit and integration (`vitest run`) | 380 passed, 0 failed in 59 files (2026-12-08, after ADR 0052) |
-| Browser suite (Playwright) | 144 runs passed, 0 failed, 0 flaky, 0 skipped: Chromium 1440 and WebKit iPhone 13 run every spec, Chromium 320 runs the screen and outage specs |
+| Unit and integration (`vitest run`) | 380 passed, 0 failed in 59 files (2026-12-08, Depot gate run `dld0h0tv58`, commit `5cd3cbd`) |
+| Browser suite (Playwright) | 146 runs passed, 0 failed, 0 flaky, 0 skipped (Depot gate run `dld0h0tv58`, commit `5cd3cbd`): Chromium 1440 and WebKit iPhone 13 run every spec, Chromium 320 runs the screen and outage specs |
 
 ## Aevum gas price and cost per deposit (measured, 2026-12-07)
 
@@ -798,3 +798,12 @@ only; gas on Aevum with the real tUSD8 is measured separately.
 | `MandateBook.permitAndRegister` | 252,661 |
 | `MandateBook.revoke` | 24,275 |
 | `MandateBook.revokeWithSig` | 26,038 |
+
+## Agent caps and replay on the live site (ADR 0052)
+
+2026-12-08, after deploying `5cd3cbd`: four `POST /api/agent/run` calls in a row from one IP (preset `outside`, guard
+on, an existing demo mandate) all came back as new runs (`replay: false`, outcome `blocked`), where the old cap of 3
+per IP replayed the 4th. Token use of the four, as returned by the Messages API: 7,311 / 406, 7,307 / 420, 7,311 / 414
+and 7,311 / 411 (input / output). The low-balance sentence `demo_guest_low` was checked on a local fork of Aevum by
+`e2e/guest-low.spec.ts` (guest balance one base unit under a hold) on Chromium 1440 and WebKit iPhone 13, English and
+Malay.

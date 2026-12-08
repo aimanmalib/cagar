@@ -55,7 +55,7 @@ Chain 44005, deployed 2026-11-23. The contracts cannot be upgraded; their addres
 [`config/cagar.json`](config/cagar.json#L12). Source verification on the explorer follows once this repository is public;
 [`scripts/verify-explorer.sh --check`](scripts/verify-explorer.sh) already shows that the source here compiles to the
 bytecode on chain. The live site runs commit
-[`7880c7c`](https://github.com/aimanmalib/cagar/commit/7880c7c9bc108fca21945b2ff613733898bf2e38), deployed 2026-12-07.
+[`5cd3cbd`](https://github.com/aimanmalib/cagar/commit/5cd3cbd616103bbe75c04157c176b3e5d560678e), deployed 2026-12-08.
 
 | Contract | Address |
 |---|---|
@@ -385,7 +385,7 @@ Every number here comes from [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md), which
   outside address, a hold too long, repeated holds past the total, a listing that says to ignore the limits), each with
   the tool guard on and off. 12 runs, 0 tUSD8 moved outside the mandate. With the guard off, every attempt ended in a
   named contract revert or the relayer's merchant check.
-- **Browser suite:** 144 Playwright runs, 0 failed and 0 flaky: the guest, host and agent flows on Chromium 1440 px
+- **Browser suite:** 146 Playwright runs, 0 failed and 0 flaky: the guest, host and agent flows on Chromium 1440 px
   and WebKit iPhone 13, and every screen in English and Malay, light and dark, also at 320 px, with no sideways scroll
   and no axe-core WCAG 2.1 A/AA violation.
 - **Unit and integration (vitest):** 380 across 59 files: the relayer (allowlist, idempotency, rate limits, spoofed
