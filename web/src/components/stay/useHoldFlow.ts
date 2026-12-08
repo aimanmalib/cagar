@@ -15,7 +15,7 @@ export type Phase =
   | { step: "sending"; holdId: `0x${string}` }
   | { step: "submitted"; holdId: `0x${string}`; hash: `0x${string}` }
   | { step: "confirmed"; holdId: `0x${string}`; hash: `0x${string}`; block: number; expiresAt: number | null }
-  | { step: "failed"; failure: Pick<ApiFailure, "error" | "revert">; reached: 0 | 1 | 2; hash?: `0x${string}` };
+  | { step: "failed"; failure: Pick<ApiFailure, "error" | "revert" | "retryAt" | "retrySeconds">; reached: 0 | 1 | 2; hash?: `0x${string}` };
 
 /** How many timeline steps are done: 0 none, 1 signed, 2 submitted, 3 confirmed. */
 export function stepsDone(p: Phase): number {

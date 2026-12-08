@@ -1,4 +1,5 @@
-import type { ApiFailure } from "./api";
+import type { ApiFailure, RelayStatus } from "./api";
+import { clockTime } from "./format";
 import type { MessageKey, Vars } from "./i18n";
 
 type T = (key: MessageKey, vars?: Vars) => string;
@@ -16,7 +17,8 @@ const REVERTS = [
  * One plain sentence for a refusal from the API or the wallet, in the page's language (PRD D12: plain language
  * plus the contract error name). The server's own English message is never shown, so Malay pages stay Malay.
  */
-export function failureText(t: T, f: Pick<ApiFailure, "error" | "revert">): string {
+export function failureText(t: T, f: Pick<ApiFailure, "error" | "revert" | "retryAt" | "retrySeconds">, lang = "en"): string {
+  if (f.error === "demo_guest_low") return demoBusyText(t, f, lang);
   if (f.revert) {
     const known = (REVERTS as readonly string[]).includes(f.revert);
     const plain = known ? t(`errors.revert.${f.revert as (typeof REVERTS)[number]}`) : t("errors.revert.other");
@@ -24,6 +26,22 @@ export function failureText(t: T, f: Pick<ApiFailure, "error" | "revert">): stri
   }
   if ((CODES as readonly string[]).includes(f.error)) return t(`errors.code.${f.error as (typeof CODES)[number]}`);
   return t("errors.code.generic");
+}
+
+/**
+ * The demo guest cannot cover a hold (ADR 0054): name the real time the next one is free, from the server's
+ * `retryAt`, or say it is being refilled when no open hold brings it back. Never a guessed "few hours".
+ */
+export function demoBusyText(t: T, f: Pick<ApiFailure, "retryAt" | "retrySeconds">, lang: string): string {
+  const at = f.retryAt ? Date.parse(f.retryAt) : NaN;
+  if (Number.isNaN(at)) return t("errors.code.demo_guest_refill");
+  const minutes = Math.max(1, Math.ceil((f.retrySeconds ?? 0) / 60));
+  return t("errors.code.demo_guest_low", { time: clockTime(Math.floor(at / 1000), lang), minutes: String(minutes) });
+}
+
+/** "Place another hold" is offered only when the server says the demo guest can cover one (unknown = offered). */
+export function offerAnother(status: RelayStatus["demo"] | undefined): boolean {
+  return status?.ready !== false;
 }
 
 /**

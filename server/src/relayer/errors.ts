@@ -7,6 +7,8 @@ export class RelayError extends Error {
     readonly code: string,
     message: string,
     readonly revert?: string,
+    /** Extra fields for the response body (e.g. `retryAt` on `demo_guest_low`). */
+    readonly details?: Record<string, unknown>,
   ) {
     super(message);
     this.name = "RelayError";

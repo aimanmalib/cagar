@@ -47,6 +47,8 @@ capture, release and expire there.
 
 ### Changed
 
+- `balanceWatch.guestTokenBelow` 1.00 → 3.00 and `ownerTokenBelow` 1.50 → 4.50: the monitor warns while three holds
+  are still possible (ADR 0054).
 - Demo film v2.1: the explorer log scene starts below the explorer's "contract must be verified" banner, the agent
   screens were taken again on the live site after the code-span fix, and the proof card says 134 contract tests.
 
@@ -68,6 +70,9 @@ capture, release and expire there.
 
 ### Fixed
 
+- "Use demo guest" with an empty demo wallet names the real time the next hold is free (from the guest's open holds,
+  plus one keeper round) or says the wallet is being refilled, instead of "try again in a few hours". The checkout no
+  longer offers "Place another hold" when the wallet cannot cover one (ADR 0054).
 - Agent console: a code span the model writes (`` `MandateRevoked` ``) is shown in the mono face, not as raw backticks;
   a lone backtick is dropped, as for `**` bold.
 

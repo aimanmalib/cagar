@@ -2,7 +2,9 @@ import type { Address, LocalAccount } from "viem";
 import type { CagarConfig, Deployment } from "../../../scripts/lib/config";
 import { HoldStatus } from "@cagar/sdk";
 import type { RelayChain } from "./chain";
+import type { OpenHold } from "../indexer/store";
 import { signDemoAuthorize } from "./demo";
+import { nextDemoFree } from "./demo-free";
 import { RelayError, bad, isOutOfGas, revertName } from "./errors";
 import { IdempotencyStore } from "./idempotency";
 import { createIpResolver } from "./ip";
@@ -25,6 +27,8 @@ export interface RelayerOptions {
   chain: RelayChain;
   /** Signs "Use demo guest" holds. Absent = demo mode off. */
   demoGuest?: LocalAccount;
+  /** Open holds from the indexer, to say when the demo guest is free again (ADR 0054). Absent = no time given. */
+  openHolds?: () => readonly OpenHold[];
   now?: Clock;
   sleep?: Sleep;
   log?: (line: string) => void;
@@ -78,8 +82,13 @@ export function createRelayer(o: RelayerOptions) {
     const amount = toBaseUnits(hold.amount, decimals);
     // Checked before the per-IP count is taken: an empty demo wallet must not use up the visitor's demo holds, and
     // the token's own revert would reach the page as a raw error name (ADR 0052).
-    if ((await o.chain.tokenBalance(o.deployment.tusd8, o.demoGuest.address)) < amount) {
-      throw new RelayError(503, "demo_guest_low", "The demo guest wallet is low on tUSD8. Try again later or use your own wallet.");
+    const status = await demoStatus();
+    if (status && !status.ready) {
+      const when = status.retryAt ? `The next one is free at ${status.retryAt}.` : "It is being refilled.";
+      throw new RelayError(503, "demo_guest_low", `All demo deposits are in use. ${when} Or use your own wallet.`, undefined, {
+        retryAt: status.retryAt,
+        retrySeconds: status.retrySeconds,
+      });
     }
     if (!demoPerIp.take(ip)) {
       throw new RelayError(429, "rate_limited", "This network used today's demo holds. Try again tomorrow or use your own wallet.");
@@ -95,6 +104,28 @@ export function createRelayer(o: RelayerOptions) {
       now: Math.floor(now() / 1000),
     });
     return signed.body;
+  }
+
+  /**
+   * Can the demo guest cover one more guest hold, and if not, when (ADR 0054)? Read before the per-IP count is taken,
+   * by both "Use demo guest" and GET /api/relay/status (the checkout hides "Place another hold" when not ready).
+   */
+  async function demoStatus(): Promise<{ ready: boolean; retryAt: string | null; retrySeconds: number | null } | null> {
+    if (!o.demoGuest) return null;
+    const need = toBaseUnits(o.config.guestHold.amount, decimals);
+    const balance = await o.chain.tokenBalance(o.deployment.tusd8, o.demoGuest.address);
+    if (balance >= need) return { ready: true, retryAt: null, retrySeconds: null };
+    let holds: readonly OpenHold[] = [];
+    try {
+      holds = o.openHolds?.() ?? [];
+    } catch (e) {
+      log(`open holds unreadable: ${e instanceof Error ? e.message.split("\n")[0] : String(e)}`);
+    }
+    const nowSeconds = Math.floor(now() / 1000);
+    const free = nextDemoFree({ balance, need, guest: o.demoGuest.address, holds, nowSeconds, keeperSeconds: o.config.keeper.intervalSeconds });
+    return free
+      ? { ready: false, retryAt: new Date(free.retryAt * 1000).toISOString(), retrySeconds: free.retrySeconds }
+      : { ready: false, retryAt: null, retrySeconds: null };
   }
 
   async function keyOf(call: RelayCall): Promise<string> {
@@ -170,7 +201,8 @@ export function createRelayer(o: RelayerOptions) {
 
   function failure(e: unknown): RelayResponse {
     if (e instanceof RelayError) {
-      return { status: e.status, body: { ok: false, error: e.code, message: e.message, ...(e.revert ? { revert: e.revert } : {}) } };
+      const extra = { ...(e.revert ? { revert: e.revert } : {}), ...e.details };
+      return { status: e.status, body: { ok: false, error: e.code, message: e.message, ...extra } };
     }
     if (isOutOfGas(e)) {
       log(`relayer ${o.chain.relayer} is out of gas`);
@@ -192,7 +224,12 @@ export function createRelayer(o: RelayerOptions) {
     };
   }
 
-  return { handle, releaseExpired, info };
+  /** `info()` plus the demo guest's readiness, for GET /api/relay/status. */
+  async function status() {
+    return { ...info(), demo: await demoStatus().catch(() => null) };
+  }
+
+  return { handle, releaseExpired, info, status };
 }
 
 export type Relayer = ReturnType<typeof createRelayer>;

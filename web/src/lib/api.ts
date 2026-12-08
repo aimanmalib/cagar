@@ -6,6 +6,15 @@ export interface ApiFailure {
   message?: string;
   /** Contract error name when the contract refused (relayer simulation). */
   revert?: string;
+  /** `demo_guest_low`: when the demo guest can cover a hold again (ISO time; null = being refilled, ADR 0054). */
+  retryAt?: string | null;
+  retrySeconds?: number | null;
+}
+
+/** GET /api/relay/status, the part the checkout reads (ADR 0054). `demo` null = demo mode off or unreadable. */
+export interface RelayStatus {
+  enabled: boolean;
+  demo?: { ready: boolean; retryAt: string | null; retrySeconds: number | null } | null;
 }
 
 export interface MerchantView {

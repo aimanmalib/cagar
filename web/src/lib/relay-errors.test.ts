@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { translate, type MessageKey, type Vars } from "./i18n";
-import { failureText, walletFailure } from "./relay-errors";
+import { demoBusyText, failureText, offerAnother, walletFailure } from "./relay-errors";
 
 const en = (key: MessageKey, vars?: Vars) => translate("en", key, vars);
 const ms = (key: MessageKey, vars?: Vars) => translate("ms", key, vars);
@@ -43,5 +43,29 @@ describe("failureText", () => {
 
   it("maps an unknown code to the generic sentence", () => {
     expect(failureText(en, { error: "something_new" })).toBe(en("errors.code.generic"));
+  });
+});
+
+describe("demo guest busy (ADR 0054)", () => {
+  const retryAt = "2026-12-09T03:07:00.000Z";
+  it("quotes the server's real retry time and minutes, in both languages, never a guessed few hours", () => {
+    for (const [t, lang] of [[en, "en"], [ms, "ms"]] as const) {
+      const text = failureText(t, { error: "demo_guest_low", retryAt, retrySeconds: 361 }, lang);
+      expect(text).toContain("7 min");
+      expect(text).toMatch(/\d{2}[.:]07/);
+      expect(text).not.toMatch(/few hours|beberapa jam/);
+      expect(demoBusyText(t, { retryAt, retrySeconds: 361 }, lang)).toBe(text);
+    }
+  });
+
+  it("says the wallet is being refilled, with no time, when the server gives none", () => {
+    expect(failureText(en, { error: "demo_guest_low", retryAt: null })).toBe(en("errors.code.demo_guest_refill"));
+    expect(failureText(ms, { error: "demo_guest_low" })).toBe(ms("errors.code.demo_guest_refill"));
+  });
+
+  it("offers another hold only when the demo guest can cover one", () => {
+    expect(offerAnother({ ready: false, retryAt, retrySeconds: 60 })).toBe(false);
+    expect(offerAnother({ ready: true, retryAt: null, retrySeconds: null })).toBe(true);
+    expect(offerAnother(null)).toBe(true);
   });
 });

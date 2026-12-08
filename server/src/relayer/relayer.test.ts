@@ -3,11 +3,12 @@ import { HoldStatus } from "@cagar/sdk";
 import { signDemoAuthorize } from "./demo";
 import { DEPLOYMENT, fakeChain, fixtureConfig, guestAccount, revert } from "./fixtures";
 import { createRelayer } from "./relayer";
+import type { OpenHold } from "../indexer/store";
 
 const NOW = Date.UTC(2026, 10, 21, 12);
 const CF = "173.245.48.10";
 
-function setup(opts: { demo?: boolean } = {}) {
+function setup(opts: { demo?: boolean; openHolds?: () => OpenHold[] } = {}) {
   const config = fixtureConfig();
   const fake = fakeChain();
   let t = NOW;
@@ -18,6 +19,7 @@ function setup(opts: { demo?: boolean } = {}) {
     deployment: DEPLOYMENT,
     chain: fake.chain,
     demoGuest: opts.demo === false ? undefined : guestAccount(),
+    openHolds: opts.openHolds,
     now: () => t,
     sleep: async () => {},
     log: (l) => logs.push(l),
@@ -187,6 +189,31 @@ describe("relayer", () => {
     s.fake.state.tokenBalance = 1_000_000n;
     const ok = await s.relayer.handle("demo-authorize", { merchantId: s.merchant.id }, s.viaCloudflare("198.51.100.9"));
     expect(ok.status).toBe(200);
+  });
+
+  it("says when the next demo hold is free, from the guest's open holds, and the status endpoint agrees", async () => {
+    const at = Math.floor(NOW / 1000) + 300;
+    const open: OpenHold = {
+      holdId: `0x${"cd".repeat(32)}`, payer: guestAccount().address, merchant: "0x3C44CdDdB6a900fa2b585dd299e03d12FA4293BC",
+      amount: "1000000", captured: "0", expiresAt: at, mandateId: null,
+    };
+    const s = setup({ openHolds: () => [open] });
+    s.fake.state.tokenBalance = 0n;
+    const low = await s.relayer.handle("demo-authorize", { merchantId: s.merchant.id }, s.viaCloudflare("198.51.100.9"));
+    const retryAt = new Date((at + s.config.keeper.intervalSeconds) * 1000).toISOString();
+    expect(low).toMatchObject({ status: 503, body: { error: "demo_guest_low", retryAt, retrySeconds: 300 + s.config.keeper.intervalSeconds } });
+    expect(String(low.body.message)).not.toMatch(/hours/);
+    expect((await s.relayer.status()).demo).toEqual({ ready: false, retryAt, retrySeconds: 300 + s.config.keeper.intervalSeconds });
+    s.fake.state.tokenBalance = 1_000_000n;
+    expect((await s.relayer.status()).demo).toEqual({ ready: true, retryAt: null, retrySeconds: null });
+  });
+
+  it("promises no time when no open guest hold refills the wallet, or the store cannot be read", async () => {
+    const s = setup({ openHolds: () => { throw new Error("database is locked"); } });
+    s.fake.state.tokenBalance = 0n;
+    const low = await s.relayer.handle("demo-authorize", { merchantId: s.merchant.id }, s.viaCloudflare("198.51.100.9"));
+    expect(low.body).toMatchObject({ error: "demo_guest_low", retryAt: null, retrySeconds: null });
+    expect(s.logs.some((l) => l.includes("database is locked"))).toBe(true);
   });
 
   it("refuses demo mode when no demo guest is configured", async () => {

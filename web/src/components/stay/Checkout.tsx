@@ -4,11 +4,12 @@ import Link from "next/link";
 import type { MerchantView } from "@/lib/api";
 import { useApp } from "@/lib/app-context";
 import { clockTime } from "@/lib/format";
-import { failureText, walletFailure } from "@/lib/relay-errors";
+import { demoBusyText, failureText, offerAnother, walletFailure } from "@/lib/relay-errors";
 import { usePoll } from "@/lib/usePoll";
 import { HoldTerms } from "./HoldTerms";
 import { MerchantCard } from "./MerchantCard";
 import { Timeline } from "./Timeline";
+import { useDemoStatus } from "./useDemoStatus";
 import { useHoldFlow } from "./useHoldFlow";
 import { WalletPay } from "./WalletPay";
 
@@ -25,6 +26,7 @@ export function Checkout({ listing }: { listing: string }) {
   const canHold = deployed && view?.verified === true;
   const busy = phase.step === "signing" || phase.step === "sending" || phase.step === "submitted";
   const locked = !canHold || busy || phase.step === "confirmed";
+  const demo = useDemoStatus(phase.step === "confirmed");
 
   return (
     <main className="shell stay">
@@ -55,8 +57,11 @@ export function Checkout({ listing }: { listing: string }) {
               <div className="done-actions">
                 <Link className="btn" href={`/r/${phase.holdId}`} prefetch={false}>{t("stay.done.receipt")}</Link>
                 <Link className="btn btn-quiet" href={`/host?m=${encodeURIComponent(listing)}`} prefetch={false}>{t("stay.done.host")}</Link>
-                <button type="button" className="link-btn" onClick={reset}>{t("stay.done.again")}</button>
+                {offerAnother(demo) && <button type="button" className="link-btn" onClick={reset}>{t("stay.done.again")}</button>}
               </div>
+              {demo && !offerAnother(demo) && (
+                <p className="muted" data-testid="demo-busy">{demoBusyText(t, demo, lang)}</p>
+              )}
             </section>
           ) : (
             <section className="card pay" aria-labelledby="pay-title">
@@ -73,7 +78,7 @@ export function Checkout({ listing }: { listing: string }) {
               <WalletPay merchant={view?.address ?? null} disabled={locked} onSign={(sign) => void startWallet(sign, walletFailure)} />
               {phase.step === "failed" && (
                 <p className="note-bad" role="alert" data-testid="hold-error">
-                  {failureText(t, phase.failure)}
+                  {failureText(t, phase.failure, lang)}
                 </p>
               )}
             </section>

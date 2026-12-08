@@ -36,8 +36,10 @@ export async function startLocalApi(o: {
 
   const account = signerFor(net, config.accounts.relayer[set], config.accounts.relayer.env);
   const guest = signerFor(net, config.accounts.demoGuest[set], config.accounts.demoGuest.env);
+  const store = openStore(":memory:", `${dep.chainId}:${dep.holdVault.toLowerCase()}`);
   const relayer = createRelayer({
     config, addressSet: set, deployment: dep, chain: viemChain(publicClient, o.wallet(account), account), demoGuest: guest, now, log: o.log,
+    openHolds: () => store.openHolds(),
   });
   const quoteSigners = new Map(
     config.merchants.map((m) => [m.id, signerFor(net, m[set].quoteSigner, `${m.env}_QUOTE_SIGNER_PRIVATE_KEY`)] as const),
@@ -45,7 +47,6 @@ export async function startLocalApi(o: {
   const merchantApi = createMerchantApi({
     config, addressSet: set, deployment: dep, chainId: net.chainId, quoteSigners, readHold: viemHoldReader(publicClient, dep.holdVault), now,
   });
-  const store = openStore(":memory:", `${dep.chainId}:${dep.holdVault.toLowerCase()}`);
   const indexer = createIndexer({
     store, chain: viemIndexerChain(publicClient, [dep.holdVault, dep.mandateBook]), startBlock: dep.startBlock, config: config.indexer,
   });

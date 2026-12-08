@@ -46,10 +46,10 @@ export async function relayPost(req: Request, action: string, getRelayer: () => 
   return json(res.body, res.status);
 }
 
-/** GET /api/relay/status: is gasless mode on, and today's use. */
-export function relayStatus(getRelayer: () => Relayer): Response {
+/** GET /api/relay/status: is gasless mode on, today's use, and whether the demo guest can cover one more hold. */
+export async function relayStatus(getRelayer: () => Relayer): Promise<Response> {
   const r = built(getRelayer, "relay");
-  return json(r ? r.info() : { enabled: false });
+  return json(r ? await r.status() : { enabled: false });
 }
 
 /** POST /api/merchants/<id>/book: the x402-style hold handshake (ADR 0010). */

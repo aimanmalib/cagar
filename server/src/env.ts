@@ -74,6 +74,7 @@ export function relayerFromEnv(env: NodeJS.ProcessEnv = process.env): Relayer {
     deployment,
     chain: viemChain(publicClient, wallet(account), account),
     demoGuest: guest,
+    openHolds: () => storeFromEnv(env).openHolds(),
   });
   return shared.relayer;
 }

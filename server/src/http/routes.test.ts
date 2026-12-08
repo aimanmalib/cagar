@@ -19,7 +19,7 @@ function parts(): ApiParts & { handle: ReturnType<typeof vi.fn>; book: ReturnTyp
     holdEvents: (id: string) => (id === holdId ? [{ kind: "HoldAuthorized" }] : []),
   } as unknown as Store;
   return {
-    relayer: () => ({ handle, info: () => ({ enabled: true }) }) as unknown as Relayer,
+    relayer: () => ({ handle, info: () => ({ enabled: true }), status: async () => ({ enabled: true }) }) as unknown as Relayer,
     merchantApi: () => ({ book }) as unknown as MerchantApi,
     store: () => store,
     activityLimit: 7,
