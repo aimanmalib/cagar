@@ -59,7 +59,13 @@ const homeReady = async (page: Page, d: Dict) => {
     await expect(player).toHaveAttribute("title", d.home.demo.video);
     await expect(player).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?/);
   }
-  await expect(page.locator("main h2")).toHaveCount(7);
+  // The measured attack totals after the three steps, in the chosen language, with the results link.
+  const measured = page.getByTestId("measured");
+  await expect(measured.locator("h2")).toHaveText(d.home.measured.title);
+  await expect(page.getByTestId("measured-budget").locator("dd")).toHaveText(d.home.measured.budget.value);
+  await expect(page.getByTestId("measured-mandate").locator("dd")).toHaveText(d.home.measured.mandate.value);
+  await expect(measured.getByRole("link", { name: d.home.measured.link })).toHaveAttribute("href", /\/docs\/TEST-RESULTS\.md#/);
+  await expect(page.locator("main h2")).toHaveCount(8);
   await page.evaluate(() => window.scrollTo(0, 0));
   // ADR 0049: the demo section comes straight after the hero; on a phone the lede and the main button are on the first
   // screen, before the device frames; a nav that scrolls marks its hidden end and shows the chevron.
