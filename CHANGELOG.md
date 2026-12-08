@@ -11,6 +11,10 @@ capture, release and expire there.
 
 ### Added
 
+- "Measured on Aevum testnet" on the home page, after the three steps: with the agent key stolen, the drill's six
+  attacks take 15.00 tUSD8 from a spending-budget wallet and 0 from a hold mandate, and 6 of 6 drill attacks are
+  refused on Aevum with the code guard off. The figures live in the locale files; a vitest check compares them with
+  docs/TEST-RESULTS.md.
 - README "Prior art" rows for the x402 `auth-capture` scheme and the AP2 Payment Mandate, and "How this differs":
   four points, each linked to the line of code or the test that shows it; a vitest check keeps the links on those lines.
 - "Building on Aevum: what we measured" in the README, with the requests and answers in TEST-RESULTS: the

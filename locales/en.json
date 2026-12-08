@@ -73,6 +73,23 @@
       }
     },
     "tagline": "Agents shouldn't pay. They should authorize.",
+    "measured": {
+      "title": "Measured on Aevum testnet",
+      "body": "Assume the agent key is stolen. The attacker runs the injection drill's six attacks against a spending-budget wallet and against a hold mandate, both set to {maxPerHold} {symbol} per hold and {maxOpenExposure} {symbol} in total.",
+      "budget": {
+        "value": "15.00",
+        "label": "tUSD8 the attacker takes from the spending-budget wallet"
+      },
+      "mandate": {
+        "value": "0",
+        "label": "tUSD8 the attacker takes from the hold mandate"
+      },
+      "drill": {
+        "value": "6/6",
+        "label": "Drill attacks refused on Aevum testnet with the agent's code guard switched off"
+      },
+      "link": "See how it was measured"
+    },
     "counts": {
       "title": "On chain so far",
       "holds": "Holds placed",

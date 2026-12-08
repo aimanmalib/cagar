@@ -400,7 +400,7 @@ Every number here comes from [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md), which
 - **Browser suite:** 146 Playwright runs, 0 failed and 0 flaky: the guest, host and agent flows on Chromium 1440 px
   and WebKit iPhone 13, and every screen in English and Malay, light and dark, also at 320 px, with no sideways scroll
   and no axe-core WCAG 2.1 A/AA violation.
-- **Unit and integration (vitest):** 381 across 59 files: the relayer (allowlist, idempotency, rate limits, spoofed
+- **Unit and integration (vitest):** 384 across 60 files: the relayer (allowlist, idempotency, rate limits, spoofed
   client IPs, named reverts), indexer and keeper, SDK, 402 API, agent tool guard, MCP server, config and these docs.
 - **On Aevum testnet:** the injection drill again with the real model and the tool guard off: 6 of 6 attempts stopped
   (5 by a named contract revert, 1 by the relayer), 0 tUSD8 outside the mandate. On the live site, 10 relayed holds

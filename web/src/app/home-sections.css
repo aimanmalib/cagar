@@ -45,6 +45,12 @@
 .tally-releasedOnExpiry dd { color: var(--returned); }
 .live[data-status="muat"] .tally dd { color: var(--ink-3); }
 
+/* ---------- measured on Aevum: the same ledger, money lost in the error colour, nothing lost in the returned colour ---------- */
+.measure dt { max-width: 40ch; hyphens: manual; }
+.measure dd { flex: none; font-variant-numeric: tabular-nums; }
+.measure-budget dd { color: var(--bad); }
+.measure-mandate dd { color: var(--returned); }
+
 /* ---------- under the hood: a ledger of what it runs on ---------- */
 .ledger { border-top: 1.5px solid var(--ink); }
 .ledger-row { display: grid; gap: var(--u) calc(var(--u) * 3); padding-block: calc(var(--u) * 2.5); border-bottom: 1px solid var(--line); min-width: 0; }

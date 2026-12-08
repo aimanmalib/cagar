@@ -73,6 +73,23 @@
       }
     },
     "tagline": "Ejen tidak patut membayar. Ejen patut membenarkan.",
+    "measured": {
+      "title": "Diukur di Aevum testnet",
+      "body": "Andaikan kunci ejen dicuri. Penyerang menjalankan enam serangan latihan suntikan terhadap dompet bajet perbelanjaan dan terhadap mandat hold, kedua-duanya ditetapkan {maxPerHold} {symbol} setiap hold dan {maxOpenExposure} {symbol} jumlahnya.",
+      "budget": {
+        "value": "15.00",
+        "label": "tUSD8 yang penyerang ambil dari dompet bajet perbelanjaan"
+      },
+      "mandate": {
+        "value": "0",
+        "label": "tUSD8 yang penyerang ambil dari mandat hold"
+      },
+      "drill": {
+        "value": "6/6",
+        "label": "Serangan latihan ditolak di Aevum testnet dengan pengawal kod ejen dimatikan"
+      },
+      "link": "Lihat cara ia diukur"
+    },
     "counts": {
       "title": "Di rantaian setakat ini",
       "holds": "Hold diletak",

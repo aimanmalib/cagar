@@ -8,6 +8,7 @@ import { JudgeGuide } from "@/components/home/JudgeGuide";
 import { JudgeSteps } from "@/components/home/JudgeSteps";
 import { Limits } from "@/components/home/Limits";
 import { LiveCounts } from "@/components/home/LiveCounts";
+import { Measured } from "@/components/home/Measured";
 import { UnderTheHood } from "@/components/home/UnderTheHood";
 import { useLiveCounts } from "@/components/home/useLiveCounts";
 import { useApp } from "@/lib/app-context";
@@ -15,7 +16,8 @@ import { useApp } from "@/lib/app-context";
 /**
  * `/`: the judge path (PRD D12), told in order (ADR 0039): the promise with the product in device frames, the demo
  * video and the two ways to try it (ADR 0049), the problem and one hold drawn to scale, the three steps with the
- * guide, the live counts, what it runs on, what it does not do yet (ADR 0048), and questions.
+ * guide, the measured attack totals, the live counts, what it runs on, what it does not do yet (ADR 0048), and
+ * questions.
  */
 export default function Home() {
   const { t } = useApp();
@@ -34,6 +36,7 @@ export default function Home() {
       <JudgeSteps>
         <JudgeGuide />
       </JudgeSteps>
+      <Measured />
       <LiveCounts status={status} counts={counts} />
       <UnderTheHood />
       <Limits />
