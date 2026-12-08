@@ -120,8 +120,8 @@ export interface WebConfig {
   scriptPolicy: string;
   /** Appended to scriptPolicy under `next dev` only. */
   scriptPolicyDevExtra: string;
-  /** connect-src directive for pages; {rpc} becomes the offered networks' RPC origins (ADR 0035). */
-  connectPolicy: string;
+  /** connect-src directive for pages; {rpc} becomes the offered networks' RPC origins (ADR 0035). */ connectPolicy: string;
+  /** Home "Source verified" badge (ADR 0053): seconds one explorer answer is reused; ms before a read counts as not verified. */ sourceCheckSeconds: number; sourceCheckTimeoutMs: number;
 }
 
 /** Indexer polling (ADR 0009). All values are integers. */
@@ -301,7 +301,7 @@ function validateWorker(c: CagarConfig): string[] {
   positive("host.perIpPerMinute", c.host.perIpPerMinute);
   const w = c.web; if (!w) return [...problems, "web block is missing"];
   if (!Array.isArray(w.previewBots) || !w.previewBots.length || w.previewBots.some((b) => typeof b !== "string" || !/^[A-Za-z][\w.-]*$/.test(b))) problems.push("web.previewBots must be a list of crawler names");
-  for (const key of ["statusPollSeconds", "rpcTimeoutMs", "indexerLagBlocks", "activityPollSeconds", "txPollSeconds", "receiptPollSeconds", "hostPollSeconds"] as const) positive(`web.${key}`, w[key]);
+  for (const key of ["statusPollSeconds", "rpcTimeoutMs", "indexerLagBlocks", "activityPollSeconds", "txPollSeconds", "receiptPollSeconds", "hostPollSeconds", "sourceCheckSeconds", "sourceCheckTimeoutMs"] as const) positive(`web.${key}`, w[key]);
   for (const key of ["repoUrl", "sdkUrl", "deckUrl", "videoUrl"] as const) {
     if (!(key === "videoUrl" && w[key] === "") && (typeof w[key] !== "string" || !/^https:\/\/\S+$/.test(w[key]))) problems.push(`web.${key} must be an https URL${key === "videoUrl" ? " or empty" : ""}`);
   }

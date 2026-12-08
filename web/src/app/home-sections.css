@@ -57,10 +57,18 @@
 .ledger-row h3 { font-size: 1.0625em; line-height: 1.3; }
 .ledger-row p { color: var(--ink-2); max-width: 52ch; }
 .ledger-link { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; }
-.hood-addrs { display: grid; gap: calc(var(--u) * 1.25); min-width: 0; }
-.hood-addrs li { display: grid; gap: 2px; min-width: 0; }
+.hood-addrs { display: grid; gap: var(--u); min-width: 0; }
+.hood-addrs li { display: flex; flex-wrap: wrap; align-items: center; gap: 2px var(--u); min-width: 0; }
 .hood-name { font-weight: 700; font-size: .9375em; }
-.hood-addrs .hex { overflow-wrap: anywhere; }
+.hood-addrs .hex { flex-basis: 100%; min-width: 0; overflow-wrap: anywhere; }
+/* Source verification as the explorer reports it (ADR 0053): a quiet outline until verified, then the returned colour. */
+.src { display: inline-flex; align-items: center; gap: calc(var(--u) * .5); min-height: calc(var(--u) * 3.5); padding: 0 calc(var(--u) * 1.25);
+  border-radius: 999px; font-size: .8125em; font-weight: 600; color: var(--ink-2); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.src-ok { color: var(--returned); background: var(--returned-soft); box-shadow: none; text-decoration: none; }
+.src-ok:hover { text-decoration: underline; }
+/* Under the hood and the limits are reference, not story: tighter rows and less air around them (ADR 0053). */
+.band.hood, .band.limits { padding-block: calc(var(--jarak-bahagian) * .7); }
+.hood .ledger-row { padding-block: calc(var(--u) * 1.75); }
 @media (min-width: 640px) { .ledger-row { grid-template-columns: minmax(0, calc(var(--u) * 24)) minmax(0, 1fr); } }
 
 /* ---------- questions ---------- */
@@ -78,7 +86,8 @@
 /* ---------- limits: the README's known limits, set as a plain ruled list ---------- */
 .limits-list { border-top: 1.5px solid var(--ink); }
 .limits-list li { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: calc(var(--u) * 2); align-items: baseline;
-  padding-block: calc(var(--u) * 2); border-bottom: 1px solid var(--line); color: var(--ink-2); max-width: 70ch; }
+  padding-block: calc(var(--u) * 1.25); border-bottom: 1px solid var(--line); color: var(--ink-2); max-width: 70ch; }
+@media (min-width: 1100px) { .limits-list { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: calc(var(--u) * 4); } }
 .limits-list li::before { content: ""; width: calc(var(--u) * 1.5); height: 2px; background: var(--held); transform: translateY(-.3em); }
 
 /* ---------- demo ---------- */

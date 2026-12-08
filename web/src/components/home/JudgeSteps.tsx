@@ -8,7 +8,8 @@ import agentShot from "./shots/agent.webp";
 import guestShot from "./shots/guest.webp";
 import hostShot from "./shots/host.webp";
 
-/** A crop of the real screen each step leads to (tools/step-shots.py); static imports give hashed URLs. */
+/** A crop of the real screen each step leads to (tools/step-shots.py); static imports give hashed URLs. Loaded eagerly so
+ * no step shows an empty box while the page scrolls (ADR 0053). */
 const SHOTS: Record<string, StaticImageData> = { guest: guestShot, host: hostShot, agent: agentShot };
 
 /** The three judge-path steps, in the order they depend on each other (the guide says step 2 charges step 1's hold, so they are numbered). */
@@ -68,7 +69,7 @@ export function JudgeSteps({ children }: { children?: ReactNode }) {
               width={SHOTS[s.id].width}
               height={SHOTS[s.id].height}
               alt={s.shot}
-              loading="lazy"
+              loading="eager"
               decoding="async"
             />
           </li>

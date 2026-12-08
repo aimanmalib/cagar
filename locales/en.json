@@ -106,7 +106,9 @@
       "contracts": {
         "title": "Three contracts on Aevum testnet",
         "body": "HoldVault keeps the held tUSD8 and enforces every capture and release. MandateBook keeps each agent's limits. MerchantRegistry says who may receive a hold and which key charges for them. None of them can be upgraded.",
-        "none": "No contracts are deployed on this network yet."
+        "none": "No contracts are deployed on this network yet.",
+        "verified": "Source verified",
+        "matches": "Bytecode matches source"
       },
       "sdk": {
         "title": "Reuse it in your app",

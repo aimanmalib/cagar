@@ -4,6 +4,7 @@ import type { Address } from "viem";
 import { clientsFor } from "../../scripts/lib/chain";
 import { CONFIG_URL, deploymentFor, loadConfig, networkByName, readDeployment, type CagarConfig, type WebConfig } from "../../scripts/lib/config";
 import { storeFromEnv } from "./env";
+import { cachedSources, type Sources } from "./source-check";
 
 /**
  * What the web app needs from the server outside the API routes (ADR 0011): the public part of config/cagar.json
@@ -38,6 +39,8 @@ export interface Status {
   indexedBlock: number | null;
   /** off = no indexer data yet; behind = more than web.indexerLagBlocks under the chain head. */
   indexer: "ok" | "behind" | "off";
+  /** Explorer source verification per contract (ADR 0053); null = no explorer or no contracts on this network. */
+  sources?: Sources | null;
 }
 
 function configFrom(env: NodeJS.ProcessEnv): CagarConfig {
@@ -126,12 +129,17 @@ export function statusFromEnv(env: NodeJS.ProcessEnv = process.env, now = Date.n
   const name = env.CAGAR_NETWORK?.trim();
   const n = name ? networkByName(c, name) : null;
   const rpc = n && env.CAGAR_RPC ? { ...n, rpc: env.CAGAR_RPC } : n;
-  const value = readStatus({
+  const chain = readStatus({
     blockNumber: () => (rpc ? clientsFor(rpc).publicClient.getBlockNumber({ cacheTime: 0 }) : Promise.reject(new Error("CAGAR_NETWORK is not set"))),
     indexedBlock: () => storeFromEnv(env).counts().indexedBlock,
     timeoutMs: c.web.rpcTimeoutMs,
     lagBlocks: c.web.indexerLagBlocks,
   });
+  const net = networkFrom(c, env);
+  const sources = net?.explorer && net.contracts
+    ? cachedSources(net.explorer, net.contracts, { ttlSeconds: c.web.sourceCheckSeconds, timeoutMs: c.web.sourceCheckTimeoutMs, now })
+    : Promise.resolve(null);
+  const value = Promise.all([chain, sources]).then(([s, src]) => ({ ...s, sources: src }));
   cache[KEY] = { at: now, value };
   return value;
 }

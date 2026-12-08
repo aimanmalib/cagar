@@ -14,8 +14,8 @@ import { useLiveCounts } from "@/components/home/useLiveCounts";
 import { useApp } from "@/lib/app-context";
 
 /**
- * `/`: the judge path (PRD D12), told in order (ADR 0039): the promise with the product in device frames, the demo
- * video and the two ways to try it (ADR 0049), the problem and one hold drawn to scale, the three steps with the
+ * `/`: the judge path (PRD D12), told in order (ADR 0039): the promise with the product in device frames, the problem
+ * and one hold drawn to scale, the demo video and the two ways to try it (ADR 0049, 0053), the three steps with the
  * guide, the measured attack totals, the live counts, what it runs on, what it does not do yet (ADR 0048), and
  * questions.
  */
@@ -25,7 +25,6 @@ export default function Home() {
   return (
     <main className="shell home">
       <Hero status={status} holds={counts?.holds ?? 0} block={counts?.indexedBlock ?? null} />
-      <Demo />
       <section aria-labelledby="problem-title" className="band problem">
         <div className="band-head">
           <h2 id="problem-title">{t("home.problem.title")}</h2>
@@ -33,6 +32,7 @@ export default function Home() {
         </div>
         <HoldSlip />
       </section>
+      <Demo />
       <JudgeSteps>
         <JudgeGuide />
       </JudgeSteps>

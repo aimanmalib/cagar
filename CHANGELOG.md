@@ -11,6 +11,9 @@ capture, release and expire there.
 
 ### Added
 
+- Home page "Under the hood": a badge per contract read from the explorer by the server (`GET /api/status` `sources`,
+  cached `web.sourceCheckSeconds`). "Source verified" once the explorer says so, "Bytecode matches source" until then
+  (ADR 0053).
 - README "Judges in 2 minutes" step 4: one `curl` to the live merchant API that answers HTTP 402 with a signed hold
   quote, and a "Roadmap" section (audit, multisig registry owner, mainnet, a second token).
 - docs/SECURITY-REVIEW.md: Slither 0.11.6 results (0 high, 4 medium, 13 low, 4 informational) with a decision for
@@ -40,6 +43,9 @@ capture, release and expire there.
   secrets. The CI badge sits in the README badge row.
 
 ### Changed
+
+- Home page: the problem and the hold drawn to scale come before "Try it yourself"; step pictures load eagerly;
+  "Under the hood" and "What it does not do yet" take less height; the hero stage shows one hold as a bar (ADR 0053).
 
 - Demo film v2 (115 s, ADR 0050): block explorer pages of the hold, the `Captured` log and the revoke, two itemized
   lines in one capture, the keeper's `releaseExpired`, the agent mandate revoked through the relayer and then refused
