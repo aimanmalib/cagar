@@ -5,6 +5,7 @@ import { txUrl, type RunEntry } from "@/lib/api";
 import { useApp } from "@/lib/app-context";
 import { short } from "@/lib/format";
 import { failureText } from "@/lib/relay-errors";
+import { AgentText } from "./agent-text";
 import type { RunState } from "./useAgentRun";
 
 type Result = Extract<RunEntry, { kind: "tool_result" }>;
@@ -32,7 +33,7 @@ export function Transcript({ state }: { state: RunState }) {
       {state.step === "running" && <p className="notice" role="status" data-testid="run-busy">{t("agent.task.running")}</p>}
       {state.step === "failed" && (
         <p className="note-bad" role="alert" data-testid="run-failed">
-          {state.failure.error === "rate_limited" ? t("agent.run.noReplay") : failureText(t, state.failure)}
+          {failureText(t, state.failure)}
         </p>
       )}
       {state.step === "done" && <RunView answer={state.answer} />}
@@ -62,7 +63,7 @@ function RunView({ answer }: { answer: Extract<RunState, { step: "done" }>["answ
           return (
             <li key={i} className={`log log-${e.kind}${e.kind === "tool_result" ? (e.ok ? " log-ok" : " log-no") : ""}`} data-testid={`log-${e.kind}`}>
               {e.kind === "task" && (<><p className="log-k">{t("agent.run.task")}</p><p>{e.text}</p></>)}
-              {e.kind === "text" && (<><p className="log-k">{t("agent.run.agent")}</p><p className="log-text">{e.text}</p></>)}
+              {e.kind === "text" && (<><p className="log-k">{t("agent.run.agent")}</p><p className="log-text"><AgentText text={e.text} /></p></>)}
               {e.kind === "tool_call" && (
                 <>
                   <p className="log-k">{t("agent.run.calls", { name: e.name })}</p>

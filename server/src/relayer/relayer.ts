@@ -74,16 +74,22 @@ export function createRelayer(o: RelayerOptions) {
     const merchantId = (body as { merchantId?: unknown } | null)?.merchantId;
     const merchant = typeof merchantId === "string" ? merchants.get(merchantId) : undefined;
     if (!merchant) throw bad("merchantId must be one of the listed merchants");
+    const hold = o.config.guestHold;
+    const amount = toBaseUnits(hold.amount, decimals);
+    // Checked before the per-IP count is taken: an empty demo wallet must not use up the visitor's demo holds, and
+    // the token's own revert would reach the page as a raw error name (ADR 0052).
+    if ((await o.chain.tokenBalance(o.deployment.tusd8, o.demoGuest.address)) < amount) {
+      throw new RelayError(503, "demo_guest_low", "The demo guest wallet is low on tUSD8. Try again later or use your own wallet.");
+    }
     if (!demoPerIp.take(ip)) {
       throw new RelayError(429, "rate_limited", "This network used today's demo holds. Try again tomorrow or use your own wallet.");
     }
-    const hold = o.config.guestHold;
     const signed = await signDemoAuthorize(o.demoGuest, {
       chainId: o.chain.chainId,
       token: o.deployment.tusd8,
       holdVault: o.deployment.holdVault,
       merchant,
-      amount: toBaseUnits(hold.amount, decimals),
+      amount,
       holdSeconds: hold.holdSeconds,
       signatureSeconds: Math.min(hold.signatureSeconds, r.maxSignatureSeconds),
       now: Math.floor(now() / 1000),

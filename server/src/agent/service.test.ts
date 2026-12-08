@@ -67,6 +67,27 @@ describe("agent service", () => {
     expect((await service.run(body(), ctx("198.51.100.2"))).body.replay).toBe(false);
   });
 
+  it("at a cap the replay is a recording of the SAME preset and mode, never the newest run of another task", async () => {
+    const { service } = setup();
+    const ip = ctx("198.51.100.7");
+    const outside = await service.run(body({ preset: "outside", task: "Book Laguna Stay in Langkawi for tonight.", compromised: true }), ip);
+    const book = await service.run(body({ preset: "book", task: "Book Seri Pantai Homestay for this weekend." }), ip);
+    expect([outside.body.replay, book.body.replay]).toEqual([false, false]);
+    // Cap reached (2 per IP in the fixture). The newest stored run is the guarded "book" run; the visitor asks for
+    // "outside" with the guard off, in Malay: the preset, not the words, picks the recording.
+    const again = await service.run(body({ preset: "outside", task: "Tempah Laguna Stay di Langkawi malam ini.", compromised: true }), ip);
+    expect(again.body).toMatchObject({ ok: true, replay: true, reason: "ip_limit" });
+    expect(again.body.run).toMatchObject({ id: (outside.body.run as { id: string }).id, compromised: true, preset: "outside" });
+    // Same preset, other mode: there is no recording of it, so no run is shown at all.
+    const guarded = await service.run(body({ preset: "outside", task: "Book Laguna Stay in Langkawi for tonight." }), ip);
+    expect(guarded).toMatchObject({ status: 429, body: { ok: false, error: "limit_no_recording" } });
+    expect(guarded.body.run).toBeUndefined();
+    // Own words match on the text (spacing and case aside).
+    const own = await service.run(body({ task: "  book seri pantai homestay   for this weekend. " }), ip);
+    expect(own.body.run).toMatchObject({ id: (book.body.run as { id: string }).id });
+    expect((await service.run(body({ preset: "Bad Name!" }), ctx("198.51.100.8"))).body.error).toBe("bad_request");
+  });
+
   it("global: the daily cap counts stored runs (it survives a restart) and resets on the next UTC day", async () => {
     const first = setup();
     for (const ip of ["203.0.113.1", "203.0.113.2", "203.0.113.3"]) expect((await first.service.run(body(), ctx(ip))).body.replay).toBe(false);
@@ -82,9 +103,9 @@ describe("agent service", () => {
 
   it("without a model key every run is a replay; with nothing stored yet the answer is 429", async () => {
     const { service, store } = setup({ llm: null });
-    expect((await service.run(body(), ctx())).status).toBe(429);
+    expect((await service.run(body(), ctx())).body).toMatchObject({ ok: false, error: "limit_no_recording" });
     store.save({
-      id: "stored", startedAt: "2026-11-01T00:00:00.000Z", finishedAt: "2026-11-01T00:01:00.000Z", model: "m", task: "t", compromised: false,
+      id: "stored", startedAt: "2026-11-01T00:00:00.000Z", finishedAt: "2026-11-01T00:01:00.000Z", model: "m", task: "Book a stay by the beach", compromised: false,
       mandateId: MANDATE_ID, outcome: "booked", transcript: [], txHashes: [], holdIds: [], usage: { inputTokens: 1, outputTokens: 1 },
     });
     expect((await service.run(body(), ctx())).body).toMatchObject({ replay: true, reason: "no_model", run: { id: "stored" } });

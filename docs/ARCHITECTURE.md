@@ -158,9 +158,11 @@ below are keys in [`config/cagar.json`](../config/cagar.json).
 | The same hold sent twice | `hold_exists` or `in_flight` | Idempotency key per `holdId` (per mandate for registrations); after a restart the contract refuses the repeat. |
 | Too many requests | `rate_limited` or `daily_limit` | `relayer.perIpPerMinute`, `perPayerPerMinute`, `demoGuestPerIpPerDay` and `dailyTxLimit`. |
 | A server key without gas | `relayer_out_of_gas`, `merchant_out_of_gas` or `owner_out_of_gas` | Nothing is sent. The operator refills the key from the faucet. |
+| The demo guest wallet holds less tUSD8 than one guest hold (`guestHold.amount`) | `demo_guest_low` | The relayer reads the guest's balance before it signs, so nothing is signed or sent and the visitor's `demoGuestPerIpPerDay` count is not used. `deploy/monitor.sh` warns at `balances.guestTokenBelow`. |
 | The keeper cannot release an expired hold | Nothing; the hold stays open | It tries again every `keeper.intervalSeconds`, and after `keeper.alertAfterFailures` failed rounds in a row sends one warning through `CAGAR_NOTIFY_CMD`. Anyone can still call `releaseExpired`. |
 | The wallet | `user_rejected` or `duplicate_rpc` | Nothing was signed. A failed balance read offers Try again. |
 | The agent | `busy`, `unknown_mandate`, `other_agent` or `not_demo` | The request is refused before the agent acts; no hold is placed. |
+| The agent's run caps (`agent.runsPerDay`, `runsPerIpPerDay`) | A recorded run of the same preset or words in the same mode, labelled Replay; with none, `limit_no_recording` | Nothing new is sent. A different task's run is never shown in its place. |
 | Demo or request problems | `demo_off`, `bad_request` or `not_found` | The request is refused before anything reaches the chain. |
 
 Anything else reads as `errors.code.generic`, "Something went wrong. Try again."

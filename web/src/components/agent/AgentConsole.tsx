@@ -32,7 +32,7 @@ export function AgentConsole() {
         <div className="agent-side">
           <MandateCard view={v} gone={mandate.gone} phase={mandate.phase} busy={mandate.busy || agent.busy || !deployed} onAct={(a) => void mandate.act(a)} />
           <TaskBox canRun={v !== null && deployed} inactive={inactive} busy={agent.busy || mandate.busy}
-            onRun={(task, compromised) => v && void agent.run(task, v.mandateId, compromised)} />
+            onRun={(task, compromised, preset) => v && void agent.run(task, v.mandateId, compromised, preset)} />
         </div>
         <Transcript state={agent.state} />
       </div>

@@ -17,7 +17,8 @@ export function TaskBox({ canRun, inactive, busy, onRun }: {
   canRun: boolean;
   inactive: boolean;
   busy: boolean;
-  onRun: (task: string, compromised: boolean) => void;
+  /** `preset` is sent only while the preset's own words are in the box, so a replay can match it across languages. */
+  onRun: (task: string, compromised: boolean, preset?: string) => void;
 }) {
   const { t, config } = useApp();
   const max = config.agent.maxTaskChars;
@@ -58,7 +59,7 @@ export function TaskBox({ canRun, inactive, busy, onRun }: {
       {!canRun && <p className="muted" data-testid="need-mandate">{t("agent.task.needMandate")}</p>}
       {canRun && inactive && <p className="note-warn">{t("agent.task.inactive")}</p>}
       <div className="task-actions">
-        <button type="button" className="btn" disabled={!ready} onClick={() => onRun(task.trim(), compromised)} data-testid="run-agent">
+        <button type="button" className="btn" disabled={!ready} onClick={() => onRun(task.trim(), compromised, own === null && preset ? preset : undefined)} data-testid="run-agent">
           {t("agent.task.run")}
         </button>
       </div>

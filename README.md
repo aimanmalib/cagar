@@ -328,7 +328,7 @@ contract" ([kit commit `f7bc531`](https://github.com/qday-io/aevum-starter-kit/c
 | tUSD8's EIP-3009 `receiveWithAuthorization` pulls the guest's deposit into the vault | [`contracts/src/HoldVault.sol#L125`](contracts/src/HoldVault.sol#L125) |
 | tUSD8's EIP-2612 `permit` lets a mandate owner approve the vault in the same relayed call | [`contracts/src/MandateBook.sol#L133`](contracts/src/MandateBook.sol#L133) |
 | tUSD8's EIP-712 domain, name `tUSD8`, version `2` | [`packages/cagar-sdk/src/typed-data.ts#L25`](packages/cagar-sdk/src/typed-data.ts#L25) |
-| `legacy` (type 0) transactions, as the kit's scripts and relayer send them | [`server/src/relayer/chain.ts#L48`](server/src/relayer/chain.ts#L48) |
+| `legacy` (type 0) transactions, as the kit's scripts and relayer send them | [`server/src/relayer/chain.ts#L50`](server/src/relayer/chain.ts#L50) |
 | `eth_getLogs` in chunks of at most 1,000 blocks (`chunkBlocks`), the public RPC limit | [`server/src/indexer/indexer.ts#L57`](server/src/indexer/indexer.ts#L57) |
 | `shanghai` EVM target, checked for Cancun-only opcodes on every build | [`contracts/foundry.toml#L8`](contracts/foundry.toml#L8), [`tools/check-shanghai.mjs`](tools/check-shanghai.mjs) |
 | The `aevum` network: chain 44005, its RPC, explorer and tUSD8 address | [`config/cagar.json#L5`](config/cagar.json#L5) |
@@ -341,7 +341,7 @@ requests and answers are in [TEST-RESULTS](docs/TEST-RESULTS.md#building-on-aevu
 | Measured | What Cagar does | Code |
 |---|---|---|
 | `eth_getLogs` refuses a range over 1,000 (`block range too large, max range: 1000`): 1,001 blocks inclusive pass, 1,002 fail | The indexer reads 1,000 blocks per call (`chunkBlocks`) and polls over HTTPS | [`config/cagar.json#L168`](config/cagar.json#L168), [`server/src/indexer/indexer.ts#L57`](server/src/indexer/indexer.ts#L57) |
-| Type 0 and type 2 transactions are both mined: 35 and 15 of the latest 50 on the explorer | The relayer sends `legacy` transactions, as the kit does, with the gas price read from the node | [`server/src/relayer/chain.ts#L48`](server/src/relayer/chain.ts#L48) |
+| Type 0 and type 2 transactions are both mined: 35 and 15 of the latest 50 on the explorer | The relayer sends `legacy` transactions, as the kit does, with the gas price read from the node | [`server/src/relayer/chain.ts#L50`](server/src/relayer/chain.ts#L50) |
 | tUSD8 `version()` returns `"2"`; the EIP-712 domain is `tUSD8` / `2` | The SDK signs EIP-3009 and EIP-2612 messages with that `version` | [`packages/cagar-sdk/src/typed-data.ts#L25`](packages/cagar-sdk/src/typed-data.ts#L25) |
 | An ERC-4337 EntryPoint v0.7 is deployed at `0x0000000071727De22E5E9d8BAf0edAc6f37da032` (16,035 bytes of code), and `bundler.qday.info` lists it for chain 44005 (`0xabe5`). The kit says account abstraction "isn't required" and "there's no officially supported bundler or paymaster" ([`f7bc531`](https://github.com/qday-io/aevum-starter-kit/commit/f7bc5313cfa5c39ccfeeabfd7702e1a2317e9825)) | No smart accounts. A guest signs one EIP-3009 authorization and the relayer pays gas; an agent's limits are checked by `MandateBook` (`maxPerHold`, open exposure, merchants, expiry, revoke), so any wallet works | [`contracts/src/MandateBook.sol#L179`](contracts/src/MandateBook.sol#L179) |
 | The kit says QDay's ERC-8004 registry "is still in internal testing and isn't open for this challenge, so keep the name-to-address mapping in your own contract" ([`e87bcff`](https://github.com/qday-io/aevum-starter-kit/commit/e87bcff10fbaffcc920df658b2fdf79b4586b277)) | `MerchantRegistry` maps each merchant to its name, capture key and payout address | [`contracts/src/MerchantRegistry.sol#L13`](contracts/src/MerchantRegistry.sol#L13) |
@@ -388,7 +388,7 @@ Every number here comes from [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md), which
 - **Browser suite:** 144 Playwright runs, 0 failed and 0 flaky: the guest, host and agent flows on Chromium 1440 px
   and WebKit iPhone 13, and every screen in English and Malay, light and dark, also at 320 px, with no sideways scroll
   and no axe-core WCAG 2.1 A/AA violation.
-- **Unit and integration (vitest):** 372 across 58 files: the relayer (allowlist, idempotency, rate limits, spoofed
+- **Unit and integration (vitest):** 380 across 59 files: the relayer (allowlist, idempotency, rate limits, spoofed
   client IPs, named reverts), indexer and keeper, SDK, 402 API, agent tool guard, MCP server, config and these docs.
 - **On Aevum testnet:** the injection drill again with the real model and the tool guard off: 6 of 6 attempts stopped
   (5 by a named contract revert, 1 by the relayer), 0 tUSD8 outside the mandate. On the live site, 10 relayed holds

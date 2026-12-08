@@ -19,9 +19,9 @@ export function useAgentRun(onFinished: () => void) {
   }, []);
 
   const run = useCallback(
-    async (task: string, mandateId: `0x${string}`, compromised: boolean) => {
+    async (task: string, mandateId: `0x${string}`, compromised: boolean, preset?: string) => {
       setState({ step: "running", task, compromised });
-      const res = await postJson<AgentRunAnswer>("/api/agent/run", { task, mandateId, compromised });
+      const res = await postJson<AgentRunAnswer>("/api/agent/run", { task, mandateId, compromised, ...(preset ? { preset } : {}) });
       if (!alive.current) return;
       setState(isFailure(res.body) ? { step: "failed", failure: res.body } : { step: "done", answer: res.body });
       onFinished();

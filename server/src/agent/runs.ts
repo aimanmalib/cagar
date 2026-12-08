@@ -17,8 +17,29 @@ export interface RunRecord extends Omit<RunResult, "outcome"> {
   task: string;
   compromised: boolean;
   mandateId: Hex;
+  /** The console preset the task came from (absent for the visitor's own words and for runs stored before ADR 0052). */
+  preset?: string;
   outcome: Outcome | "running";
 }
+
+/** What a replay must match: the same mode, and the same preset or (for own words) the same task text. */
+export interface ReplayKey {
+  preset?: string;
+  task: string;
+  compromised: boolean;
+}
+
+const words = (s: string) => s.trim().replace(/\s+/g, " ").toLowerCase();
+
+/** True when a stored run is a recording of this task in this mode (ADR 0052). */
+export function sameTask(r: Pick<RunRecord, "preset" | "task" | "compromised">, k: ReplayKey): boolean {
+  if (r.compromised !== k.compromised) return false;
+  if (k.preset && r.preset) return r.preset === k.preset;
+  return words(r.task) === words(k.task);
+}
+
+/** How many recent finished runs a replay looks through for a match. */
+const REPLAY_SCAN = 500;
 
 const SCHEMA = `
 CREATE TABLE IF NOT EXISTS runs (
@@ -51,6 +72,11 @@ export function openRunStore(file: string) {
     },
     lastReplayable(): RunRecord | undefined {
       return parse(db.prepare(`SELECT record FROM runs WHERE outcome IN ${REPLAYABLE} ORDER BY started_at DESC, rowid DESC LIMIT 1`).get());
+    },
+    /** The newest finished run of the same task in the same mode, or undefined (never a different task's run). */
+    lastReplayableOf(k: ReplayKey): RunRecord | undefined {
+      const rows = db.prepare(`SELECT record FROM runs WHERE outcome IN ${REPLAYABLE} ORDER BY started_at DESC, rowid DESC LIMIT ?`).all(REPLAY_SCAN);
+      return rows.map((x) => parse(x)!).find((r) => sameTask(r, k));
     },
     recent(limit: number): RunRecord[] {
       return db.prepare("SELECT record FROM runs ORDER BY started_at DESC, rowid DESC LIMIT ?").all(limit).map((x) => parse(x)!);

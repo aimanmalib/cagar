@@ -1,4 +1,4 @@
-import type { Abi, Address, Hash, Hex, LocalAccount, PublicClient, WalletClient } from "viem";
+import { erc20Abi, type Abi, type Address, type Hash, type Hex, type LocalAccount, type PublicClient, type WalletClient } from "viem";
 import { holdVaultAbi } from "@cagar/sdk";
 import { mandateBookAbi } from "@cagar/sdk";
 import type { MandateArg } from "./requests";
@@ -21,6 +21,8 @@ export interface RelayChain {
   pendingNonce(): Promise<number>;
   holdStatus(vault: Address, holdId: Hex): Promise<number>;
   mandateIdOf(book: Address, m: MandateArg): Promise<Hex>;
+  /** Token balance in base units (the demo guest is checked before the server signs a hold for it). */
+  tokenBalance(token: Address, owner: Address): Promise<bigint>;
 }
 
 /**
@@ -58,5 +60,6 @@ export function viemChain(publicClient: PublicClient, wallet: WalletClient, acco
     },
     mandateIdOf: (book, m) =>
       publicClient.readContract({ address: book, abi: mandateBookAbi, functionName: "mandateIdOf", args: [m] }),
+    tokenBalance: (token, owner) => publicClient.readContract({ address: token, abi: erc20Abi, functionName: "balanceOf", args: [owner] }),
   };
 }

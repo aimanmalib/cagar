@@ -53,6 +53,8 @@ export function fakeChain() {
     simulateErrors: [] as unknown[],
     sendErrors: [] as unknown[],
     holdStatus: 0,
+    /** tUSD8 balance every address reports, in base units. */
+    tokenBalance: 1_000_000_000n,
     pendingReads: 0,
     nonce: 0,
   };
@@ -75,6 +77,7 @@ export function fakeChain() {
     },
     holdStatus: async () => state.holdStatus,
     mandateIdOf: async () => `0x${"11".repeat(32)}`,
+    tokenBalance: async () => state.tokenBalance,
   };
   return { chain, sent, state };
 }

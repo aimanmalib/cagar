@@ -361,7 +361,9 @@
       "busy": "The agent is busy with another run. Try again in a minute.",
       "unknown_mandate": "That mandate isn't on this chain. Create a new one.",
       "other_agent": "That mandate names another agent, so this server can't act on it.",
-      "duplicate_rpc": "Your wallet already has a network that uses the same RPC address. Edit or remove that network in your wallet, then try again."
+      "duplicate_rpc": "Your wallet already has a network that uses the same RPC address. Edit or remove that network in your wallet, then try again.",
+      "demo_guest_low": "The demo guest wallet is low on tUSD8, so no hold was signed. Try again in a few hours, or use your own wallet.",
+      "limit_no_recording": "The agent's run limit is reached, and there is no recorded run of this task in this mode to show instead. Pick another preset or try again tomorrow."
     },
     "revert": {
       "UnknownMerchant": "The merchant isn't registered.",
@@ -514,11 +516,10 @@
       "empty": "Each run shows here: the agent's tool calls, what came back, and who stopped a request.",
       "replay": "Replay",
       "replayWhy": {
-        "daily_limit": "The agent reached today's run limit, so this is the last finished run, replayed. Nothing new was sent.",
-        "ip_limit": "This network used today's runs, so this is the last finished run, replayed. Nothing new was sent.",
-        "no_model": "This server has no model key, so this is the last finished run, replayed. Nothing new was sent."
+        "daily_limit": "The agent reached today's run limit, so here is a recorded run of this same task in this mode. Nothing new was sent.",
+        "ip_limit": "This network used today's runs, so here is a recorded run of this same task in this mode. Nothing new was sent.",
+        "no_model": "This server has no model key, so here is a recorded run of this same task in this mode. Nothing new was sent."
       },
-      "noReplay": "There is no finished run to replay yet.",
       "mode": {
         "guarded": "Guard on",
         "compromised": "Guard off (compromised)"

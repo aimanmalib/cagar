@@ -177,6 +177,18 @@ describe("relayer", () => {
     expect(unknown.status).toBe(400);
   });
 
+  it("names an empty demo guest wallet instead of passing the token's revert through, and keeps the visitor's demo holds", async () => {
+    const s = setup();
+    s.fake.state.tokenBalance = 999_999n; // one base unit under the 1.00 tUSD8 guest hold
+    const low = await s.relayer.handle("demo-authorize", { merchantId: s.merchant.id }, s.viaCloudflare("198.51.100.9"));
+    expect(low).toMatchObject({ status: 503, body: { ok: false, error: "demo_guest_low" } });
+    expect(low.body.revert).toBeUndefined();
+    expect(s.fake.sent).toHaveLength(0);
+    s.fake.state.tokenBalance = 1_000_000n;
+    const ok = await s.relayer.handle("demo-authorize", { merchantId: s.merchant.id }, s.viaCloudflare("198.51.100.9"));
+    expect(ok.status).toBe(200);
+  });
+
   it("refuses demo mode when no demo guest is configured", async () => {
     const s = setup({ demo: false });
     const res = await s.relayer.handle("demo-authorize", { merchantId: s.merchant.id }, s.viaCloudflare("198.51.100.1"));

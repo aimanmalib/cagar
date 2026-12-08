@@ -37,11 +37,19 @@ capture, release and expire there.
 - Home page on phones: the lede and "Place a demo deposit" now sit on the first screen, before the device frames
   (main button bottom 984 → 523 px on an iPhone 13). The Demo section (video and the Docker command) moves to straight
   after the hero. The nav marks the end that still hides links with a fade and a chevron (ADR 0049).
+- Per-visitor caps for the judging window: 20 agent runs and 20 demo mandates per IP per day, 40 demo guest holds,
+  150 agent runs a day in total. One run measured at $0.00114 of model use at most (ADR 0052).
 
 ### Fixed
 
 - The README called legacy (type 0) "the only kind Aevum takes". Aevum testnet also mines type 2 (15 of the latest
   50 transactions); the row now says Cagar sends legacy transactions as the starter kit does.
+- At an agent run cap the console replays a recorded run of the same preset (or the same words) in the same mode,
+  guard on or off, instead of the newest run of any task; with no such recording it says so and shows no run
+  (`limit_no_recording`, ADR 0052).
+- "Use demo guest" with a demo guest wallet below one hold shows `demo_guest_low` in the page's language instead of
+  the token's revert, and does not use up the visitor's demo holds.
+- The model's `**bold**` renders as bold in the agent transcript instead of showing the asterisks.
 
 ## [1.0.1] - 2026-12-07
 

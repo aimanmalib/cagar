@@ -361,7 +361,9 @@
       "busy": "Ejen sedang sibuk dengan larian lain. Cuba lagi dalam seminit.",
       "unknown_mandate": "Mandat itu tiada di rantaian ini. Cipta yang baharu.",
       "other_agent": "Mandat itu menamakan ejen lain, jadi pelayan ini tidak boleh bertindak atasnya.",
-      "duplicate_rpc": "Dompet anda sudah ada rangkaian yang memakai alamat RPC yang sama. Sunting atau buang rangkaian itu dalam dompet anda, kemudian cuba lagi."
+      "duplicate_rpc": "Dompet anda sudah ada rangkaian yang memakai alamat RPC yang sama. Sunting atau buang rangkaian itu dalam dompet anda, kemudian cuba lagi.",
+      "demo_guest_low": "Dompet tetamu demo kekurangan tUSD8, jadi tiada pegangan ditandatangani. Cuba lagi dalam beberapa jam, atau guna dompet anda sendiri.",
+      "limit_no_recording": "Had larian ejen sudah dicapai, dan tiada rakaman larian tugas ini dalam mod ini untuk dipaparkan. Pilih pratetap lain atau cuba lagi esok."
     },
     "revert": {
       "UnknownMerchant": "Peniaga ini tidak berdaftar.",
@@ -514,11 +516,10 @@
       "empty": "Setiap larian dipapar di sini: panggilan alat ejen, apa yang dipulangkan, dan siapa yang menghentikan permintaan.",
       "replay": "Main semula",
       "replayWhy": {
-        "daily_limit": "Ejen sudah mencapai had larian hari ini, jadi ini larian terakhir yang selesai, dimain semula. Tiada apa yang baharu dihantar.",
-        "ip_limit": "Rangkaian ini sudah menggunakan larian hari ini, jadi ini larian terakhir yang selesai, dimain semula. Tiada apa yang baharu dihantar.",
-        "no_model": "Pelayan ini tiada kunci model, jadi ini larian terakhir yang selesai, dimain semula. Tiada apa yang baharu dihantar."
+        "daily_limit": "Ejen sudah mencapai had larian hari ini, jadi ini rakaman larian tugas yang sama dalam mod ini. Tiada apa yang baharu dihantar.",
+        "ip_limit": "Rangkaian ini sudah menggunakan larian hari ini, jadi ini rakaman larian tugas yang sama dalam mod ini. Tiada apa yang baharu dihantar.",
+        "no_model": "Pelayan ini tiada kunci model, jadi ini rakaman larian tugas yang sama dalam mod ini. Tiada apa yang baharu dihantar."
       },
-      "noReplay": "Belum ada larian selesai untuk dimain semula.",
       "mode": {
         "guarded": "Pengawal hidup",
         "compromised": "Pengawal mati (dikompromi)"
