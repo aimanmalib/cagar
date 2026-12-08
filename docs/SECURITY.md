@@ -124,6 +124,29 @@ three demo merchants, so a visitor needs no wallet (PRD D7). Anyone can therefor
 - the server keys hold small testnet balances only. Captured demo funds are moved back to the demo guest by
   `scripts/recycle.ts` only when the guest runs low (PRD D17).
 
+## Privacy
+
+- **On chain, public to anyone:** the payer, merchant and agent addresses, every amount, the hold's expiry, the
+  merchant's `merchantRef` and, for each capture, the `itemsHash` (`contracts/src/HoldVault.sol`). No name, booking
+  detail or line text is written to the chain.
+- **Receipt lines are not stored anywhere.** The receipt page rebuilds a capture's lines in the browser from the
+  merchant's published price list (`captureItems` in `config/cagar.json`) and shows them only when their hash equals
+  the `itemsHash` on chain (`web/src/lib/receipt-lines.ts`, [ADR 0012](decisions/0012-guest-checkout-and-receipt.md)).
+- **On the server:** the indexer copies the chain's own events into SQLite (`server/src/indexer/store.ts`), and each
+  agent run is kept for audit with its task text, transcript, transaction hashes and token use
+  (`server/src/agent/runs.ts`). The server keeps a visitor's IP address in memory only, for the rate limits, and does
+  not write it to its database (`server/src/agent/service.ts`, `server/src/relayer/ip.ts`).
+
+## Key storage
+
+- **Payers' keys never reach the server.** A guest or mandate owner signs in their own wallet; the server receives
+  signatures only. The relayer cannot forge them ([Threat 3](#threat-3-the-operator-and-its-keys)).
+- **Demo keys live in the server's environment** (`.env`, never in git; names in `.env.example`): the relayer, the
+  demo guest, the demo owner, the agent and the demo merchants' capture and quote keys, so that a visitor needs no
+  wallet. They hold test tokens only.
+- **The deployer key is an encrypted Foundry keystore** outside the container and outside git; it is used only to
+  deploy contracts and register merchants.
+
 ## Out of scope and known limits
 
 - No audit, no formal verification. Do not use these contracts with real money.
