@@ -307,8 +307,12 @@ and nobody has priced it yet.
 - EV charging. ChargePoint [places a pre-authorization hold](https://www.chargepoint.com/drivers/support/faqs/what-pre-authorization-hold)
   before a session, "released by your bank after the transaction settles for the actual amount used".
 
-A merchant without card acceptance, or whose guest pays by transfer, has none of this: it takes the full amount or
-returns the deposit by hand.
+**In Malaysia.** A merchant without card acceptance, or whose guest pays by transfer, has none of this: it takes the
+full amount or returns the deposit by hand. Two homestays publish that process. KP Homestay in Melaka
+[takes payment by online transfer only](https://www.homestaybajetmelaka.com/), returns the deposit "dalam tempoh 2 HARI
+selepas guest check out" (within two days of check-out) and keeps it against damage.
+Dillenia Homestay in Johor Bahru takes the security deposit ["in cash or through the online banking"](https://homestaylegolandjohorbahru.com/blog/terms-and-conditions/)
+and refunds it "via Online Banking on the check out day". In both, the owner decides what to keep and sends the rest.
 
 **First pilot customer.** A homestay or short-let operator that already takes a refundable damage deposit by bank
 transfer and refunds it by hand after check-out. It has the problem Cagar solves, a price list of extras such as late

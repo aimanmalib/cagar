@@ -30,13 +30,13 @@
       "lead": "Card payments have two steps. Stablecoin payments have one.",
       "poin": [
         "Hotels, car rentals and EV chargers already hold a deposit on cards, charge what was used, and release the rest. Card networks call it authorization and capture.",
-        "A stablecoin moves by transfer. A merchant that accepts tUSD8 takes the whole amount up front, or refunds by hand. Off card rails a deposit can take up to 14 days to come back.",
+        "A stablecoin moves by transfer, so a merchant takes the whole amount up front or refunds by hand. Homestays in Melaka and Johor Bahru take the deposit by online transfer and refund it by hand after check-out.",
         "Who pays: the merchant. Guest and agent pay no gas. One deposit is 363,657 gas, 0.000364 tQDAY at the 1 gwei measured on Aevum testnet. Hypothesis, not yet tested with merchants: a fee on each capture covers the relayer."
       ],
       "kaki": [
         "Sources: Stripe https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
         "Vrbo https://help.vrbo.com/articles/About-refundable-damage-deposits",
-        "Enterprise, Arlo Hotels, ChargePoint: links in the README, Unit economics"
+        "Enterprise, Arlo Hotels, ChargePoint and two Malaysian homestays: links in the README, Who pays"
       ]
     },
     {
