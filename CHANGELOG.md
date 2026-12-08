@@ -47,6 +47,9 @@ capture, release and expire there.
 
 ### Changed
 
+- Demo film v2.1: the explorer log scene starts below the explorer's "contract must be verified" banner, the agent
+  screens were taken again on the live site after the code-span fix, and the proof card says 134 contract tests.
+
 - Home page: the problem and the hold drawn to scale come before "Try it yourself"; step pictures load eagerly;
   "Under the hood" and "What it does not do yet" take less height; the hero stage shows one hold as a bar (ADR 0053).
 
@@ -64,6 +67,9 @@ capture, release and expire there.
   150 agent runs a day in total. One run measured at $0.00114 of model use at most (ADR 0052).
 
 ### Fixed
+
+- Agent console: a code span the model writes (`` `MandateRevoked` ``) is shown in the mono face, not as raw backticks;
+  a lone backtick is dropped, as for `**` bold.
 
 - The README's command for the spending-budget comparison (`--match-contract BudgetVsMandate`) also picked up the fork
   copy and failed one test without an RPC; it is now `forge test --match-path 'test/compare/*' -vv` (8 passed from a

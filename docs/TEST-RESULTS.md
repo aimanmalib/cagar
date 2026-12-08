@@ -341,6 +341,30 @@ with `scripts/e2e.sh --network anvil` on both browser projects: with the old `e2
 on `.hero-line:nth-child(1)`, `(2)` and `(3)` (opacity 0.3 read just before the audit); with the wait 2 passed, and
 `pages.spec.ts` home (en, dark) passed on all three projects (5 passed).
 
+## Demo video v2.1 (live site, 2026-12-08)
+
+Three changes to the v2 film, same 115 s cut and the same v2 captures elsewhere:
+
+- The explorer log page of the capture opens below the explorer's "contract must be verified" banner (CSS y 385–425
+  of `ex-capture.png`): the camera now starts at y 434 on the `Captured` log's topics and data (`demo/video/filem.js`).
+- The agent screens were taken again after commit `2cf0118` was deployed (live tag `2cf0118-202612082103`). A first
+  run of `node tools/video-shots.mjs --base https://cagar.sasateguh.com --only agent,explorer` against
+  the live tag `4c81586-202612081656` showed the agent's answer with raw backticks (`` `MandateRevoked` ``); `2cf0118` renders them as code
+  (unit test in `web/src/components/agent/agent-text.test.ts`). That first run created and revoked one demo mandate
+  (tx `0x08b766444c463a1693c2d02c98f40c65d48dcea37edf00f3b01ec14b2b866c3a`, revoke
+  `0x9704c072f821197c801b052792269123091acc39d8963081ec4e44f01d56e48d`). The run used in the film:
+
+| Step | Result |
+|---|---|
+| Demo mandate created (relayed `permitAndRegister`) | tx `0x517ccfe6ff427e1d60641724fc478882f2f625d9788aa933be61bc83dc827fde`: status 1, block 5,226,974, 257,757 gas, relayer `0x19D6…F90b` to MandateBook `0x188f…cbe2` |
+| Agent, merchant outside the mandate, tool guard off | refused by the contract in simulation, `MerchantNotAllowed`; no transaction sent |
+| Revoke (relayed `revokeWithSig`) | tx `0x97e84d0c25d9b280807c51a333c3d472607664c422f3785ae57320bb810b0c23`: status 1, block 5,226,994, 54,419 gas |
+| Agent, booking inside the old limits, tool guard off | refused by the contract in simulation, `MandateRevoked`; no transaction sent |
+
+- The proof card and narration say 134 contract tests (`forge test`, as in the README); only the `proof` line was voiced
+  again. Film (`demo/video/JANA.json`): 1920 × 1080, video 115.0 s, audio 114.986 s, −16.5 LUFS integrated, true peak
+  −3.2 dBTP.
+
 ## Demo video v2 captures on the live site (2026-12-07)
 
 `node tools/video-shots.mjs --base https://cagar.sasateguh.com` (Chromium, 1280 CSS px, English) walked one real

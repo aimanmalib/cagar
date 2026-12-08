@@ -111,10 +111,11 @@
     [[B.guest[0], 760, 470, 1.35], [T.signs, 760, 470, 1.35], [T.relayer - 0.2, 924, 775, 1.6], [T.explorer, 924, 775, 1.6], [T.explorer + 0.05, 450, 640, 1.5]],
     [ring(box("stay", "pay"), B.guest[0] + 0.6, T.signs), ring(box("stay-done", "timeline"), T.relayer + 0.4, T.explorer),
       { x: 266, y: 494, w: 86, h: 30, a: T.explorer + 0.7, b: T.moved }, { x: 266, y: 750, w: 425, h: 32, a: T.moved, b: B.guest[1] }]);
+  // The explorer log page opens below its "contract must be verified" banner (CSS y 385–425): the view starts at y 434.
   const host = column(S("host"), H.host.k, [[0, H.host.h], [T.captured, H.host.h2], [T.releases, H.host.h3]]);
   const pHost = browser(S("host"),
     [{ f: "host-pick", url: "/host", from: 0 }, { f: "host-captured", url: "/host", from: T.cleaning + 1.4 }, { f: "ex-capture", url: EX.capture, from: T.captured }],
-    [[B.host[0], 640, 640, 1.15], [T.line - 0.6, 640, 640, 1.15], [T.line + 0.4, 300, 860, 1.75], [T.cleaning + 1.4, 300, 860, 1.75], [T.cleaning + 2, 640, 700, 1.3], [T.captured, 640, 700, 1.3], [T.captured + 0.05, 640, 560, 1.05]],
+    [[B.host[0], 640, 640, 1.15], [T.line - 0.6, 640, 640, 1.15], [T.line + 0.4, 300, 860, 1.75], [T.cleaning + 1.4, 300, 860, 1.75], [T.cleaning + 2, 640, 700, 1.3], [T.captured - 0.05, 640, 700, 1.3], [T.captured, 730, 765, 1.2]],
     [{ x: 118, y: 778, w: 290, h: 30, a: T.late, b: T.cleaning + 1.4 }, { x: 118, y: 822, w: 290, h: 30, a: T.cleaning, b: T.cleaning + 1.4 },
       ring(box("host-captured", "notice"), T.cleaning + 1.8, T.captured), { x: 256, y: 619, w: 990, h: 77, a: T.captured + 0.6, b: B.host[1] }]);
   const receipt = column(S("receipt"), H.receipt.k, [[0, H.receipt.h]]);
