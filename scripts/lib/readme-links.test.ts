@@ -1,3 +1,4 @@
+import { execSync } from "node:child_process";
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -66,6 +67,24 @@ describe("documentation links", () => {
       }
     }
   });
+  it("README: each point in 'How this differs' links to the line its code names, and its named tests exist", () => {
+    const section = read("README.md").split("### How this differs")[1]!.split("\n## ")[0]!;
+    const points = section.split("\n").filter((l) => l.startsWith("- "));
+    expect(points.length).toBe(4);
+    const tests = execSync("git grep -h -o 'function test_[A-Za-z0-9_]*' -- contracts/test", { cwd: ROOT, encoding: "utf8" });
+    for (const point of points) {
+      const lineLinks = [...point.matchAll(/\[`([^`]+)`\]\(([^)#]+)#L(\d+)\)/g)];
+      expect(lineLinks.length, point).toBeGreaterThanOrEqual(1);
+      for (const [, name, file, n] of lineLinks) {
+        const line = read(file!).split("\n")[Number(n) - 1] ?? "";
+        expect(line.includes(name!), `${file}#L${n} should contain ${name}: ${line.trim()}`).toBe(true);
+      }
+      for (const [, name] of point.matchAll(/test `(test_[A-Za-z0-9_]+)`/g)) {
+        expect(tests.includes(`function ${name}\n`) || tests.endsWith(`function ${name}`), `${name} in contracts/test`).toBe(true);
+      }
+    }
+  });
+
   it("README: each line link in 'Building on Aevum: what we measured' lands on a line naming its row's code", () => {
     const section = read("README.md").split("## Building on Aevum: what we measured")[1]!.split("\n## ")[0]!;
     const rows = section.split("\n").filter((l) => l.startsWith("| ") && l.includes("#L"));

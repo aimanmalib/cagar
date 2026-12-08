@@ -11,6 +11,8 @@ capture, release and expire there.
 
 ### Added
 
+- README "Prior art" rows for the x402 `auth-capture` scheme and the AP2 Payment Mandate, and "How this differs":
+  four points, each linked to the line of code or the test that shows it; a vitest check keeps the links on those lines.
 - "Building on Aevum: what we measured" in the README, with the requests and answers in TEST-RESULTS: the
   `eth_getLogs` range limit (1,000), the transaction types the chain mines, tUSD8's EIP-712 version, the ERC-4337
   EntryPoint and bundler that answer on testnet, and the kit's notes on account abstraction and ERC-8004, each with

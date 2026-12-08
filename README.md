@@ -226,6 +226,18 @@ up to 14 days to be released after the stay, and their bank may take another fiv
 | [Stripe holds](https://docs.stripe.com/payments/place-a-hold-on-a-payment-method) | Authorize and capture on cards | Same model, for a stablecoin, with the hold and receipt on chain |
 | [`base/commerce-payments`](https://github.com/base/commerce-payments) | Escrow with authorize, capture, void, reclaim and refund for commerce on Base | Cagar adds agent hold mandates, itemized receipt hashes, gasless guest holds through a relayer, and targets Aevum's Shanghai EVM with legacy transactions |
 | [EIP-3009](https://eips.ethereum.org/EIPS/eip-3009) | Transfer with a signed authorization | Cagar uses `receiveWithAuthorization` so only the vault can submit it, and binds the hold terms into the nonce |
+| [x402 `auth-capture` scheme](https://github.com/coinbase/x402/blob/main/specs/schemes/auth-capture/scheme_auth_capture.md) | A payment scheme for x402: the client authorizes a maximum, the server captures, voids or refunds through a facilitator, and the client reclaims after the capture deadline | Cagar is x402-style but needs no facilitator: expired holds go back through `releaseExpired`, which anyone may call, and captures carry an `itemsHash` |
+| [AP2 Payment Mandate](https://github.com/google-agentic-commerce/AP2/blob/main/docs/ap2/payment_mandate.md) | A signed credential that limits what a shopping agent may pay: allowed payees, amount range, budget, recurrence, dates | Cagar's mandate allows holds only, and the limits are checked by the `MandateBook` contract when the agent holds, not by the parties after |
+
+### How this differs
+
+Each point can be checked in the code or a named test. `HoldVault` was deployed on Aevum testnet on 2026-11-23
+([deploy transaction](https://explorer-test.qday.info/tx/0x35075cdde75d33a85535af850f5a766df80b82bc4940ceca268ddf4a17e45d6b)).
+
+- The guest, not an agent, signs one EIP-3009 `receiveWithAuthorization` and pays no gas; the nonce is a hash of the hold terms ([`authorizationNonce`](contracts/src/HoldVault.sol#L122), test `test_authorize_nonceBindsAllTerms`).
+- What is not captured goes back when the hold expires, sent by anyone through [`releaseExpired`](contracts/src/HoldVault.sol#L181), with no dispute step and no facilitator (test `test_releaseExpired_byAnyoneAfterExpiry`).
+- Every capture stores an `itemsHash`, and the receipt page hashes the lines again in the browser with [`verifyReceipt`](packages/cagar-sdk/src/receipt.ts#L31) and compares them with the chain.
+- An agent mandate can only hold: `MandateBook` refuses every caller but the vault ([`NotVault`](contracts/src/MandateBook.sol#L170)) and checks merchant, per-hold cap, hold length and open exposure, and [`capture`](contracts/src/HoldVault.sol#L158) accepts only the merchant's capture key (test `test_agentCannotCaptureOrRelease`).
 
 ## Spending budget vs hold mandate
 
@@ -388,7 +400,7 @@ Every number here comes from [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md), which
 - **Browser suite:** 146 Playwright runs, 0 failed and 0 flaky: the guest, host and agent flows on Chromium 1440 px
   and WebKit iPhone 13, and every screen in English and Malay, light and dark, also at 320 px, with no sideways scroll
   and no axe-core WCAG 2.1 A/AA violation.
-- **Unit and integration (vitest):** 380 across 59 files: the relayer (allowlist, idempotency, rate limits, spoofed
+- **Unit and integration (vitest):** 381 across 59 files: the relayer (allowlist, idempotency, rate limits, spoofed
   client IPs, named reverts), indexer and keeper, SDK, 402 API, agent tool guard, MCP server, config and these docs.
 - **On Aevum testnet:** the injection drill again with the real model and the tool guard off: 6 of 6 attempts stopped
   (5 by a named contract revert, 1 by the relayer), 0 tUSD8 outside the mandate. On the live site, 10 relayed holds
