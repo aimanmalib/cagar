@@ -116,7 +116,7 @@ slide 9 take their counts from this table; the contract test counts after 2026-1
 | Coverage (`forge coverage`, quick profile) | lines: `HoldVault` 97.83 %, `MandateBook` 100 %, `MerchantRegistry` 100 % |
 | Fork tests on the real tUSD8 | 7 passed, 0 failed |
 | Explorer verification inputs (`verify-explorer.sh --check`) | 3 of 3 runtime bytecodes match Aevum |
-| Unit and integration (`vitest run`) | 384 passed, 0 failed in 60 files (2026-12-08, `vitest run` on the commit that adds the home page's "Measured on Aevum testnet" figures check) |
+| Unit and integration (`vitest run`) | 388 passed, 0 failed in 61 files (2026-12-08, Depot gate on commit `06ad81a`, which adds the explorer source check) |
 | Browser suite (Playwright) | 146 runs passed, 0 failed, 0 flaky, 0 skipped (Depot gate run `dld0h0tv58`, commit `5cd3cbd`): Chromium 1440 and WebKit iPhone 13 run every spec, Chromium 320 runs the screen and outage specs |
 
 ## Aevum gas price and cost per deposit (measured, 2026-12-07)
@@ -834,3 +834,19 @@ passed, `forge test` 134 passed plus 8 on a fork of Aevum. Checked on https://ca
 | The same with the Malay language cookie: "Diukur di Aevum testnet", `15.00`, "Lihat cara ia diukur" | 3 of 3 |
 | Page `scrollWidth` / `clientWidth` (Playwright 1.65.1) | WebKit iPhone 13: 390 / 390; WebKit 320: 320 / 320 (English and Malay); Chromium 1440: 1440 / 1440 (light and dark) |
 | `measured.test.ts` with `15.00` changed to `14.00` in `locales/en.json` | fails: expected '14.00' to be '15.00' |
+
+## Live source badge and home page order (2026-12-08)
+
+Commits `06ad81a` and `4c81586` (ADR 0053), deployed as image tag `4c81586-202612081656` (rollback image held:
+`ae94b9b-202612081319`). Full gate on Depot CI for `4c81586`: vitest 388 passed in 61 files, browser suite 146 passed,
+`forge test` 134 passed plus 8 on a fork of Aevum. Checked on https://cagar.sasateguh.com/ after the deploy:
+
+| Check | Result |
+|---|---|
+| `GET /api/status` | `"sources":{"holdVault":false,"mandateBook":false,"merchantRegistry":false}`: the explorer does not yet report verified source, so each contract shows "Bytecode matches source" |
+| Same page with `/api/status` answered by the test with `sources` all `true` (Playwright route) | each contract shows "Source verified", linked to the explorer's contract tab |
+| Unit tests for the explorer read (`server/src/source-check.test.ts`) | `is_verified: true` = true; `false`, missing, error status, network error and timeout = false; one answer reused for `web.sourceCheckSeconds` |
+| Section order, WebKit iPhone 13, WebKit 320 px and Chromium 1440, light and dark | the problem, then "Try it yourself" |
+| Page `scrollWidth` / `clientWidth` | 390 / 390 (iPhone 13), 320 / 320, 1440 / 1440, in light and dark, both badge states |
+| Step pictures | `loading="eager"`; all three loaded (`naturalWidth` > 0) in the browser suite |
+

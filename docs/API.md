@@ -109,7 +109,7 @@ configured, the answer is the last stored run with `replay: true` and a `reason`
 
 | Route | Source | Answer |
 |---|---|---|
-| `GET /api/status` | RPC + indexer | `{ rpc: "up" \| "down", head, indexedBlock, indexer: "ok" \| "behind" \| "off" }` (the banner on every page) |
+| `GET /api/status` | RPC + indexer | `{ rpc: "up" \| "down", head, indexedBlock, indexer: "ok" \| "behind" \| "off", sources }` (the banner on every page). `sources` = `{ holdVault, mandateBook, merchantRegistry }`, each `true` when the explorer reports verified source, read at most every `web.sourceCheckSeconds`; `null` without an explorer (ADR 0053) |
 | `GET /api/activity` | SQLite | `{ counts: { holds, open, captures, releasedOnExpiry, mandates, indexedBlock }, events }` |
 | `GET /api/holds/<holdId>` | SQLite | `{ holdId, events }`, oldest first; 404 when nothing is indexed yet |
 | `GET /api/holds/<holdId>/state` | chain | `{ holdId, status: "open" \| "closed", payer, merchant, merchantId, authorized, captured, released, … }`, amounts in base units |
