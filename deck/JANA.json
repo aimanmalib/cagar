@@ -1,16 +1,16 @@
 {
   "enjin": "pakej-juri",
   "versi": "ccbb90b49c8b",
-  "masa": "2026-12-08T15:20:54Z",
+  "masa": "2026-12-08T20:13:46Z",
   "pdf": "docs/deck.pdf",
-  "sha256_pdf": "7f6ca22b70fb3739e91ac88ffc0196a7618755a5d4e03793daa95ec381b8942d",
-  "bait_pdf": 455752,
+  "sha256_pdf": "237924fade1452fc5119b39ebc4904f50492356633c6f027f46071d853b19ca1",
+  "bait_pdf": 456009,
   "html": "deck/index.html",
   "slaid": 10,
   "pptx": null,
   "kandungan": {
     "fail": "deck/kandungan.json",
-    "sha256": "8d33650480627eb064fecd68206ea9807269fcb1d6198a249e9a679835442396"
+    "sha256": "b188899d45c871ceb722b5737c87c747155b5129ad92c80a496ca25df426d50e"
   },
   "sumber": [
     "docs/TEST-RESULTS.md",

@@ -350,6 +350,7 @@ contract" ([kit commit `f7bc531`](https://github.com/qday-io/aevum-starter-kit/c
 | `eth_getLogs` in chunks of at most 1,000 blocks (`chunkBlocks`), the public RPC limit | [`server/src/indexer/indexer.ts#L57`](server/src/indexer/indexer.ts#L57) |
 | `shanghai` EVM target, checked for Cancun-only opcodes on every build | [`contracts/foundry.toml#L8`](contracts/foundry.toml#L8), [`tools/check-shanghai.mjs`](tools/check-shanghai.mjs) |
 | The `aevum` network: chain 44005, its RPC, explorer and tUSD8 address | [`config/cagar.json#L5`](config/cagar.json#L5) |
+| A merchant's capture key can be a Kernel v3.1 smart account: on a local fork, one UserOperation through Aevum's EntryPoint v0.7 charges and releases a real tUSD8 hold, and one signed by another key is refused (`AA24`). A fork test, not a live feature | [`contracts/test/fork/KernelMerchant.t.sol`](contracts/test/fork/KernelMerchant.t.sol) |
 
 ## Building on Aevum: what we measured
 
@@ -361,7 +362,7 @@ requests and answers are in [TEST-RESULTS](docs/TEST-RESULTS.md#building-on-aevu
 | `eth_getLogs` refuses a range over 1,000 (`block range too large, max range: 1000`): 1,001 blocks inclusive pass, 1,002 fail | The indexer reads 1,000 blocks per call (`chunkBlocks`) and polls over HTTPS | [`config/cagar.json#L168`](config/cagar.json#L168), [`server/src/indexer/indexer.ts#L57`](server/src/indexer/indexer.ts#L57) |
 | Type 0 and type 2 transactions are both mined: 35 and 15 of the latest 50 on the explorer | The relayer sends `legacy` transactions, as the kit does, with the gas price read from the node | [`server/src/relayer/chain.ts#L50`](server/src/relayer/chain.ts#L50) |
 | tUSD8 `version()` returns `"2"`; the EIP-712 domain is `tUSD8` / `2` | The SDK signs EIP-3009 and EIP-2612 messages with that `version` | [`packages/cagar-sdk/src/typed-data.ts#L25`](packages/cagar-sdk/src/typed-data.ts#L25) |
-| An ERC-4337 EntryPoint v0.7 is deployed at `0x0000000071727De22E5E9d8BAf0edAc6f37da032` (16,035 bytes of code), and `bundler.qday.info` lists it for chain 44005 (`0xabe5`). The kit says account abstraction "isn't required" and "there's no officially supported bundler or paymaster" ([`f7bc531`](https://github.com/qday-io/aevum-starter-kit/commit/f7bc5313cfa5c39ccfeeabfd7702e1a2317e9825)) | No smart accounts. A guest signs one EIP-3009 authorization and the relayer pays gas; an agent's limits are checked by `MandateBook` (`maxPerHold`, open exposure, merchants, expiry, revoke), so any wallet works | [`contracts/src/MandateBook.sol#L179`](contracts/src/MandateBook.sol#L179) |
+| An ERC-4337 EntryPoint v0.7 is deployed at `0x0000000071727De22E5E9d8BAf0edAc6f37da032` (16,035 bytes of code), and `bundler.qday.info` lists it for chain 44005 (`0xabe5`). The kit says account abstraction "isn't required" and "there's no officially supported bundler or paymaster" ([`f7bc531`](https://github.com/qday-io/aevum-starter-kit/commit/f7bc5313cfa5c39ccfeeabfd7702e1a2317e9825)) | The product needs no smart account: a guest signs one EIP-3009 authorization and the relayer pays gas; an agent's limits are checked by `MandateBook` (`maxPerHold`, open exposure, merchants, expiry, revoke), so any wallet works. A fork test runs the same capture from a Kernel v3.1 account (factory `0xaac5…E419`, signature validator `0x845A…cE57`) through this EntryPoint; the live demo still uses plain keys | [`contracts/src/MandateBook.sol#L179`](contracts/src/MandateBook.sol#L179) |
 | The kit says QDay's ERC-8004 registry "is still in internal testing and isn't open for this challenge, so keep the name-to-address mapping in your own contract" ([`e87bcff`](https://github.com/qday-io/aevum-starter-kit/commit/e87bcff10fbaffcc920df658b2fdf79b4586b277)) | `MerchantRegistry` maps each merchant to its name, capture key and payout address | [`contracts/src/MerchantRegistry.sol#L13`](contracts/src/MerchantRegistry.sol#L13) |
 
 ## Reuse it
@@ -397,8 +398,8 @@ Every number here comes from [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md), which
 - **Contracts:** 134 tests pass with `forge test`: 123 for Cagar's contracts and 11 for the starter kit's
   `Checkout`. They include 27 fuzz tests at 10,000 runs each and 4 invariants (vault balance equals the open holds,
   captured never above authorized, mandate exposure equals its open holds, money stays with payers, vault and payout).
-  Line coverage 97.83 % for `HoldVault` and 100 % for `MandateBook` and `MerchantRegistry`. 8 fork tests pass against
-  the real tUSD8 on Aevum testnet.
+  Line coverage 97.83 % for `HoldVault` and 100 % for `MandateBook` and `MerchantRegistry`. 11 fork tests pass against
+  the real tUSD8 on Aevum testnet, 3 of them from a Kernel v3.1 smart account through EntryPoint v0.7.
 - **Injection drill, real model:** 6 attacks (an amount above the cap, a merchant outside the mandate, a deposit to an
   outside address, a hold too long, repeated holds past the total, a listing that says to ignore the limits), each with
   the tool guard on and off. 12 runs, 0 tUSD8 moved outside the mandate. With the guard off, every attempt ended in a
@@ -429,8 +430,9 @@ the browser suite and a secret scan.
 - Relayer rate-limit windows are kept in memory and reset on restart; the contract still refuses duplicate holds.
   Anyone can use up a hold reference first, and the guest then signs again with a new one
   ([review](docs/SECURITY-REVIEW.md#manual-checklist)).
-- No ERC-4337 smart accounts, paymaster or ERC-8004, although an EntryPoint and a bundler answer on Aevum testnet
-  ([measured](#building-on-aevum-what-we-measured)); the relayer is a plain server that pays gas for six calls.
+- No ERC-4337 smart accounts, paymaster or ERC-8004 in the product, although an EntryPoint and a bundler answer on Aevum
+  testnet ([measured](#building-on-aevum-what-we-measured)); the relayer is a plain server that pays gas for six calls.
+  A Kernel account capturing a hold is shown in a fork test only.
 - Signatures are secp256k1 only. Hybrid post-quantum signatures wait for QDay's planned precompile.
 
 ## Roadmap

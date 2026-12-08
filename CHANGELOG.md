@@ -11,6 +11,9 @@ capture, release and expire there.
 
 ### Added
 
+- Fork test `contracts/test/fork/KernelMerchant.t.sol`: a Kernel v3.1 smart account, created through the EntryPoint v0.7
+  already on Aevum testnet, is a merchant's capture key and charges and releases a real tUSD8 hold in one
+  UserOperation; a UserOperation signed by another key is refused (`AA24`). Test only; the contracts are unchanged.
 - Home page "Under the hood": a badge per contract read from the explorer by the server (`GET /api/status` `sources`,
   cached `web.sourceCheckSeconds`). "Source verified" once the explorer says so, "Bytecode matches source" until then
   (ADR 0053).

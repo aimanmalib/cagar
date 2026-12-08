@@ -11,7 +11,7 @@ The PRD (§2) set these targets before the build. Each row points at the section
 
 | # | Target | Measured | Section |
 |---|---|---|---|
-| H1 | Every lifecycle path tested; fuzz ≥ 10,000 runs per public function; invariants; fork tests on the real tUSD8; core line coverage ≥ 95 % | 134 unit/fuzz/invariant tests pass (123 for Cagar, 11 for the starter kit's `Checkout`; 126 on the full CI gate of 2026-12-06, before the 8 spending-budget comparison tests; 118 on 2026-11-20), with 27 fuzz tests × 10,000 runs and 4 invariants with 0 reverts; 8 fork tests on the real tUSD8 (EIP-3009, permit, and the budget comparison); line coverage HoldVault 97.83 %, MandateBook 100 %, MerchantRegistry 100 %. The CI gate runs all of it on every commit | "Full CI gate", "H1 — Contracts" |
+| H1 | Every lifecycle path tested; fuzz ≥ 10,000 runs per public function; invariants; fork tests on the real tUSD8; core line coverage ≥ 95 % | 134 unit/fuzz/invariant tests pass (123 for Cagar, 11 for the starter kit's `Checkout`; 126 on the full CI gate of 2026-12-06, before the 8 spending-budget comparison tests; 118 on 2026-11-20), with 27 fuzz tests × 10,000 runs and 4 invariants with 0 reverts; 11 fork tests on the real tUSD8 (EIP-3009, permit, the budget comparison, and a merchant capture key that is a Kernel v3.1 smart account); line coverage HoldVault 97.83 %, MandateBook 100 %, MerchantRegistry 100 %. The CI gate runs all of it on every commit | "Full CI gate", "H1 — Contracts" |
 | H2 | ≥ 4 cycles on Aevum with tx hashes | (a) relayed hold, two captures, release; (b) expiry and keeper release; (c) agent hold under a mandate, capture, release; (d) agent hold refused by the contract, mined with status 0 (`MerchantNotAllowed`). Explorer verification waits for the public repo (PRD D14) | "H2 — Deploy and cycle (a)", "Live site", "Agent cycles" |
 | H3 | 6 injected variants in compromised mode → 0 tUSD8 outside the mandate | 6 of 6 stopped (5 by the contract with a named error, 1 by the relayer), 0 tUSD8 outside the mandate, on Aevum with the real model | "Agent cycles and the injection drill" |
 | H4 | Gas of each operation on Aevum | Median gas: `authorizeWithReceive` 184,444, `permitAndRegister` 257,801, `authorizeByAgent` 229,677, `capture` 91,581, `release` 102,867, `releaseExpired` 87,632; `registerMandate` without permit was not called on Aevum (196,062 locally) | "Gas, judge path and keeper on Aevum" |
@@ -51,6 +51,33 @@ expected") and the other six tests pass.
 Counts after these tests, on a clean checkout (`git archive` of `12b2eb9`, default profile, 10,000 fuzz runs):
 `forge test --no-match-path 'test/fork/*'` 134 passed, 0 failed, 0 skipped in 13 suites (123 for Cagar, 11 for the
 starter kit's `Checkout`); `forge test --match-path 'test/fork/*'` against Aevum 8 passed in 3 suites.
+
+## Merchant capture from a Kernel smart account (fork, 2026-12-08)
+
+`contracts/test/fork/KernelMerchant.t.sol` on a local fork of Aevum testnet (block 5,223,649), using contracts that
+are already on chain: EntryPoint v0.7 `0x0000000071727De22E5E9d8BAf0edAc6f37da032`, Kernel v3.1 factory
+`0xaac5D4240AF87249B3f71BC8E4A2cae074A3E419` (implementation `0xBAC849bB641841b44E965fB01A4Bf5F074f84b4D`) and the
+ECDSA validator `0x845ADb2C711129d4f3966735eD98a9F09fC4cE57`. The test deploys Cagar's three contracts into the fork,
+registers the Kernel account's counterfactual address as the merchant's capture key, and takes a real tUSD8 guest hold
+of 2.00 through `receiveWithAuthorization`. Nothing is sent to Aevum testnet; `contracts/src` is unchanged.
+
+```
+cd contracts && forge test --match-path test/fork/KernelMerchant.t.sol --fork-url https://rpc-test.qday.info -vv
+[PASS] test_kernelAccount_capturesAndReleasesRealHold() (gas: 1101121)
+[PASS] test_kernelAccount_plainKeyCannotCapture() (gas: 577112)
+[PASS] test_kernelAccount_wrongSignerRefused() (gas: 953923)
+Suite result: ok. 3 passed; 0 failed; 0 skipped
+```
+
+- One UserOperation (`initCode` creates the account, `callData` is an ERC-7579 batch of `capture(0.35)` and `release`)
+  through `handleOps`: the payout gets 0.35, the guest gets 1.65 back, the vault holds 0, the hold is closed and the
+  account's nonce is 1.
+- Control: the same UserOperation signed by another key reverts with `FailedOp(0, "AA24 signature error")`; the hold
+  stays open with 0 captured and 2.00 in the vault.
+- Control: the guest's own key cannot call `capture` on the hold.
+- Check that the main test is real: signing it with another key turns it red with the same `AA24` error.
+
+`make test-fork` now runs 11 fork tests in 4 suites, all passed (forge 1.8.7).
 
 ## Demo walkthrough, timed per step on the live site (2026-12-07)
 
