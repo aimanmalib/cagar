@@ -23,7 +23,7 @@ cd contracts
 
 Slither ran 102 detectors over 34 contracts (including OpenZeppelin, which `--exclude-dependencies` leaves out of the
 results) and reported 21 results: 0 high, 4 medium, 13 low, 4 informational. Two of the low and two of the
-informational results are in `src/mocks/MockUSD8.sol`, a test token that is not deployed to Aevum. Three low results are
+informational results are in `src/mocks/MockUSD8.sol`, a test token that is not deployed to Aevum. Two low results are
 in `src/Checkout.sol`, the starter kit's example contract, which Cagar does not deploy.
 
 ## Findings
