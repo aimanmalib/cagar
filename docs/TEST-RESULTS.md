@@ -820,3 +820,17 @@ Commit `7a35110` sets `web.videoUrl` to `https://youtu.be/s7piRgq1DH8` (film v2,
 | Demo section player `src`, WebKit iPhone 13 and Chromium 1440 (Playwright 1.65.1) | `https://www.youtube-nocookie.com/embed/s7piRgq1DH8?rel=0` in both |
 | Player title and channel shown in the frame | "Cagar — hold, charge, release (demo)", Sasa Teguh, in both |
 | Page `scrollWidth` / `clientWidth` with the player loaded | 390 / 390 (iPhone 13), 1440 / 1440 (Chromium) |
+
+## Measured figures on the live home page (2026-12-08)
+
+Commit `ae94b9b` adds "Measured on Aevum testnet" after the three steps (figures from "Spending budget vs hold
+mandate" and the compromised-mode drill in "Agent cycles and the injection drill on Aevum testnet"), deployed as image
+tag `ae94b9b-202612081319`. Full gate on Depot CI for that commit: vitest 384 passed in 60 files, browser suite 146
+passed, `forge test` 134 passed plus 8 on a fork of Aevum. Checked on https://cagar.sasateguh.com/ after the deploy:
+
+| Check | Result |
+|---|---|
+| `curl -s https://cagar.sasateguh.com/` contains the title, `15.00`, `6/6` and the TEST-RESULTS anchor | 4 of 4 |
+| The same with the Malay language cookie: "Diukur di Aevum testnet", `15.00`, "Lihat cara ia diukur" | 3 of 3 |
+| Page `scrollWidth` / `clientWidth` (Playwright 1.65.1) | WebKit iPhone 13: 390 / 390; WebKit 320: 320 / 320 (English and Malay); Chromium 1440: 1440 / 1440 (light and dark) |
+| `measured.test.ts` with `15.00` changed to `14.00` in `locales/en.json` | fails: expected '14.00' to be '15.00' |
