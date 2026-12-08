@@ -52,6 +52,10 @@ const homeReady = async (page: Page, d: Dict) => {
   // line at every width (links that do not fit scroll inside the bar).
   await expect(page.getByRole("link", { name: d.home.hero.deck })).toHaveAttribute("href", CONFIG.web.deckUrl);
   await expect(page.getByRole("link", { name: d.home.hero.source })).toHaveAttribute("href", CONFIG.web.repoUrl);
+  // ADR 0055: the agent line and the stolen-key totals sit in the hero, the totals linking to their forge test.
+  await expect(page.getByTestId("hero-agent")).toHaveText(d.home.hero.agent);
+  await expect(page.getByTestId("hero-proof")).toContainText(d.home.measured.budget.value);
+  await expect(page.getByTestId("hero-proof").locator("a")).toHaveAttribute("href", `${CONFIG.web.repoUrl}/blob/main/contracts/test/compare/BudgetVsMandate.t.sol`);
   await expect(page.locator(".limits-list li")).toHaveCount(Object.keys(d.home.limits.items).length);
   await expect(page.locator(".limits-list li").first()).toHaveText(Object.values(d.home.limits.items as Record<string, string>)[0]);
   const rows = await page.locator(".nav a").evaluateAll((links) => new Set(links.map((a) => (a as HTMLElement).offsetTop)).size);
@@ -77,7 +81,10 @@ const homeReady = async (page: Page, d: Dict) => {
   if (viewport.width <= 430) {
     const box = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
     const [lede, cta, stage] = [await box(".hero-lede"), await box(".hero .actions .btn"), await box(".stage")];
+    const [agent, proof] = [await box(".hero-agent"), await box(".hero-proof")];
     expect(lede.bottom, "lede on the first screen").toBeLessThanOrEqual(viewport.height);
+    expect(agent.bottom, "agent line on the first screen").toBeLessThanOrEqual(viewport.height);
+    expect(proof.bottom, "stolen-key totals on the first screen").toBeLessThanOrEqual(viewport.height);
     expect(cta.bottom, "main button on the first screen").toBeLessThanOrEqual(viewport.height);
     expect(cta.bottom, "main button before the device frames").toBeLessThanOrEqual(stage.top);
   }

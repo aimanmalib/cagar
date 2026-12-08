@@ -124,6 +124,8 @@
     "hero": {
       "start": "Place a demo deposit",
       "path": "Follow the judge path",
+      "agent": "An AI agent can place the deposit. It can never pay anyone.",
+      "proof": "Agent key stolen: the same six attacks took {budget} {symbol} from a spending budget, {mandate} from a hold mandate (test).",
       "live": "Holds placed on Aevum testnet so far: {holds}. Read from the chain up to block {block}.",
       "stage": "The product as it runs",
       "phoneAlt": "The guest checkout on a phone: {merchant} is shown as verified on chain before the guest authorizes a hold",

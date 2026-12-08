@@ -11,6 +11,9 @@ capture, release and expire there.
 
 ### Added
 
+- Home page hero: "An AI agent can place the deposit. It can never pay anyone." under the lede, and the measured
+  stolen-key totals (15.00 tUSD8 from a spending budget, 0 from a hold mandate) linked to
+  `contracts/test/compare/BudgetVsMandate.t.sol`, on the first screen of desktop and phone (ADR 0055).
 - Fork test `contracts/test/fork/KernelMerchant.t.sol`: a Kernel v3.1 smart account, created through the EntryPoint v0.7
   already on Aevum testnet, is a merchant's capture key and charges and releases a real tUSD8 hold in one
   UserOperation; a UserOperation signed by another key is refused (`AA24`). Test only; the contracts are unchanged.

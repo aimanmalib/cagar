@@ -124,6 +124,8 @@
     "hero": {
       "start": "Letak deposit demo",
       "path": "Ikut laluan juri",
+      "agent": "Ejen AI boleh meletakkan deposit. Ia tidak boleh membayar sesiapa.",
+      "proof": "Kunci ejen dicuri: enam serangan yang sama mengambil {budget} {symbol} dari bajet perbelanjaan, {mandate} dari mandat hold (ujian).",
       "live": "Hold yang diletak di Aevum testnet setakat ini: {holds}. Dibaca dari rantaian hingga blok {block}.",
       "stage": "Produk seperti ia berjalan",
       "phoneAlt": "Daftar masuk tetamu di telefon: {merchant} ditunjuk sebagai disahkan di rantaian sebelum tetamu membenarkan hold",

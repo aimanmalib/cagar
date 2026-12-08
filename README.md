@@ -8,9 +8,9 @@
 <a href="https://cagar.sasateguh.com">live demo</a> · <a href="https://youtu.be/s7piRgq1DH8">▶ video, 115 s</a> · <a href="#try-it-with-docker-one-command">one-command demo</a> · <a href="#reuse-it">SDK</a> · <a href="docs/deck.pdf">slides (PDF, 10 pages)</a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#documentation">documentation</a> · <a href="docs/TEST-RESULTS.md">test results</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-On Aevum testnet, 6 of 6 injected agent attacks were stopped with 0 tUSD8 outside the mandate, and the keeper returned 10 of 10 expired holds within 36 s.
+An AI agent can place the deposit. It can never pay anyone. Agent key stolen: the same six attacks took 15.00 tUSD8 from a spending budget, 0 from a hold mandate ([test: `contracts/test/compare/BudgetVsMandate.t.sol`](contracts/test/compare/BudgetVsMandate.t.sol), [measured](#spending-budget-vs-hold-mandate)).
 
-With the agent key stolen, the same six attacks sent 15.00 tUSD8 to the attacker from a spending budget and 0 from a hold mandate ([measured](#spending-budget-vs-hold-mandate)).
+On Aevum testnet, 6 of 6 injected agent attacks were stopped with 0 tUSD8 outside the mandate, and the keeper returned 10 of 10 expired holds within 36 s.
 
 ![The guest checkout after the hold is confirmed: Seri Pantai Homestay is verified on chain, 1.00 tUSD8 is held for 10 minutes, the relayer paid the gas, and the progress shows Signed, Submitted and Confirmed](docs/images/checkout.png)
 

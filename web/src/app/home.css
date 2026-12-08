@@ -16,6 +16,18 @@ main.shell.home { display: block; padding-top: 0; padding-bottom: 0; }
 @keyframes rise { from { transform: translateY(.4em); opacity: .3; } }
 .hero-body { display: grid; gap: calc(var(--u) * 6); }
 .hero-lede { font-size: 1.125em; color: var(--ink-2); max-width: 46ch; }
+/* The agent line (ADR 0055): the product's second promise in the ink colour, a step above the lede, one sentence a line;
+   right under it, its evidence: the stolen-key totals as one quiet line that opens the forge test they come from, with a
+   lock drawn in the held colour. The two buttons follow. */
+.hero-agent { margin-top: calc(var(--u) * 2.5); font-size: 1.25em; font-weight: 700; line-height: 1.25; letter-spacing: -0.015em;
+  color: var(--ink); max-width: 46ch; }
+.hero-agent span { display: block; }
+.hero-proof { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--u); align-items: start; max-width: 46ch;
+  margin-top: calc(var(--u) * 1.5); font-size: .9375em; line-height: 1.4; }
+.hero-proof svg { margin-top: .1em; color: var(--held); }
+.hero-proof a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: .25em;
+  font-variant-numeric: tabular-nums; }
+.hero-proof a:hover { color: var(--ink); text-decoration-color: currentColor; }
 .actions { display: flex; flex-wrap: wrap; gap: calc(var(--u) * 1.5); margin-top: calc(var(--u) * 4); }
 .btn-lg { min-height: calc(var(--u) * 6); padding: 0 calc(var(--u) * 3); }
 .btn-line { background: transparent; color: var(--ink); box-shadow: inset 0 0 0 1.5px currentColor; }
@@ -61,12 +73,16 @@ main.shell.home { display: block; padding-top: 0; padding-bottom: 0; }
   .hero { gap: calc(var(--u) * 3); }
   .hero-body { gap: calc(var(--u) * 5); }
   .hero-lede { font-size: 1em; }
+  .hero-agent { margin-top: calc(var(--u) * 1.5); font-size: 1.0625em; }
+  .hero-proof { margin-top: var(--u); font-size: .875em; }
   .hero-text .actions { margin-top: calc(var(--u) * 3); }
   .stage { padding-bottom: 30%; }
   .phone { width: 38%; }
 }
 @media (max-width: 430px) {
-  .hero { padding-top: calc(var(--u) * 3); }
+  .hero { padding-top: calc(var(--u) * 2); }
+  .hero-lede { line-height: 1.45; }
+  .hero-text .actions { margin-top: calc(var(--u) * 2.5); }
   .hero-title { max-width: none; font-size: calc(var(--saiz-telefon-h1) * .6); letter-spacing: -0.035em; }
 }
 @media (min-width: 960px) {
