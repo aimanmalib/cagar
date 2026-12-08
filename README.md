@@ -42,6 +42,8 @@ No wallet, key or token is needed; every step below runs on Aevum testnet from <
    receipt" checks each capture's lines in the browser against the `itemsHash` on chain.
 3. **Let an agent book inside a mandate.** "Open the agent console", turn on "Assume the model is compromised" and try
    "A merchant outside the mandate": the contract refuses the hold and nothing is paid. "Revoke mandate" stops the agent.
+4. **Ask a merchant for a deposit, as an agent does.** `curl -s -X POST https://cagar.sasateguh.com/api/merchants/seri-pantai/book`
+   answers HTTP 402 with a [hold quote the merchant signed](docs/API.md#merchant-booking-the-x402-style-hold-handshake), shortened: `{"ok":false,"error":"hold_required","quote":{"merchant":"0x26ea…8182","amount":"1000000","holdSeconds":"600",…},"quoteSig":"0xcd04…8e1c","vault":"0x90ea…3c4a","chainId":44005}`
 
 Without the live site: `bash demo/run.sh` runs the same path on a local fork ([one command](#try-it-with-docker-one-command)).
 
@@ -78,7 +80,7 @@ Four lifecycles, every transaction on the explorer ([all hashes and gas](docs/TE
 |---|---|
 | User experience and presentation (15) | The [live site](https://cagar.sasateguh.com): three steps on the home page, no wallet, English and Malay, light and dark, a Signed → Submitted → Confirmed timeline and named errors. The [slides](docs/deck.pdf) tell the problem in ten pages |
 | A clear, well-structured demo (10) | [Judges in 2 minutes](#judges-in-2-minutes) on the live site; [four lifecycles](#on-aevum-testnet) with explorer links, including a refused agent hold; `bash demo/run.sh` repeats the path on a local fork |
-| Documentation (10) | This README, the [architecture](docs/ARCHITECTURE.md) with diagrams and a failure table, the [HTTP API](docs/API.md), the [threat model](docs/SECURITY.md), [test results](docs/TEST-RESULTS.md), [Limitations](#limitations) and the roadmap, and a decision record for each choice in [`docs/decisions/`](docs/decisions/) |
+| Documentation (10) | This README, the [architecture](docs/ARCHITECTURE.md) with diagrams and a failure table, the [HTTP API](docs/API.md), the [threat model](docs/SECURITY.md), [test results](docs/TEST-RESULTS.md), [Limitations](#limitations) and the [roadmap](#roadmap), and a decision record for each choice in [`docs/decisions/`](docs/decisions/) |
 | Innovation and originality (20) | Hold mandates: an agent may place deposits within the owner's limits but cannot capture or move money. Merchants answer HTTP 402 with a signed hold quote. [Spending budget vs hold mandate](#spending-budget-vs-hold-mandate) sets the two side by side; [prior art](#prior-art) says what is borrowed |
 | Technical quality and platform integration (15) | [Where Cagar uses Aevum](#where-cagar-uses-aevum), line by line; [tests and results](#tests-and-results); a relayer that simulates first, keys each request so a repeat sends nothing, and retries a failed send with backoff after reading the nonce again ([ADR 0008](docs/decisions/0008-gasless-relayer.md)) |
 | Real-world utility and market potential (15) | [The problem, with sources](#the-problem-with-sources) and [who pays, and the path to mainnet](#who-pays-and-the-path-to-mainnet) |
@@ -255,8 +257,8 @@ Agent wallets usually get a spending budget. A Cagar agent gets a hold mandate i
 The measured column comes from [`BudgetVsMandate.t.sol`](contracts/test/compare/BudgetVsMandate.t.sol): a reference
 spending-budget wallet and a hold mandate get the same limits (`demoMandate` in `config/cagar.json`: 3.00 tUSD8 per
 7 days) and the six injection-drill attacks, with the attacker holding the agent key. Run it with
-`cd contracts && forge test --match-contract BudgetVsMandate -vv`; the same table on the real tUSD8 is in
-`make test-fork`. Rows and method: [test results](docs/TEST-RESULTS.md#spending-budget-vs-hold-mandate-measured-2026-12-07).
+`cd contracts && forge test --match-path 'test/compare/*' -vv` (8 tests, no RPC needed); the same table on the real
+tUSD8 runs in `make test-fork`. Rows and method: [test results](docs/TEST-RESULTS.md#spending-budget-vs-hold-mandate-measured-2026-12-07).
 
 **How this differs from other hold vaults and escrows.** Escrow designs we know of put the controls on the merchant or
 operator side: someone trusted decides when money is held and released. Cagar keeps the control with the payer. The
@@ -425,8 +427,11 @@ the browser suite and a secret scan.
   ([measured](#building-on-aevum-what-we-measured)); the relayer is a plain server that pays gas for six calls.
 - Signatures are secp256k1 only. Hybrid post-quantum signatures wait for QDay's planned precompile.
 
-**Roadmap:** incremental authorization, partial refunds after capture, more tokens, and mainnet once Aevum mainnet is
-open.
+## Roadmap
+
+- An audit, a multisig owner for `MerchantRegistry`, then Aevum mainnet: the [three steps](#who-pays-and-the-path-to-mainnet).
+- A second token next to tUSD8.
+- Incremental authorization and partial refunds after capture.
 
 ## Security
 
