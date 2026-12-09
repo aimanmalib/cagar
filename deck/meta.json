@@ -19,20 +19,20 @@
   ]
  },
  {
-  "text": "Aevum Builder Challenge #1\nReal-world utility and market potential\nA deposit is money that should come back\n\nCard payments have two steps. Stablecoin payments have one.\n\nHotels, car rentals and EV chargers already hold a deposit on cards, charge what was used, and release the rest. Card networks call it authorization and capture.\nA stablecoin moves by transfer, so a merchant takes the whole amount up front or refunds by hand. Homestays in Melaka and Johor Bahru take the deposit by online transfer and refund it by hand after check-out.\nWho pays: the merchant. Guest and agent pay no gas. One deposit is 363,657 gas, 0.000364 tQDAY at the 1 gwei measured on Aevum testnet. Hypothesis, not yet tested with merchants: a fee on each capture covers the relayer.\n\nSources: Stripe https://docs.stripe.com/payments/place-a-hold-on-a-payment-method\n\nVrbo https://help.vrbo.com/articles/About-refundable-damage-deposits\n\nEnterprise, Arlo Hotels, ChargePoint and two Malaysian homestays: links in the README, Who pays",
+  "text": "Aevum Builder Challenge #1\nReal-world utility and market potential\nA deposit is money that should come back\n\nCard payments have two steps. Stablecoin payments have one.\n\nHotels, car rentals and EV chargers already hold a deposit on cards, charge what was used, and release the rest. Card networks call it authorization and capture.\nA stablecoin moves by transfer. Stripe accepts stablecoins but lists manual capture as not supported; Shopify built an authorize-now, capture-later contract for USDC. Homestays in Melaka and Johor Bahru take the deposit by online transfer and refund it by hand.\nWho pays: the merchant. Guest and agent pay no gas. One deposit is 363,657 gas, 0.000364 tQDAY at the 1 gwei measured on Aevum testnet. Hypothesis, not yet tested with merchants: a fee on each capture covers the relayer.\n\nSources: Stripe https://docs.stripe.com/payments/stablecoin-payments\n\nShopify https://www.shopify.com/news/stablecoins-on-shopify\n\nVrbo, Enterprise, Arlo Hotels, ChargePoint and two Malaysian homestays: links in the README, Demand",
   "links": [
    {
-    "href": "https://docs.stripe.com/payments/place-a-hold-on-a-payment-method",
+    "href": "https://docs.stripe.com/payments/stablecoin-payments",
     "x": 306,
     "y": 851.21875,
-    "w": 800,
+    "w": 627,
     "h": 31
    },
    {
-    "href": "https://help.vrbo.com/articles/About-refundable-damage-deposits",
-    "x": 187,
+    "href": "https://www.shopify.com/news/stablecoins-on-shopify",
+    "x": 218,
     "y": 890.8125,
-    "w": 749,
+    "w": 617,
     "h": 31
    }
   ]

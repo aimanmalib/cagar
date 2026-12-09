@@ -297,6 +297,8 @@ cost per deposit = (184,444 + 91,581 × captures + 87,632) × gas price × QDAY 
 Each extra capture adds 91,581 gas. The fee is the hypothesis above: it has to be larger than that cost per capture,
 and nobody has priced it yet.
 
+### Demand
+
 **Who already pays for holds today.** The same two-step payment runs in three industries, each on card rails:
 
 - Car rental. Enterprise [authorizes the rental and a security deposit](https://www.enterprise.com/en/help/faqs/car-rental-deposit-refunds.html)
@@ -307,6 +309,13 @@ and nobody has priced it yet.
   "up to 30 days" to clear.
 - EV charging. ChargePoint [places a pre-authorization hold](https://www.chargepoint.com/drivers/support/faqs/what-pre-authorization-hold)
   before a session, "released by your bank after the transaction settles for the actual amount used".
+
+**Merchants already take stablecoins, without the hold.** Stripe lets a business
+[accept stablecoin payments](https://docs.stripe.com/payments/stablecoin-payments), which "settle in your Stripe balance
+in your local currency", and its table for the method lists manual capture as "Not supported": the payment cannot be
+held and captured later. Shopify [announced USDC on Shopify Payments](https://www.shopify.com/news/stablecoins-on-shopify)
+on 2025-06-12 with Coinbase and Stripe, and built a contract so merchants get "the familiar 'authorize now, capture
+later' flexibility of credit cards". The hold is the step merchants ask for once stablecoins arrive.
 
 **In Malaysia.** A merchant without card acceptance, or whose guest pays by transfer, has none of this: it takes the
 full amount or returns the deposit by hand. Two homestays publish that process. KP Homestay in Melaka
@@ -320,6 +329,8 @@ transfer and refunds it by hand after check-out. It has the problem Cagar solves
 check-out and cleaning, and no card terminal to lose. The way in is to show the live site to operators we know,
 register them as merchants on testnet with their own price list, and run their next few deposits next to the
 transfer they use now.
+
+### Distribution and mainnet
 
 **Distribution.** A booking platform or a merchant's own site adds a deposit step without running a node or writing
 Solidity: [`@cagar/sdk`](#reuse-it) signs holds, talks to the relayer and checks receipts; the
