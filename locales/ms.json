@@ -513,7 +513,7 @@
       "count": "{n} daripada {max} aksara",
       "run": "Jalankan ejen",
       "running": "Ejen sedang bekerja. Hold menunggu bloknya, jadi ini boleh mengambil masa seminit.",
-      "needMandate": "Belum ada mandat. Jalankan akan mencipta mandat demo di sebelah kiri dahulu (satu transaksi), kemudian memberi ejen tugasan ini.",
+      "needMandate": "Belum ada mandat. Butang ini mencipta mandat demo dahulu (satu transaksi), kemudian memberi ejen tugasan ini.",
       "inactive": "Mandat ini sudah ditarik balik atau tamat. Jalankan juga untuk melihat pengawal atau kontrak menolak, atau cipta yang baharu.",
       "preset": {
         "book": {

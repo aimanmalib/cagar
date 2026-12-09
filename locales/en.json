@@ -513,7 +513,7 @@
       "count": "{n} of {max} characters",
       "run": "Run the agent",
       "running": "The agent is working. A hold waits for its block, so this can take a minute.",
-      "needMandate": "No mandate yet. Run creates the demo mandate on the left first (one transaction), then gives the agent this task.",
+      "needMandate": "No mandate yet. This button creates the demo mandate first (one transaction), then gives the agent this task.",
       "inactive": "This mandate is revoked or expired. Run anyway to watch the guard or the contract refuse, or create a new one.",
       "preset": {
         "book": {
