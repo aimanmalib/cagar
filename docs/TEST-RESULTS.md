@@ -143,7 +143,7 @@ slide 9 take their counts from this table; the contract test counts after 2026-1
 | Coverage (`forge coverage`, quick profile) | lines: `HoldVault` 97.83 %, `MandateBook` 100 %, `MerchantRegistry` 100 % |
 | Fork tests on the real tUSD8 | 7 passed, 0 failed |
 | Explorer verification inputs (`verify-explorer.sh --check`) | 3 of 3 runtime bytecodes match Aevum |
-| Unit and integration (`vitest run`) | 402 passed, 0 failed in 63 files (2026-12-09, Depot gate run `5gfmq9c148` on commit `f175ccb`, which adds the hero agent-line tests, ADR 0055) |
+| Unit and integration (`vitest run`) | 408 passed, 0 failed in 64 files (2026-12-09, Depot gate run `mqpr1533qk` on commit `6155901`, which adds the hold strip and video poster tests, ADR 0056) |
 | Browser suite (Playwright) | 146 runs passed, 0 failed, 0 flaky, 0 skipped (Depot gate run `dld0h0tv58`, commit `5cd3cbd`): Chromium 1440 and WebKit iPhone 13 run every spec, Chromium 320 runs the screen and outage specs |
 
 ## Aevum gas price and cost per deposit (measured, 2026-12-07)
@@ -933,3 +933,24 @@ the viewport height, light and dark themes identical. "Main button" = "Place a d
 
 The e2e home check (`e2e/pages.spec.ts`) asserts the same for the agent line and the stolen-key line on every phone-width
 project, and that the stolen-key link opens `contracts/test/compare/BudgetVsMandate.t.sol`.
+
+## Product strip and video poster on the live site (ADR 0056, 2026-12-09)
+
+Live site at commit `6155901`, home page loaded in Playwright, `getBoundingClientRect().bottom` in CSS pixels against
+the viewport height. "Strip" = the phone's demo-hold strip under the title; "Main button" = "Place a demo deposit".
+From 960 px up the strip is hidden and the device stage beside the text carries the product.
+
+| Browser, viewport | Language | Strip | Agent line | Stolen-key line | Main button | Viewport height | Page wider than viewport |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| WebKit, iPhone 13 (390 × 664 page area) | EN | 329 | 526 | 592 | 656 | 664 | no |
+| WebKit, iPhone 13 (390 × 664 page area) | BM | 299 | 496 | 563 | 627 | 664 | no |
+| Chromium, 320 × 720 | EN | 329 | 548 | 615 | 679 | 720 | no |
+| Chromium, 320 × 720 | BM | 329 | 548 | 635 | 699 | 720 | no |
+| Chromium, 1440 × 900 | EN | hidden | 645 | 726 | 806 | 900 | no |
+| Chromium, 1440 × 900 | BM | hidden | 645 | 726 | 806 | 900 | no |
+
+Demo section, same run, on each of the three browsers: no YouTube iframe on the page before the poster is pressed; after
+the press the player is `https://www.youtube-nocookie.com/embed/s7piRgq1DH8?rel=0&autoplay=1`. The e2e home check
+(`e2e/pages.spec.ts`) asserts the strip on the first phone screen, its absence on desktop, the poster picture drawn,
+and the player only after the press. Full gate on Depot (`mqpr1533qk`, commit `6155901`): vitest 408, e2e 146, forge
+134, fork 11, all passed.
