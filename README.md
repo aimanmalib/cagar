@@ -57,7 +57,7 @@ Chain 44005, deployed 2026-11-23. The contracts cannot be upgraded; their addres
 [`config/cagar.json`](config/cagar.json#L12). Source verification on the explorer follows once this repository is public;
 [`scripts/verify-explorer.sh --check`](scripts/verify-explorer.sh) already shows that the source here compiles to the
 bytecode on chain. The live site runs commit
-[`3c13d57`](https://github.com/aimanmalib/cagar/commit/3c13d5712e7376f8598a6aa305934213f9499d64), deployed 2026-12-08.
+[`f175ccb`](https://github.com/aimanmalib/cagar/commit/f175ccb9d30929521489b92bf4f6432548bd9be3), deployed 2026-12-08.
 
 | Contract | Address |
 |---|---|
@@ -407,7 +407,7 @@ Every number here comes from [docs/TEST-RESULTS.md](docs/TEST-RESULTS.md), which
 - **Browser suite:** 146 Playwright runs, 0 failed and 0 flaky: the guest, host and agent flows on Chromium 1440 px
   and WebKit iPhone 13, and every screen in English and Malay, light and dark, also at 320 px, with no sideways scroll
   and no axe-core WCAG 2.1 A/AA violation.
-- **Unit and integration (vitest):** 399 across 62 files: the relayer (allowlist, idempotency, rate limits, spoofed
+- **Unit and integration (vitest):** 402 across 63 files: the relayer (allowlist, idempotency, rate limits, spoofed
   client IPs, named reverts), indexer and keeper, SDK, 402 API, agent tool guard, MCP server, config and these docs.
 - **On Aevum testnet:** the injection drill again with the real model and the tool guard off: 6 of 6 attempts stopped
   (5 by a named contract revert, 1 by the relayer), 0 tUSD8 outside the mandate. On the live site, 10 relayed holds

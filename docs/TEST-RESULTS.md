@@ -143,7 +143,7 @@ slide 9 take their counts from this table; the contract test counts after 2026-1
 | Coverage (`forge coverage`, quick profile) | lines: `HoldVault` 97.83 %, `MandateBook` 100 %, `MerchantRegistry` 100 % |
 | Fork tests on the real tUSD8 | 7 passed, 0 failed |
 | Explorer verification inputs (`verify-explorer.sh --check`) | 3 of 3 runtime bytecodes match Aevum |
-| Unit and integration (`vitest run`) | 399 passed, 0 failed in 62 files (2026-12-08, Depot gate run `rbb3vctqpc` on commit `3c13d57`, which adds the demo guest retry-time tests, ADR 0054) |
+| Unit and integration (`vitest run`) | 402 passed, 0 failed in 63 files (2026-12-09, Depot gate run `5gfmq9c148` on commit `f175ccb`, which adds the hero agent-line tests, ADR 0055) |
 | Browser suite (Playwright) | 146 runs passed, 0 failed, 0 flaky, 0 skipped (Depot gate run `dld0h0tv58`, commit `5cd3cbd`): Chromium 1440 and WebKit iPhone 13 run every spec, Chromium 320 runs the screen and outage specs |
 
 ## Aevum gas price and cost per deposit (measured, 2026-12-07)
@@ -916,3 +916,20 @@ in a row from one network while the demo guest held 2.15 tUSD8.
 | Sabotage: `retryAt` replaced by now + 3 h | 4 of the new tests fail (3 in `demo-free.test.ts`, 1 in `relayer.test.ts`) |
 | Sabotage: the old locale sentences | the new `relay-errors.test.ts` case fails |
 
+
+## Agent line on the hero's first screen (ADR 0055, 2026-12-09)
+
+Live site at commit `f175ccb`, home page loaded in Playwright, `getBoundingClientRect().bottom` in CSS pixels against
+the viewport height, light and dark themes identical. "Main button" = "Place a demo deposit".
+
+| Browser, viewport | Language | Agent line | Stolen-key line | Main button | Viewport height | Page wider than viewport |
+| --- | --- | --- | --- | --- | --- | --- |
+| Chromium, 1440 × 900 | EN | 645 | 726 | 806 | 900 | no |
+| Chromium, 1440 × 900 | BM | 645 | 726 | 806 | 900 | no |
+| WebKit, iPhone 13 (390 × 664 page area) | EN | 488 | 555 | 623 | 664 | no |
+| WebKit, iPhone 13 (390 × 664 page area) | BM | 456 | 523 | 591 | 664 | no |
+| Chromium, 320 × 720 | EN | 543 | 610 | 678 | 720 | no |
+| Chromium, 320 × 720 | BM | 511 | 598 | 666 | 720 | no |
+
+The e2e home check (`e2e/pages.spec.ts`) asserts the same for the agent line and the stolen-key line on every phone-width
+project, and that the stolen-key link opens `contracts/test/compare/BudgetVsMandate.t.sol`.
