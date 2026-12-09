@@ -2,7 +2,8 @@
 //
 //   node tools/video-shots.mjs --base https://cagar.sasateguh.com --out demo/video/assets/shots [--merchant seri-pantai]
 //     [--item late-checkout,extra-cleaning] [--agent outside] [--inside book] [--only home,agent]
-//     [--hold <holdId> (receipt of an earlier run)] [--expiry <releaseExpired tx hash>] [--links <JSON of an earlier run>]
+//     [--hold <holdId> (receipt of an earlier run)] [--expiry <releaseExpired tx hash>] [--reject <reverted tx hash>]
+//     [--links <JSON of an earlier run>]
 //
 // Chromium, 1280 CSS px wide at device scale 3 (3840 px images), English. One run walks one real lifecycle:
 //   home      reads /
@@ -11,7 +12,8 @@
 //   receipt   reads /r/<holdId> once the indexer shows the release and the browser has checked the itemized lines
 //   agent     on /agent: registers the demo mandate if none is active, runs the <agent> task with "Assume the model is
 //             compromised" on, revokes the mandate (relayed revokeWithSig), then runs the <inside> task against the revoked one
-//   explorer  the block explorer's page of each transaction above (hold, capture logs, revoke) and of <expiry>
+//   explorer  the block explorer's page of each transaction above (hold, capture logs, revoke), of <expiry>, and of
+//             <reject> (an agent hold the contract refused, mined on purpose: the page shows the failed status)
 // Writes <name>.png for each state and boxes.json (element boxes in CSS px of each capture, for the film's camera),
 // prints JSON (files, hold id, tx links); exits 1 on failure. Spends test tokens only through the site's own demo keys.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -28,6 +30,7 @@ const { values } = parseArgs({
     agent: { type: "string", default: "outside" },
     inside: { type: "string", default: "book" },
     expiry: { type: "string" },
+    reject: { type: "string" },
     only: { type: "string" },
     hold: { type: "string" },
     links: { type: "string" },
@@ -168,11 +171,13 @@ try {
   if (steps.has("explorer")) {
     const pages = [["ex-hold", result.links.hold, ""], ["ex-capture", result.links.capture, "?tab=logs"], ["ex-revoke", result.links.revoke, ""]];
     if (values.expiry) pages.push(["ex-expiry", `${explorer}/tx/${values.expiry}`, ""]);
+    if (values.reject) pages.push(["ex-reject", `${explorer}/tx/${values.reject}`, ""]);
     for (const [name, link, tab] of pages) {
       if (!link?.startsWith("http")) continue;
       await page.goto(`${link}${tab}`);
       await page.waitForLoadState("networkidle").catch(() => null);
-      await page.getByText(tab ? /topics/i : /success/i).first().waitFor({ timeout: 60_000 });
+      const shows = tab ? /topics/i : name === "ex-reject" ? /failed|error/i : /success/i;
+      await page.getByText(shows).first().waitFor({ timeout: 60_000 });
       await page.waitForTimeout(2_000);
       await shoot(name);
       result.links[name] = `${link}${tab}`;

@@ -3,12 +3,12 @@
  "baris": [
   {
    "id": "hook",
-   "sari": "Today a deposit means sending the whole amount and hoping it comes back. And an AI agent with a wallet can pay anyone it is told to."
+   "sari": "A deposit today is a full transfer you hope comes back. And an AI agent with a wallet can pay anyone."
   },
   {
    "id": "reveal",
-   "sari": "Cagar holds the deposit instead, the way a hotel holds your card. In tUSD8, on Aevum testnet.",
-   "baca": "Chah-gar holds the deposit instead, the way a hotel holds your card. In tee U S D eight, on Aevum testnet."
+   "sari": "Cagar holds the deposit instead. An AI agent can place that hold, and it can never pay anyone.",
+   "baca": "Chah-gar holds the deposit instead. An AI agent can place that hold, and it can never pay anyone."
   },
   {
    "id": "guest",
@@ -41,8 +41,22 @@
    "baca": "It tries to hold at a stay outside the mandate. The contract refuses: merchant not allowed."
   },
   {
+   "id": "reject",
+   "sari": "Sent to Aevum on purpose, the same request is mined, and the explorer shows it failed."
+  },
+  {
    "id": "revoke",
    "sari": "The owner revokes the mandate with one signature, and the relayer sends it. Now the contract refuses even a booking inside the old limits. The agent can hold a deposit. It can never pay anyone."
+  },
+  {
+   "id": "budget",
+   "sari": "Now assume the agent key itself is stolen. In a contract test, the same six attacks took 15.00 tUSD8 from a plain spending budget, and zero from a hold mandate.",
+   "baca": "Now assume the agent key itself is stolen. In a contract test, the same six attacks took fifteen tee U S D eight from a plain spending budget, and zero from a hold mandate."
+  },
+  {
+   "id": "api",
+   "sari": "Agents ask for a deposit the way they call an API. The merchant answers 402 with a signed quote, and the MCP tool place_hold turns it into a hold.",
+   "baca": "Agents ask for a deposit the way they call an API. The merchant answers four oh two with a signed quote, and the M C P tool, place hold, turns it into a hold."
   },
   {
    "id": "proof",

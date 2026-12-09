@@ -101,9 +101,9 @@
 
   // ---------- scenes ----------
   const hook = column(S("hook"), H.hook.k, [[0, H.hook.h]]);
-  const home = column(S("home"), H.home.k, [[0, H.home.h]]);
+  const home = column(S("home"), H.home.k, [[0, H.home.h], [T.agentcan, H.home.h2]]);
   const pHome = browser(S("home"), [{ f: "home", url: "/", from: 0 }],
-    [[B.home[0] + 1.2, 640, 420, 1], [T.hotel, 640, 420, 1], [T.hotel + 1.6, 940, 630, 1.8]]);
+    [[B.home[0] + 1.2, 640, 420, 1], [T.hold0, 640, 420, 1], [T.hold0 + 1.6, 940, 630, 1.8]]);
   const EX = H.ex;
   const guest = column(S("guest"), H.guest.k, [[0, H.guest.h], [T.relayer, H.guest.h2], [T.explorer, H.guest.h3]]);
   const pGuest = browser(S("guest"),
@@ -126,16 +126,25 @@
   const pExp = browser(S("expiry"), [{ f: "ex-expiry", url: H.expiry.url, from: 0 }],
     [[B.expiry[0], 640, 520, 1.1], [T.keeper, 640, 520, 1.1], [T.relexp, 450, 640, 1.5]],
     [{ x: 360, y: 494, w: 112, h: 30, a: T.relexp + 0.3, b: T.whole }, { x: 266, y: 750, w: 425, h: 32, a: T.whole, b: B.expiry[1] }]);
-  const agent = column(S("agent"), H.agent.k, [[0, H.agent.h], [T.refuses, H.agent.h2], [T.revokes, H.agent.h3], [T.cannot, H.agent.h4]]);
+  // The refusal on screen is the relayer's simulation; ex-reject is the same kind of request mined on purpose (status 0).
+  const agent = column(S("agent"), H.agent.k, [[0, H.agent.h], [T.refuses, H.agent.h2], [T.reject, H.agent.h2b], [T.revokes, H.agent.h3], [T.cannot, H.agent.h4]]);
   const pAg = browser(S("agent"),
-    [{ f: "agent-mandate", url: "/agent", from: 0 }, { f: "agent", url: "/agent", from: T.assume - 0.4 }, { f: "agent-revoked", url: "/agent", from: T.revokes },
+    [{ f: "agent-mandate", url: "/agent", from: 0 }, { f: "agent", url: "/agent", from: T.assume - 0.4 }, { f: "ex-reject", url: EX.reject, from: T.reject - 0.2 },
+      { f: "agent-revoked", url: "/agent", from: T.revokes },
       { f: "ex-revoke", url: EX.revoke, from: T.relayer2 - 0.2 }, { f: "agent-inside", url: "/agent", from: T.inside - 0.6 }],
     [[B.agent[0], 330, 700, 1.6], [T.assume - 0.4, 330, 700, 1.6], [T.compromised, 330, 1440, 1.7], [T.tries + 0.4, 330, 1440, 1.7], [T.tries + 1.6, 900, 1060, 1.7],
-      [T.revokes, 900, 1060, 1.7], [T.revokes + 0.05, 330, 750, 1.45], [T.relayer2 - 0.2, 330, 750, 1.45], [T.relayer2 - 0.15, 450, 640, 1.5],
+      [T.reject - 0.25, 900, 1060, 1.7], [T.reject - 0.2, 560, 540, 1.45], [T.revokes, 560, 540, 1.45], [T.revokes + 0.05, 330, 750, 1.45], [T.relayer2 - 0.2, 330, 750, 1.45], [T.relayer2 - 0.15, 450, 640, 1.5],
       [T.inside - 0.6, 450, 640, 1.5], [T.inside - 0.55, 900, 1100, 1.7]],
     [ring(box("agent-mandate", "mandate"), T.mandate, T.assume - 0.4), { x: 104, y: 1380, w: 450, h: 140, a: T.compromised + 0.3, b: T.tries + 0.6 },
-      ring(box("agent", "blocked"), T.refuses, T.revokes), ring(box("agent-revoked", "status"), T.revokes + 0.4, T.relayer2 - 0.2),
+      ring(box("agent", "blocked"), T.refuses, T.reject - 0.2),
+      { x: 266, y: 494, w: 76, h: 30, a: T.mined, b: T.revokes }, { x: 276, y: 572, w: 985, h: 42, a: T.failed, b: T.revokes }, ring(box("agent-revoked", "status"), T.revokes + 0.4, T.relayer2 - 0.2),
       { x: 360, y: 494, w: 112, h: 30, a: T.relayer2 + 0.2, b: T.inside - 0.6 }, ring(box("agent-inside", "blocked"), T.inside, B.agent[1])]);
+  // Stolen agent key: the six drill attacks against a spending budget and a hold mandate (contract test BudgetVsMandate).
+  const budget = column(S("budget"), H.budget.k, [[0, H.budget.h], [T.fifteen, H.budget.h2], [T.zero3, H.budget.h3]]);
+  const rows = [...S("budget").querySelectorAll(".banding .r")], tot = [...S("budget").querySelectorAll(".banding .jumlah b")];
+  // 402 quote from the live site, then the MCP tool (local smoke run): both are recorded outputs, shortened.
+  const api = column(S("api"), H.api.k, [[0, H.api.h], [T.a402, H.api.h2], [T.mcp, H.api.h3]]);
+  const panes = [...S("api").querySelectorAll(".tx")];
   const proof = column(S("proof"), H.proof.k, [[0, H.proof.h]]);
   const nums = [...S("proof").querySelectorAll(".bukti .k")], tx = S("proof").querySelector(".tx"), src = S("proof").querySelector(".sumber");
   const ak = ["ak-logo", "ak-h", "ak-u", "ak-s"].map((id) => document.getElementById(id));
@@ -161,6 +170,11 @@
     scene(t, "receipt", receipt, pRec);
     scene(t, "expiry", expiry, pExp);
     scene(t, "agent", agent, pAg);
+    scene(t, "budget", budget);
+    rows.forEach((r, i) => { const k = eo(pr(t, T.six3 + i * 0.22, T.six3 + i * 0.22 + 0.4)); r.style.opacity = k; r.style.transform = `translateX(${(1 - k) * 30}px)`; });
+    tot.forEach((n, i) => { const at = [T.fifteen, T.zero3][i], k = eo(pr(t, at, at + 0.5)); n.style.opacity = k; n.style.transform = `scale(${0.8 + 0.2 * k})`; });
+    scene(t, "api", api);
+    panes.forEach((n, i) => { const at = [B.api[0] + 0.6, T.mcp - 0.4][i], k = eo(pr(t, at, at + 0.5)); n.style.opacity = k; n.style.transform = `translateY(${(1 - k) * 30}px)`; });
     scene(t, "proof", proof);
     nums.forEach((n, i) => { const at = [T.six, T.zero2, T.tests][i], k = eo(pr(t, at, at + 0.5)); n.style.opacity = k; n.style.transform = `translateY(${(1 - k) * 40}px)`; });
     const kt = eo(pr(t, T.match3 - 0.6, T.match3)); tx.style.opacity = kt; src.style.opacity = kt;

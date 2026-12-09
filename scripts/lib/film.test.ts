@@ -34,9 +34,9 @@ function speechSeconds(id: string): number {
 }
 
 describe("demo film source", () => {
-  it("is 100 to 120 s long, and every narration line starts in order and ends inside the film", () => {
+  it("is 100 to 150 s long, and every narration line starts in order and ends inside the film", () => {
     expect(film.tempoh).toBeGreaterThanOrEqual(100);
-    expect(film.tempoh).toBeLessThanOrEqual(120);
+    expect(film.tempoh).toBeLessThanOrEqual(150);
     expect(film.suara.map((s) => s.id)).toEqual(script.baris.map((b) => b.id));
     let end = 0;
     for (const { id, mula } of film.suara) {
@@ -51,15 +51,22 @@ describe("demo film source", () => {
     expect(B.hook![0]).toBe(0);
   });
 
+  it("says within 10 s that an agent can place the hold and can never pay anyone", () => {
+    const reveal = script.baris.find((b) => b.id === "reveal")!;
+    expect(reveal.sari).toMatch(/An AI agent can place that hold, and it can never pay anyone\./);
+    expect(T.agentcan).toBeGreaterThan(film.suara.find((s) => s.id === "reveal")!.mula);
+    expect(T.agentcan).toBeLessThanOrEqual(10);
+  });
+
   it("takes every number on screen and in the captions from the measured sources", () => {
     const shown = Object.entries(text)
-      .filter(([k]) => /^(pf_|tx_|lk_|akhir_)/.test(k) || k === "h_json")
+      .filter(([k]) => /^(pf_|tx_|lk_|akhir_|bd_|api_)/.test(k) || k === "h_json")
       .map(([, v]) => String(v))
       .concat(script.baris.map((b) => b.sari))
       .join(" ")
       .replace(/0x[0-9a-fA-F]+…?[0-9a-fA-F]*/g, " ")
       .replace(/\btUSD8\b|\bCC BY 4\.0\b|\b44005\b|\b\d{4}-\d{2}-\d{2}\b|^\d · /gm, " ")
-      .replace(/\b[1-5] · /g, " ");
+      .replace(/\b[1-6] · /g, " ");
     const numbers = [...shown.matchAll(/\d+(?:\.\d+)?/g)].map((m) => m[0]);
     expect(numbers.length).toBeGreaterThan(3);
     for (const n of numbers) {
@@ -75,6 +82,16 @@ describe("demo film source", () => {
     expect(shown.length).toBeGreaterThanOrEqual(4);
     for (const [, head, tail] of shown) {
       expect(new RegExp(`${head}[0-9a-f]*${tail}\\b`).test(results), `${head}…${tail} is not in TEST-RESULTS`).toBe(true);
+    }
+  });
+
+  it("shows only 402 and MCP outputs recorded in the test results", () => {
+    const results = read("docs/TEST-RESULTS.md");
+    const shown = Object.entries(text).filter(([k]) => k.startsWith("api_")).map(([, v]) => String(v)).join(" ");
+    const ids = [...shown.matchAll(/(0x[0-9a-fA-F]{4,})…([0-9a-fA-F]{4,})/g)];
+    expect(ids.length).toBeGreaterThanOrEqual(4);
+    for (const [, head, tail] of ids) {
+      expect(new RegExp(`${head}[0-9a-fA-F]*${tail}\\b`).test(results), `${head}…${tail} is not in TEST-RESULTS`).toBe(true);
     }
   });
 
@@ -95,7 +112,7 @@ describe("demo film source", () => {
       expect(t, k).toBeGreaterThan(0);
       expect(t, k).toBeLessThan(end);
     }
-    const order = ["hook", "home", "guest", "host", "receipt", "agent", "proof", "akhir"];
+    const order = ["hook", "home", "guest", "host", "receipt", "agent", "budget", "api", "proof", "akhir"];
     for (let i = 1; i < order.length; i++) expect(B[order[i]!]![0]).toBeGreaterThan(B[order[i - 1]!]![0]);
   });
 

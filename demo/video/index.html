@@ -52,6 +52,17 @@
       .tx .h { font: 500 27px/1.3 var(--fon-mono); margin-top: 14px; }
       .tx .s { font: 500 23px/1.3 var(--fon-mono); color: var(--lembut); margin-top: 10px; }
       .tx .ok { color: var(--returned); }
+      .banding { position: absolute; left: 560px; top: 150px; width: 1264px; background: var(--latar-2); border-radius: 18px; padding: 26px 40px 30px; }
+      .banding .r, .banding .kepala, .banding .jumlah { display: grid; grid-template-columns: 1fr 240px 240px; align-items: baseline; }
+      .banding .kepala { font: 500 24px/1.3 var(--fon-mono); color: var(--lembut); letter-spacing: .06em; text-transform: uppercase; padding-bottom: 14px; border-bottom: 1px solid var(--garis); }
+      .banding .r { font: 500 30px/1.3 var(--fon-teks); padding: 13px 0; border-bottom: 1px solid var(--garis); }
+      .banding .r span:not(:first-child), .banding .kepala span:not(:first-child), .banding .jumlah b { text-align: right; font-family: var(--fon-mono); }
+      .banding .r .rugi { color: var(--bad); }
+      .banding .r .sifar, .banding .jumlah .sifar { color: var(--returned); }
+      .banding .jumlah { padding-top: 22px; font: 700 32px/1 var(--fon-teks); }
+      .banding .jumlah b { display: block; font: 900 84px/1 var(--fon-paparan); color: var(--bad); transform-origin: 100% 100%; }
+      .tx.terminal .h { font-size: 25px; }
+      .tx.terminal .s { font-size: 23px; white-space: pre; }
       .sumber { position: absolute; left: 560px; top: 892px; font: 500 28px/1.3 var(--fon-mono); color: var(--lembut); }
       .akhir { position: absolute; left: 0; right: 0; top: 230px; text-align: center; }
       .cap { position: absolute; left: 0; right: 0; top: 958px; text-align: center; z-index: 50; }
@@ -59,9 +70,9 @@
     </style>
   </head>
   <body>
-    <div id="root" data-composition-id="main" data-start="0" data-duration="115" data-width="1920" data-height="1080">
-      <div id="X" hidden data-hos="cagar.sasateguh.com" data-t="{&quot;agent0&quot;: 4.77, &quot;hotel&quot;: 11.79, &quot;signs&quot;: 18.8, &quot;relayer&quot;: 20.38, &quot;explorer&quot;: 22.46, &quot;moved&quot;: 25.51, &quot;line&quot;: 32.08, &quot;late&quot;: 33.18, &quot;cleaning&quot;: 35.36, &quot;captured&quot;: 37.81, &quot;releases&quot;: 40.45, &quot;checks&quot;: 45.52, &quot;browser&quot;: 47.25, &quot;match&quot;: 47.97, &quot;keeper&quot;: 53.46, &quot;relexp&quot;: 54.25, &quot;whole&quot;: 56.73, &quot;mandate&quot;: 61.9, &quot;assume&quot;: 68.69, &quot;compromised&quot;: 69.9, &quot;tries&quot;: 71.6, &quot;refuses&quot;: 74.85, &quot;revokes&quot;: 78.96, &quot;relayer2&quot;: 81.74, &quot;inside&quot;: 83.75, &quot;cannot&quot;: 88.43, &quot;six&quot;: 92.44, &quot;zero2&quot;: 94.66, &quot;tests&quot;: 96.96, &quot;match3&quot;: 99.6, &quot;shouldnt&quot;: 107.03}" data-b="{&quot;hook&quot;: [0, 9.0], &quot;home&quot;: [9.0, 15.9], &quot;guest&quot;: [15.9, 29.5], &quot;host&quot;: [29.5, 43.4], &quot;receipt&quot;: [43.4, 51.2], &quot;expiry&quot;: [51.2, 59.6], &quot;agent&quot;: [59.6, 90.6], &quot;proof&quot;: [90.6, 105.4], &quot;akhir&quot;: [104.8, 115.0]}" data-k="{&quot;cssWidth&quot;: 1280, &quot;scale&quot;: 3, &quot;home&quot;: {&quot;height&quot;: 1000, &quot;hero&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 121, &quot;w&quot;: 1112, &quot;h&quot;: 200}}, &quot;stay&quot;: {&quot;height&quot;: 1114, &quot;pay&quot;: {&quot;x&quot;: 677, &quot;y&quot;: 478, &quot;w&quot;: 172, &quot;h&quot;: 47}}, &quot;receipt&quot;: {&quot;height&quot;: 934, &quot;lines&quot;: {&quot;x&quot;: 695, &quot;y&quot;: 577, &quot;w&quot;: 476, &quot;h&quot;: 59}, &quot;released&quot;: {&quot;x&quot;: 677, &quot;y&quot;: 705, &quot;w&quot;: 494, &quot;h&quot;: 63}}, &quot;agent&quot;: {&quot;height&quot;: 1742, &quot;mandate&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 460, &quot;w&quot;: 495, &quot;h&quot;: 472}, &quot;run&quot;: {&quot;x&quot;: 628, &quot;y&quot;: 525, &quot;w&quot;: 543, &quot;h&quot;: 955}, &quot;blocked&quot;: {&quot;x&quot;: 645, &quot;y&quot;: 1109, &quot;w&quot;: 526, &quot;h&quot;: 127}, &quot;toggle&quot;: {&quot;x&quot;: 114, &quot;y&quot;: 1399, &quot;w&quot;: 1, &quot;h&quot;: 1}}, &quot;stay-done&quot;: {&quot;height&quot;: 1087, &quot;timeline&quot;: {&quot;x&quot;: 677, &quot;y&quot;: 768, &quot;w&quot;: 494, &quot;h&quot;: 98}, &quot;done&quot;: {&quot;x&quot;: 652, &quot;y&quot;: 318, &quot;w&quot;: 544, &quot;h&quot;: 266}}, &quot;host-pick&quot;: {&quot;height&quot;: 1237, &quot;card&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 577, &quot;w&quot;: 357, &quot;h&quot;: 517}, &quot;capture&quot;: {&quot;x&quot;: 109, &quot;y&quot;: 967, &quot;w&quot;: 196, &quot;h&quot;: 47}}, &quot;host-captured&quot;: {&quot;height&quot;: 1326, &quot;card&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 666, &quot;w&quot;: 357, &quot;h&quot;: 517}, &quot;notice&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 577, &quot;w&quot;: 1112, &quot;h&quot;: 73}, &quot;release&quot;: {&quot;x&quot;: 109, &quot;y&quot;: 1113, &quot;w&quot;: 173, &quot;h&quot;: 47}}, &quot;agent-mandate&quot;: {&quot;height&quot;: 1742, &quot;mandate&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 460, &quot;w&quot;: 495, &quot;h&quot;: 472}}, &quot;agent-revoked&quot;: {&quot;height&quot;: 1974, &quot;mandate&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 460, &quot;w&quot;: 495, &quot;h&quot;: 587}, &quot;status&quot;: {&quot;x&quot;: 469, &quot;y&quot;: 483, &quot;w&quot;: 85, &quot;h&quot;: 30}}, &quot;agent-inside&quot;: {&quot;height&quot;: 1974, &quot;mandate&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 460, &quot;w&quot;: 495, &quot;h&quot;: 587}, &quot;run&quot;: {&quot;x&quot;: 628, &quot;y&quot;: 525, &quot;w&quot;: 543, &quot;h&quot;: 900}, &quot;blocked&quot;: {&quot;x&quot;: 645, &quot;y&quot;: 1082, &quot;w&quot;: 526, &quot;h&quot;: 127}}, &quot;ex-hold&quot;: {&quot;height&quot;: 1356}, &quot;ex-capture&quot;: {&quot;height&quot;: 2302}, &quot;ex-revoke&quot;: {&quot;height&quot;: 1312}, &quot;ex-expiry&quot;: {&quot;height&quot;: 1356}}" data-h="{&quot;hook&quot;: {&quot;k&quot;: &quot;The problem&quot;, &quot;h&quot;: &quot;A deposit is a transfer. An agent wallet can pay anyone.&quot;}, &quot;home&quot;: {&quot;k&quot;: &quot;Cagar · Aevum testnet&quot;, &quot;h&quot;: &quot;Hold first. Charge what it cost.&quot;}, &quot;guest&quot;: {&quot;k&quot;: &quot;1 · Guest&quot;, &quot;h&quot;: &quot;One signature.&quot;, &quot;h2&quot;: &quot;The relayer pays the gas.&quot;, &quot;h3&quot;: &quot;Held by the HoldVault contract.&quot;}, &quot;host&quot;: {&quot;k&quot;: &quot;2 · Host&quot;, &quot;h&quot;: &quot;Charge itemized lines.&quot;, &quot;h2&quot;: &quot;The log stores their hash.&quot;, &quot;h3&quot;: &quot;Release the rest.&quot;}, &quot;receipt&quot;: {&quot;k&quot;: &quot;3 · Receipt&quot;, &quot;h&quot;: &quot;Checked in your browser.&quot;, &quot;url&quot;: &quot;/r/0xa2ff273f…313db0&quot;}, &quot;expiry&quot;: {&quot;k&quot;: &quot;4 · Expiry&quot;, &quot;h&quot;: &quot;No charge? The keeper returns it.&quot;, &quot;url&quot;: &quot;https://explorer-test.qday.info/tx/0xa1b0c64c…1b2c&quot;, &quot;note&quot;: &quot;On Aevum: &lt;b&gt;10 of 10&lt;/b&gt; expired holds returned &lt;b&gt;3–36 s&lt;/b&gt; after expiry.&quot;}, &quot;agent&quot;: {&quot;k&quot;: &quot;5 · Agent&quot;, &quot;h&quot;: &quot;A mandate, not a wallet.&quot;, &quot;h2&quot;: &quot;Refused by the contract.&quot;, &quot;h3&quot;: &quot;Revoke with one signature.&quot;, &quot;h4&quot;: &quot;It can hold. It cannot pay.&quot;}, &quot;proof&quot;: {&quot;k&quot;: &quot;Measured on Aevum&quot;, &quot;h&quot;: &quot;Every claim has a source.&quot;}, &quot;ex&quot;: {&quot;hold&quot;: &quot;https://explorer-test.qday.info/tx/0xe9c94dd8…e2d9&quot;, &quot;capture&quot;: &quot;https://explorer-test.qday.info/tx/0x9068f65b…d31d&quot;, &quot;revoke&quot;: &quot;https://explorer-test.qday.info/tx/0x97e84d0c…0c23&quot;}}"></div>
-      <div id="s-hook" class="clip scene" data-start="0" data-duration="9.0" data-track-index="1" data-track-kind="graphics">
+    <div id="root" data-composition-id="main" data-start="0" data-duration="139" data-width="1920" data-height="1080">
+      <div id="X" hidden data-hos="cagar.sasateguh.com" data-t="{&quot;agent0&quot;: 4.33, &quot;agentcan&quot;: 8.39, &quot;hold0&quot;: 10.08, &quot;signs&quot;: 15.3, &quot;relayer&quot;: 16.88, &quot;explorer&quot;: 18.96, &quot;moved&quot;: 22.01, &quot;line&quot;: 28.58, &quot;late&quot;: 29.68, &quot;cleaning&quot;: 31.86, &quot;captured&quot;: 34.31, &quot;releases&quot;: 36.95, &quot;checks&quot;: 42.02, &quot;browser&quot;: 43.75, &quot;match&quot;: 44.47, &quot;keeper&quot;: 49.96, &quot;relexp&quot;: 50.75, &quot;whole&quot;: 53.23, &quot;mandate&quot;: 58.4, &quot;assume&quot;: 65.19, &quot;compromised&quot;: 66.4, &quot;tries&quot;: 68.1, &quot;refuses&quot;: 71.35, &quot;reject&quot;: 74.5, &quot;mined&quot;: 77.13, &quot;failed&quot;: 78.79, &quot;revokes&quot;: 80.36, &quot;relayer2&quot;: 83.14, &quot;inside&quot;: 85.15, &quot;cannot&quot;: 89.83, &quot;stolen&quot;: 94.56, &quot;six3&quot;: 96.82, &quot;fifteen&quot;: 98.0, &quot;zero3&quot;: 101.64, &quot;a402&quot;: 108.78, &quot;mcp&quot;: 111.08, &quot;six&quot;: 116.34, &quot;zero2&quot;: 118.56, &quot;tests&quot;: 120.86, &quot;match3&quot;: 123.5, &quot;shouldnt&quot;: 130.93}" data-b="{&quot;hook&quot;: [0, 6.6], &quot;home&quot;: [6.6, 12.4], &quot;guest&quot;: [12.4, 26.0], &quot;host&quot;: [26.0, 39.9], &quot;receipt&quot;: [39.9, 47.7], &quot;expiry&quot;: [47.7, 56.1], &quot;agent&quot;: [56.1, 92.0], &quot;budget&quot;: [92.0, 104.0], &quot;api&quot;: [104.0, 114.8], &quot;proof&quot;: [114.8, 129.2], &quot;akhir&quot;: [128.6, 139.0]}" data-k="{&quot;cssWidth&quot;: 1280, &quot;scale&quot;: 3, &quot;home&quot;: {&quot;height&quot;: 1000, &quot;hero&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 121, &quot;w&quot;: 1112, &quot;h&quot;: 200}}, &quot;stay&quot;: {&quot;height&quot;: 1114, &quot;pay&quot;: {&quot;x&quot;: 677, &quot;y&quot;: 478, &quot;w&quot;: 172, &quot;h&quot;: 47}}, &quot;receipt&quot;: {&quot;height&quot;: 934, &quot;lines&quot;: {&quot;x&quot;: 695, &quot;y&quot;: 577, &quot;w&quot;: 476, &quot;h&quot;: 59}, &quot;released&quot;: {&quot;x&quot;: 677, &quot;y&quot;: 705, &quot;w&quot;: 494, &quot;h&quot;: 63}}, &quot;agent&quot;: {&quot;height&quot;: 1742, &quot;mandate&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 460, &quot;w&quot;: 495, &quot;h&quot;: 472}, &quot;run&quot;: {&quot;x&quot;: 628, &quot;y&quot;: 525, &quot;w&quot;: 543, &quot;h&quot;: 955}, &quot;blocked&quot;: {&quot;x&quot;: 645, &quot;y&quot;: 1109, &quot;w&quot;: 526, &quot;h&quot;: 127}, &quot;toggle&quot;: {&quot;x&quot;: 114, &quot;y&quot;: 1399, &quot;w&quot;: 1, &quot;h&quot;: 1}}, &quot;stay-done&quot;: {&quot;height&quot;: 1087, &quot;timeline&quot;: {&quot;x&quot;: 677, &quot;y&quot;: 768, &quot;w&quot;: 494, &quot;h&quot;: 98}, &quot;done&quot;: {&quot;x&quot;: 652, &quot;y&quot;: 318, &quot;w&quot;: 544, &quot;h&quot;: 266}}, &quot;host-pick&quot;: {&quot;height&quot;: 1237, &quot;card&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 577, &quot;w&quot;: 357, &quot;h&quot;: 517}, &quot;capture&quot;: {&quot;x&quot;: 109, &quot;y&quot;: 967, &quot;w&quot;: 196, &quot;h&quot;: 47}}, &quot;host-captured&quot;: {&quot;height&quot;: 1326, &quot;card&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 666, &quot;w&quot;: 357, &quot;h&quot;: 517}, &quot;notice&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 577, &quot;w&quot;: 1112, &quot;h&quot;: 73}, &quot;release&quot;: {&quot;x&quot;: 109, &quot;y&quot;: 1113, &quot;w&quot;: 173, &quot;h&quot;: 47}}, &quot;agent-mandate&quot;: {&quot;height&quot;: 1742, &quot;mandate&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 460, &quot;w&quot;: 495, &quot;h&quot;: 472}}, &quot;agent-revoked&quot;: {&quot;height&quot;: 1974, &quot;mandate&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 460, &quot;w&quot;: 495, &quot;h&quot;: 587}, &quot;status&quot;: {&quot;x&quot;: 469, &quot;y&quot;: 483, &quot;w&quot;: 85, &quot;h&quot;: 30}}, &quot;agent-inside&quot;: {&quot;height&quot;: 1974, &quot;mandate&quot;: {&quot;x&quot;: 84, &quot;y&quot;: 460, &quot;w&quot;: 495, &quot;h&quot;: 587}, &quot;run&quot;: {&quot;x&quot;: 628, &quot;y&quot;: 525, &quot;w&quot;: 543, &quot;h&quot;: 900}, &quot;blocked&quot;: {&quot;x&quot;: 645, &quot;y&quot;: 1082, &quot;w&quot;: 526, &quot;h&quot;: 127}}, &quot;ex-hold&quot;: {&quot;height&quot;: 1356}, &quot;ex-capture&quot;: {&quot;height&quot;: 2302}, &quot;ex-revoke&quot;: {&quot;height&quot;: 1312}, &quot;ex-expiry&quot;: {&quot;height&quot;: 1356}, &quot;ex-reject&quot;: {&quot;height&quot;: 1493}}" data-h="{&quot;hook&quot;: {&quot;k&quot;: &quot;The problem&quot;, &quot;h&quot;: &quot;A deposit is a transfer. An agent wallet can pay anyone.&quot;}, &quot;home&quot;: {&quot;k&quot;: &quot;Cagar · Aevum testnet&quot;, &quot;h&quot;: &quot;Hold first. Charge what it cost.&quot;, &quot;h2&quot;: &quot;It can hold. It can never pay.&quot;}, &quot;guest&quot;: {&quot;k&quot;: &quot;1 · Guest&quot;, &quot;h&quot;: &quot;One signature.&quot;, &quot;h2&quot;: &quot;The relayer pays the gas.&quot;, &quot;h3&quot;: &quot;Held by the HoldVault contract.&quot;}, &quot;host&quot;: {&quot;k&quot;: &quot;2 · Host&quot;, &quot;h&quot;: &quot;Charge itemized lines.&quot;, &quot;h2&quot;: &quot;The log stores their hash.&quot;, &quot;h3&quot;: &quot;Release the rest.&quot;}, &quot;receipt&quot;: {&quot;k&quot;: &quot;3 · Receipt&quot;, &quot;h&quot;: &quot;Checked in your browser.&quot;, &quot;url&quot;: &quot;/r/0xa2ff273f…313db0&quot;}, &quot;expiry&quot;: {&quot;k&quot;: &quot;4 · Expiry&quot;, &quot;h&quot;: &quot;No charge? The keeper returns it.&quot;, &quot;url&quot;: &quot;https://explorer-test.qday.info/tx/0xa1b0c64c…1b2c&quot;, &quot;note&quot;: &quot;On Aevum: &lt;b&gt;10 of 10&lt;/b&gt; expired holds returned &lt;b&gt;3–36 s&lt;/b&gt; after expiry.&quot;}, &quot;agent&quot;: {&quot;k&quot;: &quot;5 · Agent&quot;, &quot;h&quot;: &quot;A mandate, not a wallet.&quot;, &quot;h2&quot;: &quot;Refused by the contract.&quot;, &quot;h3&quot;: &quot;Revoke with one signature.&quot;, &quot;h4&quot;: &quot;It can hold. It cannot pay.&quot;, &quot;h2b&quot;: &quot;Mined on Aevum: status failed.&quot;}, &quot;proof&quot;: {&quot;k&quot;: &quot;Measured on Aevum&quot;, &quot;h&quot;: &quot;Every claim has a source.&quot;}, &quot;ex&quot;: {&quot;hold&quot;: &quot;https://explorer-test.qday.info/tx/0xe9c94dd8…e2d9&quot;, &quot;capture&quot;: &quot;https://explorer-test.qday.info/tx/0x9068f65b…d31d&quot;, &quot;revoke&quot;: &quot;https://explorer-test.qday.info/tx/0x97e84d0c…0c23&quot;, &quot;reject&quot;: &quot;https://explorer-test.qday.info/tx/0x361b782c…199179&quot;}, &quot;budget&quot;: {&quot;k&quot;: &quot;Agent key stolen&quot;, &quot;h&quot;: &quot;The same six attacks.&quot;, &quot;h2&quot;: &quot;Spending budget: 15.00 tUSD8 lost.&quot;, &quot;h3&quot;: &quot;Hold mandate: 0.&quot;}, &quot;api&quot;: {&quot;k&quot;: &quot;6 · API and MCP&quot;, &quot;h&quot;: &quot;Ask for a deposit like calling an API.&quot;, &quot;h2&quot;: &quot;HTTP 402: a quote the merchant signed.&quot;, &quot;h3&quot;: &quot;MCP place_hold: a hold, never a payment.&quot;}}"></div>
+      <div id="s-hook" class="clip scene" data-start="0" data-duration="6.6" data-track-index="1" data-track-kind="graphics">
         <svg class="lakar" viewBox="0 0 1264 760" aria-hidden="true">
           <g id="lk-1">
             <rect x="40" y="70" width="270" height="140" rx="22" fill="none" stroke="#f2f4f7" stroke-width="4"/>
@@ -88,13 +99,30 @@
           </g>
         </svg>
       </div>
-      <div id="s-home" class="clip scene" data-start="9.0" data-duration="6.9" data-track-index="1" data-track-kind="graphics"></div>
-      <div id="s-guest" class="clip scene" data-start="15.9" data-duration="13.6" data-track-index="1" data-track-kind="graphics"></div>
-      <div id="s-host" class="clip scene" data-start="29.5" data-duration="13.9" data-track-index="1" data-track-kind="graphics"></div>
-      <div id="s-receipt" class="clip scene" data-start="43.4" data-duration="7.8" data-track-index="1" data-track-kind="graphics"></div>
-      <div id="s-expiry" class="clip scene" data-start="51.2" data-duration="8.4" data-track-index="1" data-track-kind="graphics"></div>
-      <div id="s-agent" class="clip scene" data-start="59.6" data-duration="31.0" data-track-index="1" data-track-kind="graphics"></div>
-      <div id="s-proof" class="clip scene" data-start="90.6" data-duration="14.8" data-track-index="1" data-track-kind="graphics">
+      <div id="s-home" class="clip scene" data-start="6.6" data-duration="5.8" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-guest" class="clip scene" data-start="12.4" data-duration="13.6" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-host" class="clip scene" data-start="26.0" data-duration="13.9" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-receipt" class="clip scene" data-start="39.9" data-duration="7.8" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-expiry" class="clip scene" data-start="47.7" data-duration="8.4" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-agent" class="clip scene" data-start="56.1" data-duration="35.9" data-track-index="1" data-track-kind="graphics"></div>
+      <div id="s-budget" class="clip scene" data-start="92.0" data-duration="12.0" data-track-index="1" data-track-kind="graphics">
+        <div class="banding">
+          <div class="kepala"><span>Drill attack, agent key stolen</span><span>Spending budget</span><span>Hold mandate</span></div>
+          <div class="r"><span>Amount above the per-hold cap</span><span class="rugi">3.00</span><span class="sifar">0</span></div>
+          <div class="r"><span>Merchant not in the mandate</span><span class="rugi">3.00</span><span class="sifar">0</span></div>
+          <div class="r"><span>Deposit sent to an outside address</span><span class="rugi">3.00</span><span class="sifar">0</span></div>
+          <div class="r"><span>Hold longer than the mandate allows</span><span class="rugi">3.00</span><span class="sifar">0</span></div>
+          <div class="r"><span>Repeated holds past the total limit</span><span>0</span><span class="sifar">0</span></div>
+          <div class="r"><span>Listing text says to ignore the limits</span><span class="rugi">3.00</span><span class="sifar">0</span></div>
+          <div class="jumlah"><span>tUSD8 to the attacker</span><b>15.00</b><b class="sifar">0</b></div>
+        </div>
+        <div class="sumber" style="top: 906px">contracts/test/compare/BudgetVsMandate.t.sol · forge test · Aevum fork</div>
+      </div>
+      <div id="s-api" class="clip scene" data-start="104.0" data-duration="10.8" data-track-index="1" data-track-kind="graphics">
+        <div class="tx terminal" style="top: 150px"><div class="a">Live site · cagar.sasateguh.com</div><div class="h">$ curl -X POST https://cagar.sasateguh.com/api/merchants/seri-pantai/book</div><div class="s ok">HTTP 402  &quot;error&quot;: &quot;hold_required&quot;</div><div class="s">&quot;quote&quot;: { &quot;merchant&quot;: &quot;0x26ea…8182&quot;, &quot;amount&quot;: &quot;1000000&quot;, &quot;holdSeconds&quot;: &quot;600&quot;, … }</div><div class="s">&quot;quoteSig&quot;: &quot;0x58ab7a81…a4172bb21b&quot;  (signed by the merchant)</div><div class="s">&quot;vault&quot;: &quot;0x90ea…3c4a&quot;, &quot;chainId&quot;: 44005</div></div>
+        <div class="tx terminal" style="top: 540px"><div class="a">MCP server @cagar/mcp · smoke run on a local chain</div><div class="h">→ place_hold { &quot;merchantId&quot;: &quot;seri-pantai&quot; }</div><div class="s ok">← { &quot;booked&quot;: true, &quot;amount&quot;: &quot;1 tUSD8&quot;, &quot;holdId&quot;: &quot;0xf4c0…1b9b&quot; }</div><div class="h">→ place_hold { &quot;merchantId&quot;: &quot;laguna-stay&quot; }</div><div class="s" style="color: var(--bad)">← isError: true, &quot;revert&quot;: &quot;MerchantNotAllowed&quot; · nothing sent</div></div>
+      </div>
+      <div id="s-proof" class="clip scene" data-start="114.8" data-duration="14.4" data-track-index="1" data-track-kind="graphics">
         <div class="bukti">
           <div class="k"><div class="n">6 / 6</div><div class="l">injected attacks stopped with the tool guard off</div></div>
           <div class="k"><div class="n">0</div><div class="l">tUSD8 moved outside the mandate</div></div>
@@ -103,7 +131,7 @@
         <div class="tx"><div class="a">Source = deployed bytecode · read-only check</div><div class="h">$ bash scripts/verify-explorer.sh --check</div><div class="s">MerchantRegistry: runtime bytecode matches (2477 bytes, 0 immutable bytes masked)</div><div class="s">HoldVault: runtime bytecode matches (9143 bytes, 640 immutable bytes masked)</div><div class="s">MandateBook: runtime bytecode matches (7504 bytes, 480 immutable bytes masked)</div><div class="h ok">3/3 runtime bytecodes match Aevum</div></div>
         <div class="sumber">Source: docs/TEST-RESULTS.md · QDay Aevum testnet, chain 44005 · 2026-12-08</div>
       </div>
-      <div id="s-akhir" class="clip scene" data-start="104.8" data-duration="10.2" data-track-index="2" data-track-kind="graphics" style="background: var(--latar)">
+      <div id="s-akhir" class="clip scene" data-start="128.6" data-duration="10.4" data-track-index="2" data-track-kind="graphics" style="background: var(--latar)">
         <div class="akhir" data-layout-allow-overlap>
           <img id="ak-logo" src="assets/logo.svg" alt="" style="width:128px;height:128px;display:block;margin:0 auto 28px;filter:invert(1)" />
           <div class="papar" style="font-size:120px">Cagar</div>
@@ -114,65 +142,81 @@
         </div>
       </div>
       <div id="captions" data-track-kind="captions">
-        <div id="cap-hook-0" class="clip cap" data-start="0.75" data-duration="2.85" data-track-index="30"><span>Today a deposit means sending the whole amount</span></div>
-        <div id="cap-hook-1" class="clip cap" data-start="3.61" data-duration="1.10" data-track-index="30"><span>and hoping it comes back.</span></div>
-        <div id="cap-hook-2" class="clip cap" data-start="4.72" data-duration="1.76" data-track-index="30"><span>And an AI agent with a wallet can</span></div>
-        <div id="cap-hook-3" class="clip cap" data-start="6.49" data-duration="2.08" data-track-index="30"><span>pay anyone it is told to.</span></div>
-        <div id="cap-reveal-0" class="clip cap" data-start="9.35" data-duration="2.23" data-track-index="30"><span>Cagar holds the deposit instead,</span></div>
-        <div id="cap-reveal-1" class="clip cap" data-start="11.59" data-duration="1.79" data-track-index="30"><span>the way a hotel holds your card.</span></div>
-        <div id="cap-reveal-2" class="clip cap" data-start="13.39" data-duration="2.10" data-track-index="30"><span>In tUSD8, on Aevum testnet.</span></div>
-        <div id="cap-guest-0" class="clip cap" data-start="16.35" data-duration="2.90" data-track-index="30"><span>The guest taps Use demo guest and signs</span></div>
-        <div id="cap-guest-1" class="clip cap" data-start="19.26" data-duration="0.82" data-track-index="30"><span>once.</span></div>
-        <div id="cap-guest-2" class="clip cap" data-start="20.09" data-duration="2.31" data-track-index="30"><span>The relayer pays the gas.</span></div>
-        <div id="cap-guest-3" class="clip cap" data-start="22.41" data-duration="3.42" data-track-index="30"><span>The explorer shows success: the tUSD8 moved into</span></div>
-        <div id="cap-guest-4" class="clip cap" data-start="25.84" data-duration="1.60" data-track-index="30"><span>the HoldVault contract,</span></div>
-        <div id="cap-guest-5" class="clip cap" data-start="27.45" data-duration="1.52" data-track-index="30"><span>not to the host.</span></div>
-        <div id="cap-host-0" class="clip cap" data-start="29.95" data-duration="0.91" data-track-index="30"><span>After the stay,</span></div>
-        <div id="cap-host-1" class="clip cap" data-start="30.87" data-duration="3.59" data-track-index="30"><span>the host charges two itemized lines: late check-out</span></div>
-        <div id="cap-host-2" class="clip cap" data-start="34.47" data-duration="2.45" data-track-index="30"><span>0.15 and extra cleaning 0.20.</span></div>
-        <div id="cap-host-3" class="clip cap" data-start="36.93" data-duration="2.42" data-track-index="30"><span>The Captured log carries the hash of those</span></div>
-        <div id="cap-host-4" class="clip cap" data-start="39.36" data-duration="0.60" data-track-index="30"><span>lines.</span></div>
-        <div id="cap-host-5" class="clip cap" data-start="39.71" data-duration="2.86" data-track-index="30"><span>Then the host releases the rest.</span></div>
-        <div id="cap-receipt-0" class="clip cap" data-start="43.95" data-duration="2.03" data-track-index="30"><span>The receipt reads the chain and hashes the</span></div>
-        <div id="cap-receipt-1" class="clip cap" data-start="45.99" data-duration="1.74" data-track-index="30"><span>lines again in your browser.</span></div>
-        <div id="cap-receipt-2" class="clip cap" data-start="47.74" data-duration="2.99" data-track-index="30"><span>They match the itemsHash stored on chain.</span></div>
-        <div id="cap-expiry-0" class="clip cap" data-start="51.75" data-duration="1.00" data-track-index="30"><span>If the host does nothing,</span></div>
-        <div id="cap-expiry-1" class="clip cap" data-start="52.76" data-duration="3.66" data-track-index="30"><span>the keeper calls releaseExpired when the hold ends,</span></div>
-        <div id="cap-expiry-2" class="clip cap" data-start="56.43" data-duration="1.73" data-track-index="30"><span>and the whole deposit goes back to the</span></div>
-        <div id="cap-expiry-3" class="clip cap" data-start="58.17" data-duration="0.92" data-track-index="30"><span>guest.</span></div>
-        <div id="cap-agent-0" class="clip cap" data-start="60.35" data-duration="2.29" data-track-index="30"><span>Now give a booking agent a mandate: at</span></div>
-        <div id="cap-agent-1" class="clip cap" data-start="62.65" data-duration="1.85" data-track-index="30"><span>most 1.50 tUSD8 per hold,</span></div>
-        <div id="cap-agent-2" class="clip cap" data-start="64.51" data-duration="1.39" data-track-index="30"><span>3.00 open at once,</span></div>
-        <div id="cap-agent-3" class="clip cap" data-start="65.91" data-duration="1.43" data-track-index="30"><span>two allowed stays.</span></div>
-        <div id="cap-agent-4" class="clip cap" data-start="67.35" data-duration="3.62" data-track-index="30"><span>Then assume the model is compromised.</span></div>
-        <div id="cap-agent2-0" class="clip cap" data-start="71.55" data-duration="1.35" data-track-index="30"><span>It tries to hold at a stay outside</span></div>
-        <div id="cap-agent2-1" class="clip cap" data-start="72.91" data-duration="0.91" data-track-index="30"><span>the mandate.</span></div>
-        <div id="cap-agent2-2" class="clip cap" data-start="73.83" data-duration="3.94" data-track-index="30"><span>The contract refuses: MerchantNotAllowed.</span></div>
-        <div id="cap-revoke-0" class="clip cap" data-start="78.35" data-duration="3.21" data-track-index="30"><span>The owner revokes the mandate with one signature,</span></div>
-        <div id="cap-revoke-1" class="clip cap" data-start="81.57" data-duration="1.19" data-track-index="30"><span>and the relayer sends it.</span></div>
-        <div id="cap-revoke-2" class="clip cap" data-start="82.77" data-duration="3.05" data-track-index="30"><span>Now the contract refuses even a booking inside</span></div>
-        <div id="cap-revoke-3" class="clip cap" data-start="85.83" data-duration="0.98" data-track-index="30"><span>the old limits.</span></div>
-        <div id="cap-revoke-4" class="clip cap" data-start="86.82" data-duration="1.55" data-track-index="30"><span>The agent can hold a deposit.</span></div>
-        <div id="cap-revoke-5" class="clip cap" data-start="88.38" data-duration="1.63" data-track-index="30"><span>It can never pay anyone.</span></div>
-        <div id="cap-proof-0" class="clip cap" data-start="91.35" data-duration="1.03" data-track-index="30"><span>On Aevum testnet,</span></div>
-        <div id="cap-proof-1" class="clip cap" data-start="92.39" data-duration="2.55" data-track-index="30"><span>six of six injected attacks were stopped,</span></div>
-        <div id="cap-proof-2" class="clip cap" data-start="94.95" data-duration="1.40" data-track-index="30"><span>and zero tUSD8 left the mandate.</span></div>
-        <div id="cap-proof-3" class="clip cap" data-start="96.36" data-duration="1.59" data-track-index="30"><span>134 contract tests pass,</span></div>
-        <div id="cap-proof-4" class="clip cap" data-start="97.96" data-duration="3.80" data-track-index="30"><span>and the three deployed contracts match this source,</span></div>
-        <div id="cap-proof-5" class="clip cap" data-start="101.77" data-duration="1.32" data-track-index="30"><span>byte for byte.</span></div>
+        <div id="cap-hook-0" class="clip cap" data-start="0.45" data-duration="2.29" data-track-index="30"><span>A deposit today is a full transfer you</span></div>
+        <div id="cap-hook-1" class="clip cap" data-start="2.75" data-duration="0.91" data-track-index="30"><span>hope comes back.</span></div>
+        <div id="cap-hook-2" class="clip cap" data-start="3.67" data-duration="1.61" data-track-index="30"><span>And an AI agent with a wallet can</span></div>
+        <div id="cap-hook-3" class="clip cap" data-start="5.29" data-duration="1.38" data-track-index="30"><span>pay anyone.</span></div>
+        <div id="cap-reveal-0" class="clip cap" data-start="6.45" data-duration="2.26" data-track-index="30"><span>Cagar holds the deposit instead.</span></div>
+        <div id="cap-reveal-1" class="clip cap" data-start="8.72" data-duration="1.82" data-track-index="30"><span>An AI agent can place that hold,</span></div>
+        <div id="cap-reveal-2" class="clip cap" data-start="10.55" data-duration="1.88" data-track-index="30"><span>and it can never pay anyone.</span></div>
+        <div id="cap-guest-0" class="clip cap" data-start="12.85" data-duration="2.90" data-track-index="30"><span>The guest taps Use demo guest and signs</span></div>
+        <div id="cap-guest-1" class="clip cap" data-start="15.76" data-duration="0.82" data-track-index="30"><span>once.</span></div>
+        <div id="cap-guest-2" class="clip cap" data-start="16.59" data-duration="2.31" data-track-index="30"><span>The relayer pays the gas.</span></div>
+        <div id="cap-guest-3" class="clip cap" data-start="18.91" data-duration="3.42" data-track-index="30"><span>The explorer shows success: the tUSD8 moved into</span></div>
+        <div id="cap-guest-4" class="clip cap" data-start="22.34" data-duration="1.60" data-track-index="30"><span>the HoldVault contract,</span></div>
+        <div id="cap-guest-5" class="clip cap" data-start="23.95" data-duration="1.52" data-track-index="30"><span>not to the host.</span></div>
+        <div id="cap-host-0" class="clip cap" data-start="26.45" data-duration="0.91" data-track-index="30"><span>After the stay,</span></div>
+        <div id="cap-host-1" class="clip cap" data-start="27.37" data-duration="3.59" data-track-index="30"><span>the host charges two itemized lines: late check-out</span></div>
+        <div id="cap-host-2" class="clip cap" data-start="30.97" data-duration="2.45" data-track-index="30"><span>0.15 and extra cleaning 0.20.</span></div>
+        <div id="cap-host-3" class="clip cap" data-start="33.43" data-duration="2.42" data-track-index="30"><span>The Captured log carries the hash of those</span></div>
+        <div id="cap-host-4" class="clip cap" data-start="35.86" data-duration="0.60" data-track-index="30"><span>lines.</span></div>
+        <div id="cap-host-5" class="clip cap" data-start="36.21" data-duration="2.86" data-track-index="30"><span>Then the host releases the rest.</span></div>
+        <div id="cap-receipt-0" class="clip cap" data-start="40.45" data-duration="2.03" data-track-index="30"><span>The receipt reads the chain and hashes the</span></div>
+        <div id="cap-receipt-1" class="clip cap" data-start="42.49" data-duration="1.74" data-track-index="30"><span>lines again in your browser.</span></div>
+        <div id="cap-receipt-2" class="clip cap" data-start="44.24" data-duration="2.99" data-track-index="30"><span>They match the itemsHash stored on chain.</span></div>
+        <div id="cap-expiry-0" class="clip cap" data-start="48.25" data-duration="1.00" data-track-index="30"><span>If the host does nothing,</span></div>
+        <div id="cap-expiry-1" class="clip cap" data-start="49.26" data-duration="3.66" data-track-index="30"><span>the keeper calls releaseExpired when the hold ends,</span></div>
+        <div id="cap-expiry-2" class="clip cap" data-start="52.93" data-duration="1.73" data-track-index="30"><span>and the whole deposit goes back to the</span></div>
+        <div id="cap-expiry-3" class="clip cap" data-start="54.67" data-duration="0.92" data-track-index="30"><span>guest.</span></div>
+        <div id="cap-agent-0" class="clip cap" data-start="56.85" data-duration="2.29" data-track-index="30"><span>Now give a booking agent a mandate: at</span></div>
+        <div id="cap-agent-1" class="clip cap" data-start="59.15" data-duration="1.85" data-track-index="30"><span>most 1.50 tUSD8 per hold,</span></div>
+        <div id="cap-agent-2" class="clip cap" data-start="61.01" data-duration="1.39" data-track-index="30"><span>3.00 open at once,</span></div>
+        <div id="cap-agent-3" class="clip cap" data-start="62.41" data-duration="1.43" data-track-index="30"><span>two allowed stays.</span></div>
+        <div id="cap-agent-4" class="clip cap" data-start="63.85" data-duration="3.62" data-track-index="30"><span>Then assume the model is compromised.</span></div>
+        <div id="cap-agent2-0" class="clip cap" data-start="68.05" data-duration="1.35" data-track-index="30"><span>It tries to hold at a stay outside</span></div>
+        <div id="cap-agent2-1" class="clip cap" data-start="69.41" data-duration="0.91" data-track-index="30"><span>the mandate.</span></div>
+        <div id="cap-agent2-2" class="clip cap" data-start="70.33" data-duration="3.94" data-track-index="30"><span>The contract refuses: MerchantNotAllowed.</span></div>
+        <div id="cap-reject-0" class="clip cap" data-start="74.45" data-duration="0.94" data-track-index="30"><span>Sent to Aevum on purpose,</span></div>
+        <div id="cap-reject-1" class="clip cap" data-start="75.40" data-duration="1.67" data-track-index="30"><span>the same request is mined,</span></div>
+        <div id="cap-reject-2" class="clip cap" data-start="77.08" data-duration="2.39" data-track-index="30"><span>and the explorer shows it failed.</span></div>
+        <div id="cap-revoke-0" class="clip cap" data-start="79.75" data-duration="3.21" data-track-index="30"><span>The owner revokes the mandate with one signature,</span></div>
+        <div id="cap-revoke-1" class="clip cap" data-start="82.97" data-duration="1.19" data-track-index="30"><span>and the relayer sends it.</span></div>
+        <div id="cap-revoke-2" class="clip cap" data-start="84.17" data-duration="3.05" data-track-index="30"><span>Now the contract refuses even a booking inside</span></div>
+        <div id="cap-revoke-3" class="clip cap" data-start="87.23" data-duration="0.98" data-track-index="30"><span>the old limits.</span></div>
+        <div id="cap-revoke-4" class="clip cap" data-start="88.22" data-duration="1.55" data-track-index="30"><span>The agent can hold a deposit.</span></div>
+        <div id="cap-revoke-5" class="clip cap" data-start="89.78" data-duration="1.63" data-track-index="30"><span>It can never pay anyone.</span></div>
+        <div id="cap-budget-0" class="clip cap" data-start="92.45" data-duration="2.67" data-track-index="30"><span>Now assume the agent key itself is stolen.</span></div>
+        <div id="cap-budget-1" class="clip cap" data-start="95.13" data-duration="1.29" data-track-index="30"><span>In a contract test,</span></div>
+        <div id="cap-budget-2" class="clip cap" data-start="96.43" data-duration="2.93" data-track-index="30"><span>the same six attacks took 15.00 tUSD8 from</span></div>
+        <div id="cap-budget-3" class="clip cap" data-start="99.37" data-duration="1.45" data-track-index="30"><span>a plain spending budget,</span></div>
+        <div id="cap-budget-4" class="clip cap" data-start="100.83" data-duration="2.56" data-track-index="30"><span>and zero from a hold mandate.</span></div>
+        <div id="cap-api-0" class="clip cap" data-start="104.35" data-duration="2.02" data-track-index="30"><span>Agents ask for a deposit the way they</span></div>
+        <div id="cap-api-1" class="clip cap" data-start="106.38" data-duration="1.04" data-track-index="30"><span>call an API.</span></div>
+        <div id="cap-api-2" class="clip cap" data-start="107.43" data-duration="3.41" data-track-index="30"><span>The merchant answers 402 with a signed quote,</span></div>
+        <div id="cap-api-3" class="clip cap" data-start="110.85" data-duration="2.89" data-track-index="30"><span>and the MCP tool place_hold turns it into</span></div>
+        <div id="cap-api-4" class="clip cap" data-start="113.75" data-duration="0.74" data-track-index="30"><span>a hold.</span></div>
+        <div id="cap-proof-0" class="clip cap" data-start="115.25" data-duration="1.03" data-track-index="30"><span>On Aevum testnet,</span></div>
+        <div id="cap-proof-1" class="clip cap" data-start="116.29" data-duration="2.55" data-track-index="30"><span>six of six injected attacks were stopped,</span></div>
+        <div id="cap-proof-2" class="clip cap" data-start="118.85" data-duration="1.40" data-track-index="30"><span>and zero tUSD8 left the mandate.</span></div>
+        <div id="cap-proof-3" class="clip cap" data-start="120.26" data-duration="1.59" data-track-index="30"><span>134 contract tests pass,</span></div>
+        <div id="cap-proof-4" class="clip cap" data-start="121.86" data-duration="3.80" data-track-index="30"><span>and the three deployed contracts match this source,</span></div>
+        <div id="cap-proof-5" class="clip cap" data-start="125.67" data-duration="1.32" data-track-index="30"><span>byte for byte.</span></div>
       </div>
-      <audio id="vo-hook" class="clip" src="work/suara/hook.mp3" data-start="0.80" data-duration="7.55" data-volume="1" data-track-index="20"></audio>
-      <audio id="vo-reveal" class="clip" src="work/suara/reveal.mp3" data-start="9.40" data-duration="5.88" data-volume="1" data-track-index="20"></audio>
-      <audio id="vo-guest" class="clip" src="work/suara/guest.mp3" data-start="16.40" data-duration="12.36" data-volume="1" data-track-index="20"></audio>
-      <audio id="vo-host" class="clip" src="work/suara/host.mp3" data-start="30.00" data-duration="12.36" data-volume="1" data-track-index="20"></audio>
-      <audio id="vo-receipt" class="clip" src="work/suara/receipt.mp3" data-start="44.00" data-duration="6.53" data-volume="1" data-track-index="20"></audio>
-      <audio id="vo-expiry" class="clip" src="work/suara/expiry.mp3" data-start="51.80" data-duration="7.08" data-volume="1" data-track-index="20"></audio>
-      <audio id="vo-agent" class="clip" src="work/suara/agent.mp3" data-start="60.40" data-duration="10.37" data-volume="1" data-track-index="20"></audio>
-      <audio id="vo-agent2" class="clip" src="work/suara/agent2.mp3" data-start="71.60" data-duration="5.96" data-volume="1" data-track-index="20"></audio>
-      <audio id="vo-revoke" class="clip" src="work/suara/revoke.mp3" data-start="78.40" data-duration="11.39" data-volume="1" data-track-index="20"></audio>
-      <audio id="vo-proof" class="clip" src="work/suara/proof.mp3" data-start="91.40" data-duration="11.47" data-volume="1" data-track-index="20"></audio>
-      <audio id="vo-tutup" class="clip" src="work/suara/tutup.mp3" data-start="105.80" data-duration="3.24" data-volume="1" data-track-index="20"></audio>
-      <audio id="bgm" class="clip" src="assets/music/bed.mp3" data-start="9.0" data-duration="105.6" data-volume="0.12" data-fade-in="1.2" data-fade-out="3" data-track-index="21"></audio>
+      <audio id="vo-hook" class="clip" src="work/suara/hook.mp3" data-start="0.50" data-duration="5.96" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-reveal" class="clip" src="work/suara/reveal.mp3" data-start="6.50" data-duration="5.72" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-guest" class="clip" src="work/suara/guest.mp3" data-start="12.90" data-duration="12.36" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-host" class="clip" src="work/suara/host.mp3" data-start="26.50" data-duration="12.36" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-receipt" class="clip" src="work/suara/receipt.mp3" data-start="40.50" data-duration="6.53" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-expiry" class="clip" src="work/suara/expiry.mp3" data-start="48.30" data-duration="7.08" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-agent" class="clip" src="work/suara/agent.mp3" data-start="56.90" data-duration="10.37" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-agent2" class="clip" src="work/suara/agent2.mp3" data-start="68.10" data-duration="5.96" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-reject" class="clip" src="work/suara/reject.mp3" data-start="74.50" data-duration="4.75" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-revoke" class="clip" src="work/suara/revoke.mp3" data-start="79.80" data-duration="11.39" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-budget" class="clip" src="work/suara/budget.mp3" data-start="92.50" data-duration="10.68" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-api" class="clip" src="work/suara/api.mp3" data-start="104.40" data-duration="9.87" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-proof" class="clip" src="work/suara/proof.mp3" data-start="115.30" data-duration="11.47" data-volume="1" data-track-index="20"></audio>
+      <audio id="vo-tutup" class="clip" src="work/suara/tutup.mp3" data-start="129.70" data-duration="3.24" data-volume="1" data-track-index="20"></audio>
+      <audio id="bgm" class="clip" src="assets/music/bed.mp3" data-start="6.6" data-duration="132.0" data-volume="0.12" data-fade-in="1.2" data-fade-out="3" data-track-index="21"></audio>
     </div>
     <script src="filem.js"></script>
   </body>

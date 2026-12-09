@@ -1,16 +1,16 @@
 {
  "enjin": "pakej-juri",
  "versi": "3cb5045e2ae4",
- "masa": "2026-12-08T21:32:53Z",
+ "masa": "2026-12-09T05:05:38Z",
  "mp4": "video/demo.mp4",
- "sha256_mp4": "53349c1f4ea34ecab00be6c87fb7891116d4060cd75a660e9fd68ba08a91575b",
- "bait_mp4": 17666796,
+ "sha256_mp4": "2865797bfc1fa8914933e84a63e4e7345d128b4cb23ea268fdf7d70ff668e6eb",
+ "bait_mp4": 20701490,
  "ukur": {
   "fail": "video/demo.mp4",
-  "tempoh_video": 115.0,
-  "tempoh_audio": 114.986,
+  "tempoh_video": 139.0,
+  "tempoh_audio": 138.986,
   "lufs": -16.5,
-  "puncak_dbtp": -3.2,
+  "puncak_dbtp": -3.4,
   "lebar": 1920,
   "tinggi": 1080,
   "semak": {
@@ -21,7 +21,7 @@
   "lulus": true
  },
  "sebelum": {
-  "lufs": -14.3,
+  "lufs": -14.2,
   "puncak_dbtp": -1.1
  },
  "suara": {
@@ -32,11 +32,11 @@
   "baris": [
    {
     "id": "hook",
-    "sha256": "d30d3171848b77bd677f7ee0e61dfac955e140485132978081e126b3437df61b"
+    "sha256": "28c2750fa1b24a9dd50480bafa447b5454a7dd2597c65d561308ce37bfc75a3d"
    },
    {
     "id": "reveal",
-    "sha256": "72bec12c54605611946fd1474a55706b4accc5c1ba6ae0e4732a5b239a9570a0"
+    "sha256": "af615df5ef733914991d2b74366532810b1acab073454ea49143b12656d37110"
    },
    {
     "id": "guest",
@@ -63,8 +63,20 @@
     "sha256": "5988820899fc4a1dbeda4e29dd6f5607cf52c8298ee1549e9d4063260a87f3b6"
    },
    {
+    "id": "reject",
+    "sha256": "7c1bfafc633b1b418a922236721b3ae514d36a8e2b772b75f04d62bcdcab011f"
+   },
+   {
     "id": "revoke",
     "sha256": "2089aeaea5837eb2741c4e2cd52c2105bb112c4dedbaa948ae294e9217ed1d8a"
+   },
+   {
+    "id": "budget",
+    "sha256": "bcc5a5fb026503d5828d81b79e321fa9ba75008b5435d68304bbf3b033e45be0"
+   },
+   {
+    "id": "api",
+    "sha256": "3ad7434a60fd73a57b55fc9f11b0f7c122a5efcf25777b976a542c15a5475110"
    },
    {
     "id": "proof",
@@ -79,7 +91,7 @@
  "hyperframes": "0.9.52",
  "filem": {
   "fail": "video/filem.json",
-  "sha256": "2588808208eb3a9a35e7a6e7f63e04d534f09901ad6de29dee825b54ccfd4a4e"
+  "sha256": "f14d6fcbb20a79654863aef41ebae22fe1025fdcb1d2913a819d7b1d3362927a"
  },
  "tema": {
   "fail": [],

@@ -341,6 +341,30 @@ with `scripts/e2e.sh --network anvil` on both browser projects: with the old `e2
 on `.hero-line:nth-child(1)`, `(2)` and `(3)` (opacity 0.3 read just before the audit); with the wait 2 passed, and
 `pages.spec.ts` home (en, dark) passed on all three projects (5 passed).
 
+## Demo video v2.2 (2026-12-09)
+
+The v2.1 film rebuilt to 139 s with four additions; every other screen is the v2.1 capture.
+
+- The reveal line says by 0:08.4 that an AI agent can place the hold and can never pay anyone (`reveal` voiced again;
+  the `hook` line was shortened to make room).
+- After the agent's refusal in simulation, the explorer page of the agent hold that was mined on purpose (row (d) of
+  "Gas, judge path and keeper on Aevum"): tx `0x361b782c6ff7011fb3c48c4d5a6692397dc56692f921b6ea71cf0d5ced199179`,
+  status Failed, revert reason decoded as `MerchantNotAllowed(address)`. Captured with
+  `node tools/video-shots.mjs --base https://cagar.sasateguh.com --only explorer --reject <that hash>` (`ex-reject.png`).
+- A card with the six rows and totals of "Spending budget vs hold mandate" above: 15.00 tUSD8 to the attacker from the
+  spending budget, 0 from the hold mandate.
+- The 402 handshake and the MCP tool, both recorded outputs, shortened on screen:
+
+| Output | Recorded |
+|---|---|
+| `curl -s -X POST https://cagar.sasateguh.com/api/merchants/seri-pantai/book` (2026-12-09) | HTTP 402, `"error":"hold_required"`, quote `merchant` `0x26ea587Fa7B1394E6b30763aA9e2098C79948182`, `amount` `1000000`, `holdSeconds` `600`, `quoteSig` `0x58ab7a81a6110e673ef2b999d7f2ccde52dd9fee3e4b7d74263d4ae9befb11b062fe2da4b9108921b3fc06189927028efe7259e77bbe1ed7d7d23fa4a4172bb21b`, `vault` `0x90ea9dFc26C0c2b01D88700A3EA2B309b8623c4a`, `chainId` 44005 |
+| `pnpm --filter @cagar/server mcp-smoke --network anvil` (local anvil chain, Shanghai, contracts from `make deploy-local`) | `place_hold` `seri-pantai`: booked, 1 tUSD8, hold `0xf4c0203e251c7e9d2a63e38418b15db04c172fea158a38157fa9a7d46cf61b9b`; `place_hold` `laguna-stay`: `isError`, revert `MerchantNotAllowed`; 0 tUSD8 moved outside the mandate |
+
+Film (`demo/video/JANA.json`): 1920 × 1080, video 139.0 s, audio 138.986 s, −16.5 LUFS integrated, true peak −3.4 dBTP;
+one frame every 5 s viewed, and the frame at 77.9 s shows the explorer's Failed status and `MerchantNotAllowed(address arg0)`.
+`scripts/lib/film.test.ts` checks that the agent sentence starts by 10 s and that every hash in the 402 and MCP panes
+is recorded above.
+
 ## Demo video v2.1 (live site, 2026-12-08)
 
 Three changes to the v2 film, same 115 s cut and the same v2 captures elsewhere:

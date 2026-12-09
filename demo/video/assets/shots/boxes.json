@@ -168,5 +168,8 @@
  },
  "ex-expiry": {
   "height": 1356
+ },
+ "ex-reject": {
+  "height": 1493
  }
 }

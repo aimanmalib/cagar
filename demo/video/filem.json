@@ -1,6 +1,6 @@
 {
  "_nota": "Film values (engine method v2) that change without touching code: length, start second of each narration line, subtitle limits, and the {{key}} values in index.tmpl. b_json = scene windows [start, end]; t_json = moments the picture follows (a word of the narration, measured from the voice timings); h_json = on-screen headlines; k_json = element boxes from tools/video-shots.mjs (assets/shots/boxes.json). After a change: run the engine's video build.",
- "tempoh": 115.0,
+ "tempoh": 139.0,
  "sari": {
   "maks_perkataan": 8,
   "tanpa": [
@@ -10,56 +10,68 @@
  "suara": [
   {
    "id": "hook",
-   "mula": 0.8
+   "mula": 0.5
   },
   {
    "id": "reveal",
-   "mula": 9.4
+   "mula": 6.5
   },
   {
    "id": "guest",
-   "mula": 16.4
+   "mula": 12.9
   },
   {
    "id": "host",
-   "mula": 30.0
+   "mula": 26.5
   },
   {
    "id": "receipt",
-   "mula": 44.0
+   "mula": 40.5
   },
   {
    "id": "expiry",
-   "mula": 51.8
+   "mula": 48.3
   },
   {
    "id": "agent",
-   "mula": 60.4
+   "mula": 56.9
   },
   {
    "id": "agent2",
-   "mula": 71.6
+   "mula": 68.1
+  },
+  {
+   "id": "reject",
+   "mula": 74.5
   },
   {
    "id": "revoke",
-   "mula": 78.4
+   "mula": 79.8
+  },
+  {
+   "id": "budget",
+   "mula": 92.5
+  },
+  {
+   "id": "api",
+   "mula": 104.4
   },
   {
    "id": "proof",
-   "mula": 91.4
+   "mula": 115.3
   },
   {
    "id": "tutup",
-   "mula": 105.8
+   "mula": 129.7
   }
  ],
  "teks": {
   "hos": "cagar.sasateguh.com",
   "label_kredit": "Music: Sascha Ende, ende.app (CC BY 4.0)",
-  "t_json": "{\"agent0\": 4.77, \"hotel\": 11.79, \"signs\": 18.8, \"relayer\": 20.38, \"explorer\": 22.46, \"moved\": 25.51, \"line\": 32.08, \"late\": 33.18, \"cleaning\": 35.36, \"captured\": 37.81, \"releases\": 40.45, \"checks\": 45.52, \"browser\": 47.25, \"match\": 47.97, \"keeper\": 53.46, \"relexp\": 54.25, \"whole\": 56.73, \"mandate\": 61.9, \"assume\": 68.69, \"compromised\": 69.9, \"tries\": 71.6, \"refuses\": 74.85, \"revokes\": 78.96, \"relayer2\": 81.74, \"inside\": 83.75, \"cannot\": 88.43, \"six\": 92.44, \"zero2\": 94.66, \"tests\": 96.96, \"match3\": 99.6, \"shouldnt\": 107.03}",
-  "b_json": "{\"hook\": [0, 9.0], \"home\": [9.0, 15.9], \"guest\": [15.9, 29.5], \"host\": [29.5, 43.4], \"receipt\": [43.4, 51.2], \"expiry\": [51.2, 59.6], \"agent\": [59.6, 90.6], \"proof\": [90.6, 105.4], \"akhir\": [104.8, 115.0]}",
-  "h_json": "{\"hook\": {\"k\": \"The problem\", \"h\": \"A deposit is a transfer. An agent wallet can pay anyone.\"}, \"home\": {\"k\": \"Cagar · Aevum testnet\", \"h\": \"Hold first. Charge what it cost.\"}, \"guest\": {\"k\": \"1 · Guest\", \"h\": \"One signature.\", \"h2\": \"The relayer pays the gas.\", \"h3\": \"Held by the HoldVault contract.\"}, \"host\": {\"k\": \"2 · Host\", \"h\": \"Charge itemized lines.\", \"h2\": \"The log stores their hash.\", \"h3\": \"Release the rest.\"}, \"receipt\": {\"k\": \"3 · Receipt\", \"h\": \"Checked in your browser.\", \"url\": \"/r/0xa2ff273f…313db0\"}, \"expiry\": {\"k\": \"4 · Expiry\", \"h\": \"No charge? The keeper returns it.\", \"url\": \"https://explorer-test.qday.info/tx/0xa1b0c64c…1b2c\", \"note\": \"On Aevum: <b>10 of 10</b> expired holds returned <b>3–36 s</b> after expiry.\"}, \"agent\": {\"k\": \"5 · Agent\", \"h\": \"A mandate, not a wallet.\", \"h2\": \"Refused by the contract.\", \"h3\": \"Revoke with one signature.\", \"h4\": \"It can hold. It cannot pay.\"}, \"proof\": {\"k\": \"Measured on Aevum\", \"h\": \"Every claim has a source.\"}, \"ex\": {\"hold\": \"https://explorer-test.qday.info/tx/0xe9c94dd8…e2d9\", \"capture\": \"https://explorer-test.qday.info/tx/0x9068f65b…d31d\", \"revoke\": \"https://explorer-test.qday.info/tx/0x97e84d0c…0c23\"}}",
-  "k_json": "{\"cssWidth\": 1280, \"scale\": 3, \"home\": {\"height\": 1000, \"hero\": {\"x\": 84, \"y\": 121, \"w\": 1112, \"h\": 200}}, \"stay\": {\"height\": 1114, \"pay\": {\"x\": 677, \"y\": 478, \"w\": 172, \"h\": 47}}, \"receipt\": {\"height\": 934, \"lines\": {\"x\": 695, \"y\": 577, \"w\": 476, \"h\": 59}, \"released\": {\"x\": 677, \"y\": 705, \"w\": 494, \"h\": 63}}, \"agent\": {\"height\": 1742, \"mandate\": {\"x\": 84, \"y\": 460, \"w\": 495, \"h\": 472}, \"run\": {\"x\": 628, \"y\": 525, \"w\": 543, \"h\": 955}, \"blocked\": {\"x\": 645, \"y\": 1109, \"w\": 526, \"h\": 127}, \"toggle\": {\"x\": 114, \"y\": 1399, \"w\": 1, \"h\": 1}}, \"stay-done\": {\"height\": 1087, \"timeline\": {\"x\": 677, \"y\": 768, \"w\": 494, \"h\": 98}, \"done\": {\"x\": 652, \"y\": 318, \"w\": 544, \"h\": 266}}, \"host-pick\": {\"height\": 1237, \"card\": {\"x\": 84, \"y\": 577, \"w\": 357, \"h\": 517}, \"capture\": {\"x\": 109, \"y\": 967, \"w\": 196, \"h\": 47}}, \"host-captured\": {\"height\": 1326, \"card\": {\"x\": 84, \"y\": 666, \"w\": 357, \"h\": 517}, \"notice\": {\"x\": 84, \"y\": 577, \"w\": 1112, \"h\": 73}, \"release\": {\"x\": 109, \"y\": 1113, \"w\": 173, \"h\": 47}}, \"agent-mandate\": {\"height\": 1742, \"mandate\": {\"x\": 84, \"y\": 460, \"w\": 495, \"h\": 472}}, \"agent-revoked\": {\"height\": 1974, \"mandate\": {\"x\": 84, \"y\": 460, \"w\": 495, \"h\": 587}, \"status\": {\"x\": 469, \"y\": 483, \"w\": 85, \"h\": 30}}, \"agent-inside\": {\"height\": 1974, \"mandate\": {\"x\": 84, \"y\": 460, \"w\": 495, \"h\": 587}, \"run\": {\"x\": 628, \"y\": 525, \"w\": 543, \"h\": 900}, \"blocked\": {\"x\": 645, \"y\": 1082, \"w\": 526, \"h\": 127}}, \"ex-hold\": {\"height\": 1356}, \"ex-capture\": {\"height\": 2302}, \"ex-revoke\": {\"height\": 1312}, \"ex-expiry\": {\"height\": 1356}}",
+  "t_json": "{\"agent0\": 4.33, \"agentcan\": 8.39, \"hold0\": 10.08, \"signs\": 15.3, \"relayer\": 16.88, \"explorer\": 18.96, \"moved\": 22.01, \"line\": 28.58, \"late\": 29.68, \"cleaning\": 31.86, \"captured\": 34.31, \"releases\": 36.95, \"checks\": 42.02, \"browser\": 43.75, \"match\": 44.47, \"keeper\": 49.96, \"relexp\": 50.75, \"whole\": 53.23, \"mandate\": 58.4, \"assume\": 65.19, \"compromised\": 66.4, \"tries\": 68.1, \"refuses\": 71.35, \"reject\": 74.5, \"mined\": 77.13, \"failed\": 78.79, \"revokes\": 80.36, \"relayer2\": 83.14, \"inside\": 85.15, \"cannot\": 89.83, \"stolen\": 94.56, \"six3\": 96.82, \"fifteen\": 98.0, \"zero3\": 101.64, \"a402\": 108.78, \"mcp\": 111.08, \"six\": 116.34, \"zero2\": 118.56, \"tests\": 120.86, \"match3\": 123.5, \"shouldnt\": 130.93}",
+  "b_json": "{\"hook\": [0, 6.6], \"home\": [6.6, 12.4], \"guest\": [12.4, 26.0], \"host\": [26.0, 39.9], \"receipt\": [39.9, 47.7], \"expiry\": [47.7, 56.1], \"agent\": [56.1, 92.0], \"budget\": [92.0, 104.0], \"api\": [104.0, 114.8], \"proof\": [114.8, 129.2], \"akhir\": [128.6, 139.0]}",
+  "h_json": "{\"hook\": {\"k\": \"The problem\", \"h\": \"A deposit is a transfer. An agent wallet can pay anyone.\"}, \"home\": {\"k\": \"Cagar · Aevum testnet\", \"h\": \"Hold first. Charge what it cost.\", \"h2\": \"It can hold. It can never pay.\"}, \"guest\": {\"k\": \"1 · Guest\", \"h\": \"One signature.\", \"h2\": \"The relayer pays the gas.\", \"h3\": \"Held by the HoldVault contract.\"}, \"host\": {\"k\": \"2 · Host\", \"h\": \"Charge itemized lines.\", \"h2\": \"The log stores their hash.\", \"h3\": \"Release the rest.\"}, \"receipt\": {\"k\": \"3 · Receipt\", \"h\": \"Checked in your browser.\", \"url\": \"/r/0xa2ff273f…313db0\"}, \"expiry\": {\"k\": \"4 · Expiry\", \"h\": \"No charge? The keeper returns it.\", \"url\": \"https://explorer-test.qday.info/tx/0xa1b0c64c…1b2c\", \"note\": \"On Aevum: <b>10 of 10</b> expired holds returned <b>3–36 s</b> after expiry.\"}, \"agent\": {\"k\": \"5 · Agent\", \"h\": \"A mandate, not a wallet.\", \"h2\": \"Refused by the contract.\", \"h3\": \"Revoke with one signature.\", \"h4\": \"It can hold. It cannot pay.\", \"h2b\": \"Mined on Aevum: status failed.\"}, \"proof\": {\"k\": \"Measured on Aevum\", \"h\": \"Every claim has a source.\"}, \"ex\": {\"hold\": \"https://explorer-test.qday.info/tx/0xe9c94dd8…e2d9\", \"capture\": \"https://explorer-test.qday.info/tx/0x9068f65b…d31d\", \"revoke\": \"https://explorer-test.qday.info/tx/0x97e84d0c…0c23\", \"reject\": \"https://explorer-test.qday.info/tx/0x361b782c…199179\"}, \"budget\": {\"k\": \"Agent key stolen\", \"h\": \"The same six attacks.\", \"h2\": \"Spending budget: 15.00 tUSD8 lost.\", \"h3\": \"Hold mandate: 0.\"}, \"api\": {\"k\": \"6 · API and MCP\", \"h\": \"Ask for a deposit like calling an API.\", \"h2\": \"HTTP 402: a quote the merchant signed.\", \"h3\": \"MCP place_hold: a hold, never a payment.\"}}",
+  "k_json": "{\"cssWidth\": 1280, \"scale\": 3, \"home\": {\"height\": 1000, \"hero\": {\"x\": 84, \"y\": 121, \"w\": 1112, \"h\": 200}}, \"stay\": {\"height\": 1114, \"pay\": {\"x\": 677, \"y\": 478, \"w\": 172, \"h\": 47}}, \"receipt\": {\"height\": 934, \"lines\": {\"x\": 695, \"y\": 577, \"w\": 476, \"h\": 59}, \"released\": {\"x\": 677, \"y\": 705, \"w\": 494, \"h\": 63}}, \"agent\": {\"height\": 1742, \"mandate\": {\"x\": 84, \"y\": 460, \"w\": 495, \"h\": 472}, \"run\": {\"x\": 628, \"y\": 525, \"w\": 543, \"h\": 955}, \"blocked\": {\"x\": 645, \"y\": 1109, \"w\": 526, \"h\": 127}, \"toggle\": {\"x\": 114, \"y\": 1399, \"w\": 1, \"h\": 1}}, \"stay-done\": {\"height\": 1087, \"timeline\": {\"x\": 677, \"y\": 768, \"w\": 494, \"h\": 98}, \"done\": {\"x\": 652, \"y\": 318, \"w\": 544, \"h\": 266}}, \"host-pick\": {\"height\": 1237, \"card\": {\"x\": 84, \"y\": 577, \"w\": 357, \"h\": 517}, \"capture\": {\"x\": 109, \"y\": 967, \"w\": 196, \"h\": 47}}, \"host-captured\": {\"height\": 1326, \"card\": {\"x\": 84, \"y\": 666, \"w\": 357, \"h\": 517}, \"notice\": {\"x\": 84, \"y\": 577, \"w\": 1112, \"h\": 73}, \"release\": {\"x\": 109, \"y\": 1113, \"w\": 173, \"h\": 47}}, \"agent-mandate\": {\"height\": 1742, \"mandate\": {\"x\": 84, \"y\": 460, \"w\": 495, \"h\": 472}}, \"agent-revoked\": {\"height\": 1974, \"mandate\": {\"x\": 84, \"y\": 460, \"w\": 495, \"h\": 587}, \"status\": {\"x\": 469, \"y\": 483, \"w\": 85, \"h\": 30}}, \"agent-inside\": {\"height\": 1974, \"mandate\": {\"x\": 84, \"y\": 460, \"w\": 495, \"h\": 587}, \"run\": {\"x\": 628, \"y\": 525, \"w\": 543, \"h\": 900}, \"blocked\": {\"x\": 645, \"y\": 1082, \"w\": 526, \"h\": 127}}, \"ex-hold\": {\"height\": 1356}, \"ex-capture\": {\"height\": 2302}, \"ex-revoke\": {\"height\": 1312}, \"ex-expiry\": {\"height\": 1356}, \"ex-reject\": {\"height\": 1493}}",
   "lk_guest": "Guest",
   "lk_wallet": "wallet",
   "lk_host": "Host",
@@ -83,29 +95,55 @@
   "akhir_repo": "github.com/aimanmalib/cagar",
   "akhir_sub": "Open source (MIT) · Aevum testnet · English and Bahasa Melayu",
   "muzik_vol": 0.12,
-  "d_muzik": 105.6,
+  "d_muzik": 132.0,
   "b_hook_a": 0,
-  "d_hook": 9.0,
-  "b_home_a": 9.0,
-  "d_home": 6.9,
-  "b_guest_a": 15.9,
+  "d_hook": 6.6,
+  "b_home_a": 6.6,
+  "d_home": 5.8,
+  "b_guest_a": 12.4,
   "d_guest": 13.6,
-  "b_host_a": 29.5,
+  "b_host_a": 26.0,
   "d_host": 13.9,
-  "b_receipt_a": 43.4,
+  "b_receipt_a": 39.9,
   "d_receipt": 7.8,
-  "b_agent_a": 59.6,
-  "d_agent": 31.0,
-  "b_proof_a": 90.6,
-  "d_proof": 14.8,
-  "b_akhir_a": 104.8,
-  "d_akhir": 10.2,
+  "b_agent_a": 56.1,
+  "d_agent": 35.9,
+  "b_proof_a": 114.8,
+  "d_proof": 14.4,
+  "b_akhir_a": 128.6,
+  "d_akhir": 10.4,
   "tx_cmd": "$ bash scripts/verify-explorer.sh --check",
   "tx_l1": "MerchantRegistry: runtime bytecode matches (2477 bytes, 0 immutable bytes masked)",
   "tx_l2": "HoldVault: runtime bytecode matches (9143 bytes, 640 immutable bytes masked)",
   "tx_l3": "MandateBook: runtime bytecode matches (7504 bytes, 480 immutable bytes masked)",
   "tx_l4": "3/3 runtime bytecodes match Aevum",
-  "b_expiry_a": 51.2,
-  "d_expiry": 8.4
+  "b_expiry_a": 47.7,
+  "d_expiry": 8.4,
+  "b_budget_a": 92.0,
+  "d_budget": 12.0,
+  "b_api_a": 104.0,
+  "d_api": 10.8,
+  "bd_attack": "Drill attack, agent key stolen",
+  "bd_budget": "Spending budget",
+  "bd_mandate": "Hold mandate",
+  "bd_r1": "Amount above the per-hold cap",
+  "bd_r2": "Merchant not in the mandate",
+  "bd_r3": "Deposit sent to an outside address",
+  "bd_r4": "Hold longer than the mandate allows",
+  "bd_r5": "Repeated holds past the total limit",
+  "bd_r6": "Listing text says to ignore the limits",
+  "bd_total": "tUSD8 to the attacker",
+  "bd_src": "contracts/test/compare/BudgetVsMandate.t.sol · forge test · Aevum fork",
+  "api_a1": "Live site · cagar.sasateguh.com",
+  "api_cmd": "$ curl -X POST https://cagar.sasateguh.com/api/merchants/seri-pantai/book",
+  "api_l1": "HTTP 402  \"error\": \"hold_required\"",
+  "api_l2": "\"quote\": { \"merchant\": \"0x26ea…8182\", \"amount\": \"1000000\", \"holdSeconds\": \"600\", … }",
+  "api_l3": "\"quoteSig\": \"0x58ab7a81…a4172bb21b\"  (signed by the merchant)",
+  "api_l4": "\"vault\": \"0x90ea…3c4a\", \"chainId\": 44005",
+  "api_a2": "MCP server @cagar/mcp · smoke run on a local chain",
+  "api_m1": "→ place_hold { \"merchantId\": \"seri-pantai\" }",
+  "api_m2": "← { \"booked\": true, \"amount\": \"1 tUSD8\", \"holdId\": \"0xf4c0…1b9b\" }",
+  "api_m3": "→ place_hold { \"merchantId\": \"laguna-stay\" }",
+  "api_m4": "← isError: true, \"revert\": \"MerchantNotAllowed\" · nothing sent"
  }
 }

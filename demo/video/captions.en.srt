@@ -1,183 +1,235 @@
 1
-00:00:00,750 --> 00:00:03,600
-Today a deposit means sending the whole amount
+00:00:00,450 --> 00:00:02,740
+A deposit today is a full transfer you
 
 2
-00:00:03,610 --> 00:00:04,710
-and hoping it comes back.
+00:00:02,750 --> 00:00:03,660
+hope comes back.
 
 3
-00:00:04,720 --> 00:00:06,480
+00:00:03,670 --> 00:00:05,280
 And an AI agent with a wallet can
 
 4
-00:00:06,490 --> 00:00:08,570
-pay anyone it is told to.
+00:00:05,290 --> 00:00:06,670
+pay anyone.
 
 5
-00:00:09,350 --> 00:00:11,580
-Cagar holds the deposit instead,
+00:00:06,450 --> 00:00:08,710
+Cagar holds the deposit instead.
 
 6
-00:00:11,590 --> 00:00:13,380
-the way a hotel holds your card.
+00:00:08,720 --> 00:00:10,540
+An AI agent can place that hold,
 
 7
-00:00:13,390 --> 00:00:15,490
-In tUSD8, on Aevum testnet.
+00:00:10,550 --> 00:00:12,430
+and it can never pay anyone.
 
 8
-00:00:16,350 --> 00:00:19,250
+00:00:12,850 --> 00:00:15,750
 The guest taps Use demo guest and signs
 
 9
-00:00:19,260 --> 00:00:20,080
+00:00:15,760 --> 00:00:16,580
 once.
 
 10
-00:00:20,090 --> 00:00:22,400
+00:00:16,590 --> 00:00:18,900
 The relayer pays the gas.
 
 11
-00:00:22,410 --> 00:00:25,830
+00:00:18,910 --> 00:00:22,330
 The explorer shows success: the tUSD8 moved into
 
 12
-00:00:25,840 --> 00:00:27,440
+00:00:22,340 --> 00:00:23,940
 the HoldVault contract,
 
 13
-00:00:27,450 --> 00:00:28,970
+00:00:23,950 --> 00:00:25,470
 not to the host.
 
 14
-00:00:29,950 --> 00:00:30,860
+00:00:26,450 --> 00:00:27,360
 After the stay,
 
 15
-00:00:30,870 --> 00:00:34,460
+00:00:27,370 --> 00:00:30,960
 the host charges two itemized lines: late check-out
 
 16
-00:00:34,470 --> 00:00:36,920
+00:00:30,970 --> 00:00:33,420
 0.15 and extra cleaning 0.20.
 
 17
-00:00:36,930 --> 00:00:39,350
+00:00:33,430 --> 00:00:35,850
 The Captured log carries the hash of those
 
 18
-00:00:39,360 --> 00:00:39,960
+00:00:35,860 --> 00:00:36,460
 lines.
 
 19
-00:00:39,710 --> 00:00:42,570
+00:00:36,210 --> 00:00:39,070
 Then the host releases the rest.
 
 20
-00:00:43,950 --> 00:00:45,980
+00:00:40,450 --> 00:00:42,480
 The receipt reads the chain and hashes the
 
 21
-00:00:45,990 --> 00:00:47,730
+00:00:42,490 --> 00:00:44,230
 lines again in your browser.
 
 22
-00:00:47,740 --> 00:00:50,730
+00:00:44,240 --> 00:00:47,230
 They match the itemsHash stored on chain.
 
 23
-00:00:51,750 --> 00:00:52,750
+00:00:48,250 --> 00:00:49,250
 If the host does nothing,
 
 24
-00:00:52,760 --> 00:00:56,420
+00:00:49,260 --> 00:00:52,920
 the keeper calls releaseExpired when the hold ends,
 
 25
-00:00:56,430 --> 00:00:58,160
+00:00:52,930 --> 00:00:54,660
 and the whole deposit goes back to the
 
 26
-00:00:58,170 --> 00:00:59,090
+00:00:54,670 --> 00:00:55,590
 guest.
 
 27
-00:01:00,350 --> 00:01:02,640
+00:00:56,850 --> 00:00:59,140
 Now give a booking agent a mandate: at
 
 28
-00:01:02,650 --> 00:01:04,500
+00:00:59,150 --> 00:01:01,000
 most 1.50 tUSD8 per hold,
 
 29
-00:01:04,510 --> 00:01:05,900
+00:01:01,010 --> 00:01:02,400
 3.00 open at once,
 
 30
-00:01:05,910 --> 00:01:07,340
+00:01:02,410 --> 00:01:03,840
 two allowed stays.
 
 31
-00:01:07,350 --> 00:01:10,970
+00:01:03,850 --> 00:01:07,470
 Then assume the model is compromised.
 
 32
-00:01:11,550 --> 00:01:12,900
+00:01:08,050 --> 00:01:09,400
 It tries to hold at a stay outside
 
 33
-00:01:12,910 --> 00:01:13,820
+00:01:09,410 --> 00:01:10,320
 the mandate.
 
 34
-00:01:13,830 --> 00:01:17,770
+00:01:10,330 --> 00:01:14,270
 The contract refuses: MerchantNotAllowed.
 
 35
-00:01:18,350 --> 00:01:21,560
-The owner revokes the mandate with one signature,
+00:01:14,450 --> 00:01:15,390
+Sent to Aevum on purpose,
 
 36
-00:01:21,570 --> 00:01:22,760
-and the relayer sends it.
+00:01:15,400 --> 00:01:17,070
+the same request is mined,
 
 37
-00:01:22,770 --> 00:01:25,820
-Now the contract refuses even a booking inside
+00:01:17,080 --> 00:01:19,470
+and the explorer shows it failed.
 
 38
-00:01:25,830 --> 00:01:26,810
-the old limits.
+00:01:19,750 --> 00:01:22,960
+The owner revokes the mandate with one signature,
 
 39
-00:01:26,820 --> 00:01:28,370
-The agent can hold a deposit.
+00:01:22,970 --> 00:01:24,160
+and the relayer sends it.
 
 40
-00:01:28,380 --> 00:01:30,010
-It can never pay anyone.
+00:01:24,170 --> 00:01:27,220
+Now the contract refuses even a booking inside
 
 41
-00:01:31,350 --> 00:01:32,380
-On Aevum testnet,
+00:01:27,230 --> 00:01:28,210
+the old limits.
 
 42
-00:01:32,390 --> 00:01:34,940
-six of six injected attacks were stopped,
+00:01:28,220 --> 00:01:29,770
+The agent can hold a deposit.
 
 43
-00:01:34,950 --> 00:01:36,350
-and zero tUSD8 left the mandate.
+00:01:29,780 --> 00:01:31,410
+It can never pay anyone.
 
 44
-00:01:36,360 --> 00:01:37,950
-134 contract tests pass,
+00:01:32,450 --> 00:01:35,120
+Now assume the agent key itself is stolen.
 
 45
-00:01:37,960 --> 00:01:41,760
-and the three deployed contracts match this source,
+00:01:35,130 --> 00:01:36,420
+In a contract test,
 
 46
-00:01:41,770 --> 00:01:43,090
+00:01:36,430 --> 00:01:39,360
+the same six attacks took 15.00 tUSD8 from
+
+47
+00:01:39,370 --> 00:01:40,820
+a plain spending budget,
+
+48
+00:01:40,830 --> 00:01:43,390
+and zero from a hold mandate.
+
+49
+00:01:44,350 --> 00:01:46,370
+Agents ask for a deposit the way they
+
+50
+00:01:46,380 --> 00:01:47,420
+call an API.
+
+51
+00:01:47,430 --> 00:01:50,840
+The merchant answers 402 with a signed quote,
+
+52
+00:01:50,850 --> 00:01:53,740
+and the MCP tool place_hold turns it into
+
+53
+00:01:53,750 --> 00:01:54,490
+a hold.
+
+54
+00:01:55,250 --> 00:01:56,280
+On Aevum testnet,
+
+55
+00:01:56,290 --> 00:01:58,840
+six of six injected attacks were stopped,
+
+56
+00:01:58,850 --> 00:02:00,250
+and zero tUSD8 left the mandate.
+
+57
+00:02:00,260 --> 00:02:01,850
+134 contract tests pass,
+
+58
+00:02:01,860 --> 00:02:05,660
+and the three deployed contracts match this source,
+
+59
+00:02:05,670 --> 00:02:06,990
 byte for byte.
