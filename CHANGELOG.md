@@ -95,6 +95,9 @@ capture, release and expire there.
 
 ### Fixed
 
+- A fourth visitor pressing "Use demo guest" in the same minute got "Too many requests": the relayer's per-payer
+  window counted every visitor of the shared demo guest together. Demo holds now skip that window and stay limited
+  per visitor IP, by the daily cap and by the demo guest's balance (ADR 0058).
 - "Use demo guest" with an empty demo wallet names the real time the next hold is free (from the guest's open holds,
   plus one keeper round) or says the wallet is being refilled, instead of "try again in a few hours". The checkout no
   longer offers "Place another hold" when the wallet cannot cover one (ADR 0054).

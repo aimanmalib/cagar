@@ -1023,3 +1023,34 @@ what we measured" cites these two mints.
 `bash -n` passes, `--help` prints the usage and exits 0, an unknown option and `--port` without a value exit 2, and
 `--check` without Docker exits 1 with "Docker is required". On the previous `demo/run.sh` (no `--help`) the same check
 exits 1 at `--help`. CI runs it on every push (job `run-sh-bash32` in `.github/workflows/ci.yml`).
+
+## Four demo guests at once (live site, ADR 0058, 2026-12-09)
+
+Live tag `54d0b09-202612092256`, `guestHold.amount` 0.50 tUSD8, `holdSeconds` 600. Four Playwright WebKit contexts with
+the `iPhone 13` device, each new, opened `/stay/seri-pantai` and pressed "Use demo guest" at the same moment
+(2026-12-09 23:05:35 UTC). Demo guest balance read over the Aevum RPC (`balanceOf`, tUSD8 at
+`0x4565…3483`): 2.15 before, 0.15 after, so capacity = 2.15 ÷ 0.50 = 4 holds at once.
+
+| Visitor | Press to Confirmed | Hold transaction |
+|---|---|---|
+| 1 | 7.8 s | [`0xa8440a…69954e`](https://explorer-test.qday.info/tx/0xa8440abf77ab65e11f509b213ff9049c1670b233f9f94f90dfc50df8a969954e) |
+| 2 | 6.2 s | [`0xf39bb9…5c9c8c`](https://explorer-test.qday.info/tx/0xf39bb9ba49f7176cd3653099278ef60e8626b015e49b7bcc695ee6c50b5c9c8c) |
+| 3 | 6.2 s | [`0xfaa2cd…d57498`](https://explorer-test.qday.info/tx/0xfaa2cd4f38a43bafb6cc0605c294c91da1428b7325f7fef283bbcabc05c57498) |
+| 4 | 6.4 s | [`0xbb8d7a…472a06`](https://explorer-test.qday.info/tx/0xbb8d7a7536ec1cd24466b59cddca5d49dc0c331d886b8e49b0bcb2b11ffa8e86) |
+
+No page was wider than its viewport. Visitor 1's hold was then charged on the host board (Late check-out 0.15 + Extra
+cleaning 0.20, [`0x3b5ca8…947853`](https://explorer-test.qday.info/tx/0x3b5ca8449a298398e3bb2cecbe96a431d2f2397cf7cdd21da0172f8db1947853))
+and released ([`0xe4a1c3…1f37cc`](https://explorer-test.qday.info/tx/0xe4a1c338917c3fd6d215748c4819aeddf2e704c017a433e93c22ddb6901f37cc));
+its receipt checked the lines against `itemsHash` in the browser and shows 0.50 held, 0.35 charged, 0.15 returned
+(`docs/images/receipt.png`).
+
+Before the fix, on tag `30ea93c-202612092249` (same 0.50 hold, 2.15 tUSD8), the same four-visitor run gave three
+Confirmed and one HTTP 429 `rate_limited`: the relayer's per-payer window (3 a minute) counted every visitor of the
+shared demo guest together. `relayer.test.ts` "lets more visitors than the per-payer limit use the shared demo guest
+in the same minute" fails on that code (`[200, 200, 200, 429]`) and passes on `54d0b09`.
+
+### Two demo holds in a row
+
+The run above covers it: visitors 1 to 4 came from one network one after another within the same second, and each
+got its own Confirmed hold.
+

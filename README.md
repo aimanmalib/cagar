@@ -45,7 +45,7 @@ No wallet, key or token is needed; every step below runs on Aevum testnet from <
    "Assume the model is compromised" and press "Create demo mandate and run": one click creates the mandate, then the
    contract refuses the hold and nothing is paid. "Revoke mandate" stops the agent.
 4. **Ask a merchant for a deposit, as an agent does.** `curl -s -X POST https://cagar.sasateguh.com/api/merchants/seri-pantai/book`
-   answers HTTP 402 with a [hold quote the merchant signed](docs/API.md#merchant-booking-the-x402-style-hold-handshake), shortened: `{"ok":false,"error":"hold_required","quote":{"merchant":"0x26ea…8182","amount":"500000","holdSeconds":"600",…},"quoteSig":"0xcd04…8e1c","vault":"0x90ea…3c4a","chainId":44005}`
+   answers HTTP 402 with a [hold quote the merchant signed](docs/API.md#merchant-booking-the-x402-style-hold-handshake), shortened: `{"ok":false,"error":"hold_required","quote":{"merchant":"0x26ea…8182","amount":"500000","holdSeconds":"600",…},"quoteSig":"0xf252…921b","vault":"0x90ea…3c4a","chainId":44005}`
 
 Without the live site: `bash demo/run.sh` runs the same path on a local fork ([one command](#try-it-with-docker-one-command)).
 
