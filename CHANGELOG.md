@@ -18,6 +18,8 @@ capture, release and expire there.
 - Daily judge-path smoke test until the end of judging: `scripts/judge-smoke.ts` (guest hold, two itemized captures
   and a release, receipts against `itemsHash`, the agent with the guard off refused by the contract) and
   `deploy/smoke-cron.sh` for the host's cron, with a warning when it fails (`smoke` in `config/cagar.json`, ADR 0057).
+- `bash demo/run.sh --help` prints its usage, and `--port` without a value stops with a message. A CI job runs the
+  script under the bash:3.2 image (the bash macOS ships) with no network and no Docker (`scripts/check-run-bash32.sh`).
 
 - Home page on a phone: the demo hold as one strip under the title (amount held, charged, returns by itself), drawn
   from the same config numbers as the slip further down, on the first screen with the agent line and the main button

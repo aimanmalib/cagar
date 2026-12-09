@@ -61,3 +61,20 @@ jobs:
 
       - name: Unit tests
         run: pnpm exec vitest run --reporter=dot
+
+  # `bash demo/run.sh` is the README's one command on a judge's own machine, and macOS ships bash 3.2. This job
+  # parses and runs the script under the bash:3.2 image (pinned by digest, no network, no Docker inside), so a
+  # bash 4 feature (associative arrays, ${x,,}, mapfile, [[ -v ]]) fails here first.
+  run-sh-bash32:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: demo/run.sh under bash 3.2
+        run: >-
+          docker run --rm --network none -v "$PWD:/w:ro" -w /w
+          bash:3.2@sha256:5a8d2385dd24f9adc3de52a068bfbb249d974a6df1e75e238a05dbe70fe25202
+          bash scripts/check-run-bash32.sh

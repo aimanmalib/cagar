@@ -978,3 +978,24 @@ the press the player is `https://www.youtube-nocookie.com/embed/s7piRgq1DH8?rel=
 (`e2e/pages.spec.ts`) asserts the strip on the first phone screen, its absence on desktop, the poster picture drawn,
 and the player only after the press. Full gate on Depot (`mqpr1533qk`, commit `6155901`): vitest 408, e2e 146, forge
 134, fork 11, all passed.
+
+## ERC-8004 agent identities on Aevum testnet (read only, 2026-12-09)
+
+Read over `https://rpc-test.qday.info` with `eth_call` and `eth_getTransactionReceipt`, no transaction sent. The
+contract at `0xF45E7f39Caba1d2055f613970575a7e7069636Be` answers `name()` = `AgentIdentity` and `symbol()` = `AGENT`
+(ERC-721). Two identities and the receipts that minted them, each with a `Transfer` log from the zero address:
+
+| Token id | Mint transaction | Block | Status |
+| --- | --- | --- | --- |
+| 1698 | `0x79f5123103cb22251702eb7f27a1b5ec11e30625af100763935a9b8fd6215edb` | 3,637,371 | 1 |
+| 1858 | `0xb52af0d7e16db7f2e8b0f6ececa2fb437a03d18a8dd27257acb13db68d93bed0` | 5,148,914 | 1 |
+
+`ownerOf` returns an address for both ids. Cagar has not registered an identity there; the README's "Building on Aevum:
+what we measured" cites these two mints.
+
+## demo/run.sh under bash 3.2 (2026-12-09)
+
+`scripts/check-run-bash32.sh` inside `bash:3.2@sha256:5a8d2385…fe25202` (GNU bash 3.2.57, no network, no Docker):
+`bash -n` passes, `--help` prints the usage and exits 0, an unknown option and `--port` without a value exit 2, and
+`--check` without Docker exits 1 with "Docker is required". On the previous `demo/run.sh` (no `--help`) the same check
+exits 1 at `--help`. CI runs it on every push (job `run-sh-bash32` in `.github/workflows/ci.yml`).

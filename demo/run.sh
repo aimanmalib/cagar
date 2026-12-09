@@ -3,26 +3,28 @@
 # the fork of Aevum testnet). Builds the demo image, starts a local fork of Aevum testnet with the real tUSD8, deploys
 # Cagar, funds the demo accounts on the fork and serves the app. No wallet, key or token is needed.
 #
-#   bash demo/run.sh [--port N] [--check]
+#   bash demo/run.sh [--port N] [--check] [--help]
 #
 # --port N   serve on 127.0.0.1:N (default: the first free port from demoRun.firstPort in config/cagar.json)
 # --check    start, wait until the app and its indexer are ready, fetch /, then stop (used to test this script)
 # Ctrl+C stops the container and removes it. Env: CAGAR_DEMO_IMAGE = use an image you already built;
 # CAGAR_DOCKER_BUILD = the build command (default `docker build`).
+# Written for bash 3.2 (the macOS default): CI parses and runs it under the bash:3.2 image.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
+say() { printf '[run] %s\n' "$*"; }
+die() { printf '[run] %s\n' "$*" >&2; exit 1; }
 PORT=
 CHECK=0
 while [ $# -gt 0 ]; do
   case "$1" in
-    --port) PORT=$2; shift 2 ;;
+    --port) [ $# -ge 2 ] || { echo "--port needs a number" >&2; exit 2; }; PORT=$2; shift 2 ;;
     --check) CHECK=1; shift ;;
-    *) echo "unknown option $1 (see the top of demo/run.sh)" >&2; exit 2 ;;
+    -h|--help) sed -n '2,12p' demo/run.sh | sed 's/^# \{0,1\}//'; exit 0 ;;
+    *) echo "unknown option $1 (see bash demo/run.sh --help)" >&2; exit 2 ;;
   esac
 done
-say() { printf '[run] %s\n' "$*"; }
-die() { printf '[run] %s\n' "$*" >&2; exit 1; }
 command -v docker >/dev/null || die "Docker is required: https://docs.docker.com/get-docker/"
 command -v curl >/dev/null || die "curl is required"
 
