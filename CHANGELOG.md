@@ -65,6 +65,11 @@ capture, release and expire there.
 
 ### Changed
 
+- The demo guest's hold `guestHold.amount` 1.00 → 0.50 tUSD8, so the same demo balance covers twice as many visitors
+  at once; the two demo charges (0.15 + 0.20) still fit and 0.15 goes back. `holdSeconds` stays 600.
+- When every demo deposit is in use, the checkout links to the agent console and to the film (`web.videoUrl`) next to
+  the sentence that names when the next deposit is free, instead of offering only "use your own wallet".
+- `web.videoUrl` points at the 139 s film; `smoke.until` runs the daily judge-path smoke test until 22 Dec 2026.
 - `recycle.guestTarget` 5.00 → 12.00 tUSD8: when the demo guest runs low, everything the demo merchants have captured
   goes back to the guest for the judging days instead of stopping at 5.00 (ADR 0020).
 - `balanceWatch.guestTokenBelow` 1.00 → 3.00 and `ownerTokenBelow` 1.50 → 4.50: the monitor warns while three holds

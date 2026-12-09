@@ -5,14 +5,14 @@
 <p align="center"><a href="https://github.com/aimanmalib/cagar/actions/workflows/ci.yml"><img src="https://github.com/aimanmalib/cagar/actions/workflows/ci.yml/badge.svg?branch=main" alt="CI: contract tests, types and unit tests on every push"></a> <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-2f6f4f" alt="Licence: MIT"></a> <a href="docs/TEST-RESULTS.md"><img src="https://img.shields.io/badge/contracts-134%20tests%20%C2%B7%2097%25%2B%20lines-2f4f6f" alt="Contract tests: 134 passing, line coverage above 97 percent"></a> <img src="https://img.shields.io/badge/chain-Aevum%20testnet%2044005-555555" alt="Chain: Aevum testnet 44005"></p>
 
 <p align="center"><b>Hold a stablecoin deposit, charge the real amount later, and let AI agents hold but never pay.</b> · <i>Pegang deposit stablecoin, caj jumlah sebenar kemudian, dan ejen AI boleh memegang tetapi tidak boleh membayar.</i><br>
-<a href="https://cagar.sasateguh.com">live demo</a> · <a href="https://youtu.be/s7piRgq1DH8">▶ video, 115 s</a> · <a href="#try-it-with-docker-one-command">one-command demo</a> · <a href="#reuse-it">SDK</a> · <a href="docs/deck.pdf">slides (PDF, 10 pages)</a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#documentation">documentation</a> · <a href="docs/TEST-RESULTS.md">test results</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
+<a href="https://cagar.sasateguh.com">live demo</a> · <a href="https://youtu.be/uA5jjRy9nEI">▶ video, 139 s</a> · <a href="#try-it-with-docker-one-command">one-command demo</a> · <a href="#reuse-it">SDK</a> · <a href="docs/deck.pdf">slides (PDF, 10 pages)</a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#documentation">documentation</a> · <a href="docs/TEST-RESULTS.md">test results</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
 An AI agent can place the deposit. It can never pay anyone. Agent key stolen: the same six attacks took 15.00 tUSD8 from a spending budget, 0 from a hold mandate ([test: `contracts/test/compare/BudgetVsMandate.t.sol`](contracts/test/compare/BudgetVsMandate.t.sol), [measured](#spending-budget-vs-hold-mandate)).
 
 On Aevum testnet, 6 of 6 injected agent attacks were stopped with 0 tUSD8 outside the mandate, and the keeper returned 10 of 10 expired holds within 36 s.
 
-![The guest checkout after the hold is confirmed: Seri Pantai Homestay is verified on chain, 1.00 tUSD8 is held for 10 minutes, the relayer paid the gas, and the progress shows Signed, Submitted and Confirmed](docs/images/checkout.png)
+![The guest checkout after the hold is confirmed: Seri Pantai Homestay is verified on chain, 0.50 tUSD8 is held for 10 minutes, the relayer paid the gas, and the progress shows Signed, Submitted and Confirmed](docs/images/checkout.png)
 
 A card payment can hold money first and charge the final amount later. Hotels, homestays, car rentals and EV
 chargers depend on that: they hold a deposit, charge what was actually used, and the rest goes back on its own.
@@ -37,20 +37,21 @@ a local fork.
 No wallet, key or token is needed; every step below runs on Aevum testnet from <https://cagar.sasateguh.com>.
 
 1. **Place a deposit as a guest.** "Open the stay", then "Use demo guest". The relayer submits the signed hold and the
-   page shows Signed, Submitted and Confirmed, with the transaction on the explorer.
+   page shows Signed, Submitted and Confirmed, with the transaction on the explorer. The demo hold is 0.50 tUSD8 (the
+   film was recorded with 1.00), so several visitors can hold at once.
 2. **Charge as the host.** "Open the host board", charge lines from the price list, then release the rest. "Open
    receipt" checks each capture's lines in the browser against the `itemsHash` on chain.
 3. **Let an agent book inside a mandate.** "Open the agent console", pick "A merchant outside the mandate", turn on
    "Assume the model is compromised" and press "Create demo mandate and run": one click creates the mandate, then the
    contract refuses the hold and nothing is paid. "Revoke mandate" stops the agent.
 4. **Ask a merchant for a deposit, as an agent does.** `curl -s -X POST https://cagar.sasateguh.com/api/merchants/seri-pantai/book`
-   answers HTTP 402 with a [hold quote the merchant signed](docs/API.md#merchant-booking-the-x402-style-hold-handshake), shortened: `{"ok":false,"error":"hold_required","quote":{"merchant":"0x26ea…8182","amount":"1000000","holdSeconds":"600",…},"quoteSig":"0xcd04…8e1c","vault":"0x90ea…3c4a","chainId":44005}`
+   answers HTTP 402 with a [hold quote the merchant signed](docs/API.md#merchant-booking-the-x402-style-hold-handshake), shortened: `{"ok":false,"error":"hold_required","quote":{"merchant":"0x26ea…8182","amount":"500000","holdSeconds":"600",…},"quoteSig":"0xcd04…8e1c","vault":"0x90ea…3c4a","chainId":44005}`
 
 Without the live site: `bash demo/run.sh` runs the same path on a local fork ([one command](#try-it-with-docker-one-command)).
 
 | The receipt, read from Aevum testnet | An agent stopped by the contract (local fork) |
 | --- | --- |
-| ![Receipt for a 1.00 tUSD8 hold on Aevum testnet: 0.35 charged in two captures, Late check-out 0.15 and Extra cleaning 0.20, each line set checked in the browser against the itemsHash on chain, and 0.65 released back to the guest](docs/images/receipt.png) | ![Agent console with "Assume the model is compromised" on: the agent tries to hold at a merchant outside the mandate and the contract refuses it with MerchantNotAllowed, so nothing is paid](docs/images/agent-blocked.png) |
+| ![Receipt for a 0.50 tUSD8 hold on Aevum testnet: 0.35 charged in two captures, Late check-out 0.15 and Extra cleaning 0.20, each line set checked in the browser against the itemsHash on chain, and 0.15 released back to the guest](docs/images/receipt.png) | ![Agent console with "Assume the model is compromised" on: the agent tries to hold at a merchant outside the mandate and the contract refuses it with MerchantNotAllowed, so nothing is paid](docs/images/agent-blocked.png) |
 
 ## On Aevum testnet
 

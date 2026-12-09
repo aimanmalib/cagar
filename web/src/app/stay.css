@@ -105,3 +105,5 @@
 .lines { display: flex; flex-direction: column; gap: 8px; }
 .lines li { display: flex; justify-content: space-between; gap: 12px; padding: 4px 0; border-bottom: 1px solid var(--line); }
 .lines-hash { font-size: 0.8125rem; overflow-wrap: anywhere; }
+.busy-links { display: flex; flex-wrap: wrap; gap: 0 20px; margin: 4px 0 0; }
+.busy-links .link-btn { display: inline-flex; align-items: center; min-height: 44px; }

@@ -58,6 +58,15 @@ describe("demo guest busy (ADR 0054)", () => {
     }
   });
 
+  it("points to the agent console and the film instead of a dead end, with or without a time (X1)", () => {
+    for (const [t, word] of [[en, "agent console"], [ms, "konsol ejen"]] as const) {
+      expect(failureText(t, { error: "demo_guest_low", retryAt, retrySeconds: 361 })).toContain(word);
+      expect(failureText(t, { error: "demo_guest_low", retryAt: null })).toContain(word);
+    }
+    expect(failureText(en, { error: "demo_guest_low", retryAt: null })).toContain("film");
+    expect(failureText(ms, { error: "demo_guest_low", retryAt: null })).toContain("filem");
+  });
+
   it("says the wallet is being refilled, with no time, when the server gives none", () => {
     expect(failureText(en, { error: "demo_guest_low", retryAt: null })).toBe(en("errors.code.demo_guest_refill"));
     expect(failureText(ms, { error: "demo_guest_low" })).toBe(ms("errors.code.demo_guest_refill"));

@@ -327,7 +327,11 @@
       "host": "Next: charge it as the host",
       "again": "Place another hold"
     },
-    "notListed": "No stay with this name."
+    "notListed": "No stay with this name.",
+    "busy": {
+      "agent": "Open the agent console",
+      "film": "Watch the film"
+    }
   },
   "receipt": {
     "title": "Hold receipt",
@@ -388,8 +392,8 @@
       "unknown_mandate": "That mandate isn't on this chain. Create a new one.",
       "other_agent": "That mandate names another agent, so this server can't act on it.",
       "duplicate_rpc": "Your wallet already has a network that uses the same RPC address. Edit or remove that network in your wallet, then try again.",
-      "demo_guest_low": "All demo deposits are in use. The next one is free at {time} (in {minutes} min), or use your own wallet.",
-      "demo_guest_refill": "All demo deposits are in use and the demo wallet is being refilled. Use your own wallet meanwhile.",
+      "demo_guest_low": "All demo deposits are in use. The next one is free at {time} (in {minutes} min). Meanwhile, open the agent console or watch the film, or use your own wallet.",
+      "demo_guest_refill": "All demo deposits are in use and the demo wallet is being refilled. Meanwhile, open the agent console or watch the film, or use your own wallet.",
       "limit_no_recording": "The agent's run limit is reached, and there is no recorded run of this task in this mode to show instead. Pick another preset or try again tomorrow."
     },
     "revert": {

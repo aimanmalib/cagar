@@ -119,7 +119,7 @@
     }
   ],
   "guestHold": {
-    "amount": "1.00",
+    "amount": "0.50",
     "holdSeconds": 600,
     "realWorldHoldSeconds": 259200,
     "signatureSeconds": 600
@@ -187,7 +187,7 @@
     "repoUrl": "https://github.com/aimanmalib/cagar",
     "sdkUrl": "https://github.com/aimanmalib/cagar/tree/main/packages/cagar-sdk",
     "deckUrl": "https://github.com/aimanmalib/cagar/blob/main/docs/deck.pdf",
-    "videoUrl": "https://youtu.be/s7piRgq1DH8",
+    "videoUrl": "https://youtu.be/uA5jjRy9nEI",
     "videoPoster": "/video-poster-v2.webp",
     "previewBots": ["facebookexternalhit", "Facebot", "WhatsApp", "Twitterbot", "LinkedInBot", "TelegramBot", "Slackbot", "Discordbot"],
     "statusPollSeconds": 15,
@@ -308,7 +308,7 @@
   },
   "smoke": {
     "$comment": "Daily judge-path smoke test (V3, ADR 0057). deploy/smoke-cron.sh runs scripts/judge-smoke.ts once a day against the live site: a demo-guest hold through the merchant's 402 and the relayer, the host's two itemized captures (cycleA.captures) and a release, both receipts checked against their itemsHash, then a new demo mandate and the agent with the guard off asked for agentPreset, which the contract must refuse. Until `until` (the end of judging); after it the run exits without sending anything (PRD D15).",
-    "until": "2026-12-15T23:59:00+08:00",
+    "until": "2026-12-22T23:59:00+08:00",
     "agentPreset": "outside"
   }
 }

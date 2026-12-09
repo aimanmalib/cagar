@@ -41,6 +41,10 @@ test("a demo guest wallet below one hold gets a named sentence, in English and M
       await expect(error).toHaveText(lowText(d));
       await expect(error).not.toContainText(/few hours|beberapa jam/);
       await expect(error).not.toContainText("contract error");
+      // Not a dead end (X1): the agent console and, when config names one, the film.
+      const links = page.getByTestId("demo-busy-links");
+      await expect(links.getByRole("link", { name: d.stay.busy.agent })).toHaveAttribute("href", /\/agent$/);
+      if (CONFIG.web.videoUrl) await expect(links.getByRole("link", { name: d.stay.busy.film })).toHaveAttribute("href", CONFIG.web.videoUrl);
       await expectNoOverflow(page, `/stay guest low ${lang}`);
       await shot(page, info, `stay-${lang}-guest-low`);
       noErrors();

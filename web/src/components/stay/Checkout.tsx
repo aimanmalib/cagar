@@ -6,6 +6,7 @@ import { useApp } from "@/lib/app-context";
 import { clockTime } from "@/lib/format";
 import { demoBusyText, failureText, offerAnother, walletFailure } from "@/lib/relay-errors";
 import { usePoll } from "@/lib/usePoll";
+import { DemoBusyLinks } from "./DemoBusyLinks";
 import { HoldTerms } from "./HoldTerms";
 import { MerchantCard } from "./MerchantCard";
 import { Timeline } from "./Timeline";
@@ -60,7 +61,10 @@ export function Checkout({ listing }: { listing: string }) {
                 {offerAnother(demo) && <button type="button" className="link-btn" onClick={reset}>{t("stay.done.again")}</button>}
               </div>
               {demo && !offerAnother(demo) && (
-                <p className="muted" data-testid="demo-busy">{demoBusyText(t, demo, lang)}</p>
+                <>
+                  <p className="muted" data-testid="demo-busy">{demoBusyText(t, demo, lang)}</p>
+                  <DemoBusyLinks />
+                </>
               )}
             </section>
           ) : (
@@ -81,6 +85,7 @@ export function Checkout({ listing }: { listing: string }) {
                   {failureText(t, phase.failure, lang)}
                 </p>
               )}
+              {phase.step === "failed" && phase.failure.error === "demo_guest_low" && <DemoBusyLinks />}
             </section>
           )}
           <Timeline phase={phase} />

@@ -327,7 +327,11 @@
       "host": "Seterusnya: caj sebagai tuan rumah",
       "again": "Letak pegangan lain"
     },
-    "notListed": "Tiada penginapan dengan nama ini."
+    "notListed": "Tiada penginapan dengan nama ini.",
+    "busy": {
+      "agent": "Buka konsol ejen",
+      "film": "Tonton filem"
+    }
   },
   "receipt": {
     "title": "Resit pegangan",
@@ -388,8 +392,8 @@
       "unknown_mandate": "Mandat itu tiada di rantaian ini. Cipta yang baharu.",
       "other_agent": "Mandat itu menamakan ejen lain, jadi pelayan ini tidak boleh bertindak atasnya.",
       "duplicate_rpc": "Dompet anda sudah ada rangkaian yang memakai alamat RPC yang sama. Sunting atau buang rangkaian itu dalam dompet anda, kemudian cuba lagi.",
-      "demo_guest_low": "Semua deposit demo sedang digunakan. Yang seterusnya bebas pada {time} (dalam {minutes} min), atau guna dompet anda sendiri.",
-      "demo_guest_refill": "Semua deposit demo sedang digunakan dan dompet demo sedang diisi semula. Guna dompet anda sendiri buat masa ini.",
+      "demo_guest_low": "Semua deposit demo sedang digunakan. Yang seterusnya bebas pada {time} (dalam {minutes} min). Sementara itu, buka konsol ejen atau tonton filem, atau guna dompet anda sendiri.",
+      "demo_guest_refill": "Semua deposit demo sedang digunakan dan dompet demo sedang diisi semula. Sementara itu, buka konsol ejen atau tonton filem, atau guna dompet anda sendiri.",
       "limit_no_recording": "Had larian ejen sudah dicapai, dan tiada rakaman larian tugas ini dalam mod ini untuk dipaparkan. Pilih pratetap lain atau cuba lagi esok."
     },
     "revert": {
