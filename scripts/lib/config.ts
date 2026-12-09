@@ -102,7 +102,7 @@ export interface WebConfig {
   repoUrl: string;
   /** Where the home page's "Under the hood" SDK link points (ADR 0032). */ sdkUrl: string;
   /** Where the home page hero's slides link points (an https URL, ADR 0048). */ deckUrl: string;
-  /** The demo video on the home page's Demo section (an https URL); empty = the section shows no video. */ videoUrl: string;
+  /** The demo video on the home page's Demo section (an https URL); empty = the section shows no video. */ videoUrl: string; /** Product capture shown until play (ADR 0056). */ videoPoster: string;
   /** Link-preview crawlers robots.txt lets fetch every page in a group of their own (ADR 0040). */ previewBots: string[];
   statusPollSeconds: number;
   rpcTimeoutMs: number;
@@ -304,7 +304,7 @@ function validateWorker(c: CagarConfig): string[] {
   for (const key of ["statusPollSeconds", "rpcTimeoutMs", "indexerLagBlocks", "activityPollSeconds", "txPollSeconds", "receiptPollSeconds", "hostPollSeconds", "sourceCheckSeconds", "sourceCheckTimeoutMs"] as const) positive(`web.${key}`, w[key]);
   for (const key of ["repoUrl", "sdkUrl", "deckUrl", "videoUrl"] as const) {
     if (!(key === "videoUrl" && w[key] === "") && (typeof w[key] !== "string" || !/^https:\/\/\S+$/.test(w[key]))) problems.push(`web.${key} must be an https URL${key === "videoUrl" ? " or empty" : ""}`);
-  }
+  } if (typeof w.videoPoster !== "string" || !/^(\/[\w.-]+\.(webp|jpg|png))?$/.test(w.videoPoster)) problems.push("web.videoPoster must be a site path to an image or empty");
   if (!c.merchants.some((x) => x.id === w.judgeListing)) problems.push("web.judgeListing must be a merchant id");
   problems.push(...securityHeaderProblems(w.securityHeaders), ...scriptPolicyProblems(w.scriptPolicy, w.scriptPolicyDevExtra), ...connectPolicyProblems(w.connectPolicy));
   return problems;

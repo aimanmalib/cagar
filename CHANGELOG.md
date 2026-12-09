@@ -11,6 +11,11 @@ capture, release and expire there.
 
 ### Added
 
+- Home page on a phone: the demo hold as one strip under the title (amount held, charged, returns by itself), drawn
+  from the same config numbers as the slip further down, on the first screen with the agent line and the main button
+  (ADR 0056).
+- Home page Demo section: a still of the product with a "Play the demo video" button in place of the YouTube player;
+  the player loads only when pressed (`web.videoPoster`, ADR 0056).
 - Home page hero: "An AI agent can place the deposit. It can never pay anyone." under the lede, and the measured
   stolen-key totals (15.00 tUSD8 from a spending budget, 0 from a hold mandate) linked to
   `contracts/test/compare/BudgetVsMandate.t.sol`, on the first screen of desktop and phone (ADR 0055).

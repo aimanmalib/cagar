@@ -60,6 +60,13 @@ describe("config/cagar.json", () => {
     expect(validateConfig(c).join("\n")).toMatch(/web.videoUrl must be an https URL or empty/);
     c.web.videoUrl = "https://example.com/demo.mp4";
     expect(validateConfig(c).join("\n")).not.toMatch(/videoUrl/);
+    expect(problems).not.toMatch(/videoPoster/);
+    for (const bad of ["video-poster.webp", "https://example.com/p.webp", "/p.gif", "/../p.webp/x"]) {
+      c.web.videoPoster = bad;
+      expect(validateConfig(c).join("\n"), bad).toMatch(/web.videoPoster must be a site path to an image or empty/);
+    }
+    c.web.videoPoster = "";
+    expect(validateConfig(c).join("\n")).not.toMatch(/videoPoster/);
     expect(validateConfig(c).join("\n")).not.toMatch(/previewBots/);
     for (const bad of [[], ["Whats App"], [7]]) {
       c.web.previewBots = bad as string[];

@@ -42,6 +42,10 @@
       "returnsWhen": "apabila hold tamat, tanpa perlu diminta",
       "caption": "Contoh dengan amaun demo. Di testnet hold demo bertahan {minutes} minit; penginapan sebenar akan dipegang {days} hari."
     },
+    "strip": {
+      "label": "Deposit dipegang untuk {merchant}",
+      "back": "Pulang"
+    },
     "guide": {
       "title": "Menilai dalam lima minit",
       "show": "Tunjuk panduan",
@@ -188,7 +192,8 @@
       "title": "Cuba sendiri",
       "body": "Di laman ini, buka halaman penginapan dan tekan “Guna tetamu demo”, kemudian caj hold itu sebagai tuan rumah. Untuk menjalankan semuanya di mesin anda sendiri, Docker sudah cukup: satu arahan menyalin Aevum testnet secara setempat, memasang kontrak dan mencetak alamat setempat. Tiada dompet, kunci atau token diperlukan.",
       "code": "Satu arahan dengan Docker",
-      "video": "Video demo"
+      "video": "Video demo",
+      "play": "Mainkan video demo"
     }
   },
   "docs": {

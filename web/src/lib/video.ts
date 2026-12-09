@@ -32,3 +32,8 @@ export function demoVideo(videoUrl: string): DemoVideo {
   if (id) return { kind: "youtube", src: `https://www.youtube-nocookie.com/embed/${id}?rel=0` };
   return { kind: "file", src: url.toString() };
 }
+
+/** The player address once the visitor has pressed the poster (ADR 0056): the same embed, told to start playing. */
+export function autoplaySrc(src: string): string {
+  return src + (src.includes("?") ? "&" : "?") + "autoplay=1";
+}

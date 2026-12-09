@@ -60,11 +60,20 @@ const homeReady = async (page: Page, d: Dict) => {
   await expect(page.locator(".limits-list li").first()).toHaveText(Object.values(d.home.limits.items as Record<string, string>)[0]);
   const rows = await page.locator(".nav a").evaluateAll((links) => new Set(links.map((a) => (a as HTMLElement).offsetTop)).size);
   expect(rows, "nav links on one line").toBe(1);
+  // ADR 0056: a YouTube video shows the product poster and loads nothing from YouTube until it is pressed.
   const player = page.locator(".demo-frame iframe");
-  if (await player.count()) {
-    await expect(player).toHaveAttribute("title", d.home.demo.video);
-    await expect(player).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?/);
+  const poster = page.getByTestId("video-poster");
+  if (await poster.count()) {
+    await expect(player).toHaveCount(0);
+    await expect(poster).toHaveText(d.home.demo.play);
+    // The poster image loads lazily: bring it into view, then it must have drawn a real picture.
+    await poster.scrollIntoViewIfNeeded();
+    await expect.poll(() => poster.locator("img").evaluate((img) => (img as HTMLImageElement).naturalWidth)).toBeGreaterThan(0);
+    await poster.click();
+    await expect(poster).toHaveCount(0);
+    await expect(player).toHaveAttribute("src", /^https:\/\/www\.youtube-nocookie\.com\/embed\/[\w-]{11}\?.*autoplay=1/);
   }
+  if (await player.count()) await expect(player).toHaveAttribute("title", d.home.demo.video);
   // The measured attack totals after the three steps, in the chosen language, with the results link.
   const measured = page.getByTestId("measured");
   await expect(measured.locator("h2")).toHaveText(d.home.measured.title);
@@ -81,12 +90,16 @@ const homeReady = async (page: Page, d: Dict) => {
   if (viewport.width <= 430) {
     const box = (sel: string) => page.locator(sel).first().evaluate((el) => el.getBoundingClientRect().toJSON() as DOMRect);
     const [lede, cta, stage] = [await box(".hero-lede"), await box(".hero .actions .btn"), await box(".stage")];
-    const [agent, proof] = [await box(".hero-agent"), await box(".hero-proof")];
+    const [agent, proof, strip] = [await box(".hero-agent"), await box(".hero-proof"), await box(".hero-strip")];
+    expect(strip.height, "the product strip shows on a phone").toBeGreaterThan(0);
+    expect(strip.bottom, "product strip on the first screen").toBeLessThanOrEqual(viewport.height);
     expect(lede.bottom, "lede on the first screen").toBeLessThanOrEqual(viewport.height);
     expect(agent.bottom, "agent line on the first screen").toBeLessThanOrEqual(viewport.height);
     expect(proof.bottom, "stolen-key totals on the first screen").toBeLessThanOrEqual(viewport.height);
     expect(cta.bottom, "main button on the first screen").toBeLessThanOrEqual(viewport.height);
     expect(cta.bottom, "main button before the device frames").toBeLessThanOrEqual(stage.top);
+  } else if (viewport.width >= 960) {
+    await expect(page.getByTestId("hero-strip"), "desktop shows the device stage instead").toBeHidden();
   }
   const bar = page.locator(".nav");
   if (await bar.evaluate((el) => el.scrollWidth > el.clientWidth + 1)) {

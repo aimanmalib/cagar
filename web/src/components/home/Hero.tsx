@@ -5,13 +5,15 @@ import { useApp } from "@/lib/app-context";
 import { GitHubIcon } from "../Icons";
 import { sentences } from "@/lib/sentences";
 import { DeviceStage } from "./DeviceStage";
+import { HoldStrip } from "./HoldSlip";
 import type { LiveStatus } from "./useLiveCounts";
 
 /** The forge test behind the hero's stolen-key line (ADR 0055); the figures are home.measured in the locale files. */
 const PROOF_TEST = "contracts/test/compare/BudgetVsMandate.t.sol";
 
 /**
- * The hero: the promise in three short sentences set as three lines that come in once, the lede, the two ways in
+ * The hero: the promise in three short sentences set as three lines that come in once, on a phone the demo hold as one
+ * strip (ADR 0056), the lede, the two ways in
  * (place a deposit, or read the judge path), the agent line with its measured stolen-key totals under it (ADR 0055), the slides and the source (web.deckUrl, web.repoUrl; ADR 0048), one live
  * line from the indexer, and the product in its device frames.
  */
@@ -36,6 +38,7 @@ export function Hero({ status, holds, block }: { status: LiveStatus; holds: numb
       </h1>
       <div className="hero-body">
         <div className="hero-text">
+          <HoldStrip />
           <p className="hero-lede">{t("home.lede")}</p>
           <p className="hero-agent" data-testid="hero-agent">
             {sentences(t("home.hero.agent")).map((line, i) => (

@@ -42,6 +42,10 @@
       "returnsWhen": "when the hold ends, no request needed",
       "caption": "Example with the demo amounts. On the testnet a demo hold lasts {minutes} minutes; a real stay would hold for {days} days."
     },
+    "strip": {
+      "label": "Deposit held for {merchant}",
+      "back": "Returns"
+    },
     "guide": {
       "title": "Judging this in five minutes",
       "show": "Show the guide",
@@ -188,7 +192,8 @@
       "title": "Try it yourself",
       "body": "On this site, open the stay and press “Use demo guest”, then charge the hold as the host. To run everything on your own machine, Docker is enough: one command forks Aevum testnet locally, deploys the contracts and prints a local address. No wallet, key or token needed.",
       "code": "One command with Docker",
-      "video": "Demo video"
+      "video": "Demo video",
+      "play": "Play the demo video"
     }
   },
   "docs": {

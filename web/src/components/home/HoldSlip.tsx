@@ -1,30 +1,22 @@
 "use client";
 
 import { useApp } from "@/lib/app-context";
-import { addAmounts, share, subAmounts } from "@/lib/format";
+import { share } from "@/lib/format";
+import { holdFigures } from "@/lib/hold-slip";
 
 /**
- * The hero: one hold drawn to scale with the demo amounts from config. The bar is the amount held; the
+ * The problem section: one hold drawn to scale with the demo amounts from config. The bar is the amount held; the
  * charged items fill it from the left and the rest is marked as coming back on its own.
  */
 export function HoldSlip() {
   const { t, lang, config } = useApp();
-  const { token, guestHold, captureItems, web, merchants } = config;
-  const merchant = merchants.find((m) => m.id === web.judgeListing)!;
-  const held = guestHold.amount;
-  // The demo charge items, as many as fit in the hold.
-  const items: typeof captureItems = [];
-  for (const it of captureItems) {
-    const next = addAmounts([...items.map((i) => i.amount), it.amount], token.decimals);
-    if (share(next, held, token.decimals) <= 1) items.push(it);
-  }
-  const charged = addAmounts(items.map((i) => i.amount), token.decimals);
-  const back = subAmounts(held, charged, token.decimals);
+  const { token, guestHold } = config;
+  const { merchant, held, items, charged, back } = holdFigures(config);
 
   return (
     <figure className="slip" aria-labelledby="slip-caption">
       <div className="slip-head">
-        <span>{t("home.slip.label", { merchant: merchant.displayName })}</span>
+        <span>{t("home.slip.label", { merchant })}</span>
         <span className="slip-held">
           <span className="slip-k">{t("home.slip.held")}</span>
           <span className="amount">
@@ -34,11 +26,7 @@ export function HoldSlip() {
       </div>
       <div className="slip-bar" role="img" aria-label={`${t("home.slip.charged")} ${charged}, ${t("home.slip.returns")} ${back} ${token.symbol}`}>
         {items.map((it) => (
-          <span
-            key={it.id}
-            className="seg seg-charged"
-            style={{ width: `${share(it.amount, held, token.decimals) * 100}%` }}
-          />
+          <span key={it.id} className="seg seg-charged" style={{ width: `${share(it.amount, held, token.decimals) * 100}%` }} />
         ))}
         <span className="seg seg-back" />
       </div>
@@ -68,6 +56,34 @@ export function HoldSlip() {
           days: Math.round(guestHold.realWorldHoldSeconds / 86400),
         })}
       </figcaption>
+    </figure>
+  );
+}
+
+/**
+ * The hero's product strip on a phone (ADR 0056): the same demo hold as the slip, cut to one line and one bar so it
+ * fits on the first screen with the agent line and the main button. Desktop shows the device stage instead.
+ */
+export function HoldStrip() {
+  const { t, config } = useApp();
+  const { token } = config;
+  const { merchant, held, charged, back, chargedShare } = holdFigures(config);
+  return (
+    <figure className="hero-strip" data-testid="hero-strip">
+      <figcaption className="strip-head">
+        <span className="strip-label">{t("home.strip.label", { merchant })}</span>
+        <span className="strip-held amount">
+          {held} <small>{token.symbol}</small>
+        </span>
+      </figcaption>
+      <div className="strip-bar">
+        <span className="strip-seg strip-charged" style={{ width: `${chargedShare * 100}%` }}>
+          {t("home.slip.charged")} <span className="amount">{charged}</span>
+        </span>
+        <span className="strip-seg strip-back">
+          {t("home.strip.back")} <span className="amount">{back}</span>
+        </span>
+      </div>
     </figure>
   );
 }
