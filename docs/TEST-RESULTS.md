@@ -143,7 +143,7 @@ slide 9 take their counts from this table; the contract test counts after 2026-1
 | Coverage (`forge coverage`, quick profile) | lines: `HoldVault` 97.83 %, `MandateBook` 100 %, `MerchantRegistry` 100 % |
 | Fork tests on the real tUSD8 | 7 passed, 0 failed |
 | Explorer verification inputs (`verify-explorer.sh --check`) | 3 of 3 runtime bytecodes match Aevum |
-| Unit and integration (`vitest run`) | 408 passed, 0 failed in 64 files (2026-12-09, Depot gate run `mqpr1533qk` on commit `6155901`, which adds the hold strip and video poster tests, ADR 0056) |
+| Unit and integration (`vitest run`) | 420 passed, 0 failed in 66 files (2026-12-09, Depot gate run `2nm1041pcp` on commit `050e54e`, which adds the one-click console, busy recorded run and judge smoke tests, ADR 0057) |
 | Browser suite (Playwright) | 146 runs passed, 0 failed, 0 flaky, 0 skipped (Depot gate run `dld0h0tv58`, commit `5cd3cbd`): Chromium 1440 and WebKit iPhone 13 run every spec, Chromium 320 runs the screen and outage specs |
 
 ## Aevum gas price and cost per deposit (measured, 2026-12-07)
@@ -404,6 +404,30 @@ Chromium 1440 × 1000:
 | Revoke | HTTP 200, tx `0x5c3939886d2ebd3f741d7760b7f8f63b5c354589299bd9129b80a92398595d3d`: status 1, block 5,046,997, from the relayer `0x19D6…F90b` to MandateBook `0x188f…cbe2`, selector `0x3e75223c` = `revokeWithSig(bytes32,uint256,bytes)`, 54,419 gas |
 | Card after Revoke | status Revoked |
 | Demo owner key balance after | 0.01 tQDAY, unchanged: the owner sent nothing |
+
+## Agent console from an empty browser, and the daily judge-path smoke test (live site, 2026-12-09)
+
+ADR 0057. Live site at commit `050e54e` (image `050e54e-202612090301`), measured from the host.
+
+- **One click.** A fresh Chromium 1440 × 900 context on `/agent`: mandate card `none`, Run enabled and labelled
+  "Create demo mandate and run". "A merchant outside the mandate", "Assume the model is compromised" on, one click:
+  the mandate turned Active (`0x35d35a38acf262c4e9b33e9046fd08bc0ed6cc752a797ace03c1d81c664c2afd`) and the run ended
+  `blocked`, refused by the contract with `MerchantNotAllowed`, 9.4 s after the click; Run then reads "Run the agent".
+  WebKit iPhone 13 and Chromium 320 × 720 show the same empty console with no horizontal overflow (scroll width =
+  client width: 390, 320).
+- **Smoke test, one live run** (`deploy/smoke-cron.sh` under `env -i HOME=$HOME PATH=/usr/bin:/bin`, exit 0):
+  hold `0x250844c93d43819cd3d544745a5a211bbd0ebb407ba4e83373dafcbd125ed5fc` authorized 1.00 tUSD8 through the relayer
+  (`0x14fcadf8296a4736d6e624c16b7a4fa33fe6c3fbf75d9859b377736ea19a35c5`), captured 0.35 in two itemized captures
+  (`0x88fae9ef98305fd3aabb25934fee6f6390b2cba62bf4ccfbb9b908b47d02920c`,
+  `0x1b36389a1a88ffeb97e222293b80629c86e38937f96caefdfc57bcef384ec15b`), released 0.65
+  (`0xb27382e1e5526b4a4e794469ced055605772754322d437c02b98892d626c2609`); both receipts matched their `itemsHash`
+  and `/r/<hold>` answered 200. A new demo mandate
+  (`0xeca9e51a8c2e5cae919ec4e1347e3f9e1340dda000c27b87370f3f6fd5921c41`), then the agent with the guard off: refused
+  by the contract with `MerchantNotAllowed`, a live run, not a recording.
+- **Failure path.** The same wrapper with the site URL pointed at an unreachable host exited 1 and called the notify
+  command once with "judge-path smoke test on https://wrong.invalid failed: fetch failed".
+- **Busy.** With `agent.concurrentRuns` taken, a second request for a task with a recording gets that recording,
+  `replay: true, reason: "busy"`; without one it stays HTTP 429 `busy` (`server/src/agent/service.test.ts`).
 
 ## Healthcheck and deploy rollback on the live site (2026-12-02)
 
