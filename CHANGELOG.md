@@ -65,6 +65,8 @@ capture, release and expire there.
 
 ### Changed
 
+- `recycle.guestTarget` 5.00 → 12.00 tUSD8: when the demo guest runs low, everything the demo merchants have captured
+  goes back to the guest for the judging days instead of stopping at 5.00 (ADR 0020).
 - `balanceWatch.guestTokenBelow` 1.00 → 3.00 and `ownerTokenBelow` 1.50 → 4.50: the monitor warns while three holds
   are still possible (ADR 0054).
 - Demo film v2.1: the explorer log scene starts below the explorer's "contract must be verified" banner, the agent
