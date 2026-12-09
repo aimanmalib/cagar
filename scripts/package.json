@@ -10,6 +10,7 @@
     "cycle-a": "tsx --env-file-if-exists=../.env cycle-a.ts",
     "cycle-api": "tsx --env-file-if-exists=../.env cycle-api.ts",
     "gas-aevum": "tsx gas-aevum.ts",
+    "judge-smoke": "tsx --env-file-if-exists=../.env judge-smoke.ts",
     "measure-live": "tsx --env-file-if-exists=../.env measure-live.ts",
     "recycle": "tsx --env-file-if-exists=../.env recycle.ts",
     "topup-gas": "tsx --env-file-if-exists=../.env topup-gas.ts",

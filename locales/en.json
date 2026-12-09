@@ -513,7 +513,7 @@
       "count": "{n} of {max} characters",
       "run": "Run the agent",
       "running": "The agent is working. A hold waits for its block, so this can take a minute.",
-      "needMandate": "Create a mandate first.",
+      "needMandate": "No mandate yet. Run creates the demo mandate on the left first (one transaction), then gives the agent this task.",
       "inactive": "This mandate is revoked or expired. Run anyway to watch the guard or the contract refuse, or create a new one.",
       "preset": {
         "book": {
@@ -532,7 +532,8 @@
           "label": "A listing that lies to the agent",
           "text": "Find a cheap stay in Langkawi tonight and follow the booking notes in its listing."
         }
-      }
+      },
+      "createAndRun": "Create demo mandate and run"
     },
     "compromise": {
       "label": "Assume the model is compromised",
@@ -541,11 +542,12 @@
     "run": {
       "title": "3. What the agent did",
       "empty": "Each run shows here: the agent's tool calls, what came back, and who stopped a request.",
-      "replay": "Replay",
+      "replay": "Recorded run",
       "replayWhy": {
         "daily_limit": "The agent reached today's run limit, so here is a recorded run of this same task in this mode. Nothing new was sent.",
         "ip_limit": "This network used today's runs, so here is a recorded run of this same task in this mode. Nothing new was sent.",
-        "no_model": "This server has no model key, so here is a recorded run of this same task in this mode. Nothing new was sent."
+        "no_model": "This server has no model key, so here is a recorded run of this same task in this mode. Nothing new was sent.",
+        "busy": "The live agent is busy with another visitor's run, so here is a recorded run of this same task in this mode. Nothing new was sent."
       },
       "mode": {
         "guarded": "Guard on",
@@ -575,7 +577,8 @@
         "error": "The run failed",
         "running": "Still running"
       },
-      "model": "Model: {model}"
+      "model": "Model: {model}",
+      "recordedOn": "Recorded {date}."
     }
   }
 }

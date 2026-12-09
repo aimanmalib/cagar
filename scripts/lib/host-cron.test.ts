@@ -31,7 +31,7 @@ const notes = () => (existsSync(join(dir, "notes")) ? readFileSync(join(dir, "no
 beforeEach(() => {
   dir = mkdtempSync(join(tmpdir(), "cagar-cron-"));
   mkdirSync(join(dir, "deploy"));
-  for (const f of ["monitor.sh", "recycle-cron.sh"]) copyFileSync(join(ROOT, "deploy", f), join(dir, "deploy", f));
+  for (const f of ["monitor.sh", "recycle-cron.sh", "smoke-cron.sh"]) copyFileSync(join(ROOT, "deploy", f), join(dir, "deploy", f));
   writeFileSync(join(dir, "deploy/hos.env"), `CAGAR_DOMAIN=demo.invalid\nNOTIFY_CMD=${join(dir, "bin/notify")}\nNODE_DIR=${join(dir, "node22")}\n`);
   exe(join(dir, "bin/notify"), `printf '%s %s\\n' "$2" "$1" >> ${join(dir, "notes")}`);
   exe(join(dir, "bin/curl"), `printf '{"rpc":"up","indexer":"ok"}\\n200'`);
@@ -42,6 +42,9 @@ beforeEach(() => {
     [
       `echo "$*" >> ${join(dir, "tsx-calls")}`,
       `case "$*" in *balances.ts*) [ -e ${join(dir, "balances-broken")} ] && exit 1; cat ${join(dir, "low")} 2>/dev/null; exit 0 ;; esac`,
+      `case "$*" in *judge-smoke.ts*) for a in "$@"; do [ "$prev" = --out ] && out=$a; prev=$a; done`,
+      `  if [ -e ${join(dir, "fail-smoke")} ]; then echo '{"ok":false,"error":"receipt page /r/0x1 answered 502"}' > "$out"; exit 1; fi`,
+      `  echo '{"ok":true}' > "$out"; echo "agent: guard off, MerchantNotAllowed from the contract"; exit 0 ;; esac`,
       `script=""; out=""; while [ $# -gt 0 ]; do case "$1" in *.ts) script=$1 ;; --out) out=$2; shift ;; esac; shift; done`,
       `[ -e ${join(dir, "fail-")}$script ] && exit 1`,
       `case "$script" in recycle.ts) echo '{"guestBefore":"1.15","guestAfter":"2.15","txs":[{}]}' > "$out" ;;`,
@@ -135,5 +138,47 @@ describe("deploy/recycle-cron.sh", () => {
       encoding: "utf8",
     });
     expect(out).toContain("skipped: another run holds the lock");
+  });
+});
+
+describe("deploy/smoke-cron.sh (V3)", () => {
+  const until = (iso: string) => {
+    mkdirSync(join(dir, "config"), { recursive: true });
+    writeFileSync(join(dir, "config/cagar.json"), JSON.stringify({ smoke: { until: iso, agentPreset: "outside" } }));
+  };
+  beforeEach(() => until("2999-12-15T23:59:00+08:00"));
+
+  it("walks the judge path against the live site with the repo .env and stays quiet when it passes", () => {
+    const r = run("smoke-cron.sh");
+    expect(r.code).toBe(0);
+    expect(readFileSync(join(dir, "tsx-calls"), "utf8").trim()).toBe(
+      "--env-file-if-exists=../.env judge-smoke.ts --network aevum --app https://demo.invalid --out ../state/live/smoke-last.json",
+    );
+    expect(r.out).toMatch(/rc=0 agent: guard off, MerchantNotAllowed from the contract/);
+    expect(notes()).toEqual([]);
+  });
+
+  it("warns with the failing step on every failed run and notes the first pass after", () => {
+    writeFileSync(join(dir, "fail-smoke"), "");
+    expect(run("smoke-cron.sh", { SMOKE_APP: "https://wrong.invalid" }).code).toBe(1);
+    expect(notes()).toEqual([expect.stringMatching(/^warn Cagar judge-path smoke test on https:\/\/wrong\.invalid failed: receipt page \/r\/0x1 answered 502/)]);
+    rmSync(join(dir, "fail-smoke"));
+    run("smoke-cron.sh");
+    expect(notes().slice(1)).toEqual(["info Cagar judge-path smoke test passes again on https://demo.invalid."]);
+  });
+
+  it("prefers CAGAR_NOTIFY_CMD over NOTIFY_CMD", () => {
+    exe(join(dir, "bin/notify2"), `printf 'two %s\\n' "$2" >> ${join(dir, "notes")}`);
+    writeFileSync(join(dir, "fail-smoke"), "");
+    run("smoke-cron.sh", { CAGAR_NOTIFY_CMD: join(dir, "bin/notify2") });
+    expect(notes()).toEqual(["two warn"]);
+  });
+
+  it("after smoke.until does nothing and exits 0, without starting node", () => {
+    until("2000-01-01T00:00:00+08:00");
+    const r = run("smoke-cron.sh", { FAKE_NODE_MAJOR: "18" });
+    expect(r.code).toBe(0);
+    expect(r.out).toContain("skipped: past smoke.until");
+    expect(existsSync(join(dir, "tsx-calls"))).toBe(false);
   });
 });

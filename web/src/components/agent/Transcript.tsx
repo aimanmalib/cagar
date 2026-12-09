@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { recordedOn } from "@/lib/agent-console";
 import { txUrl, type RunEntry } from "@/lib/api";
 import { useApp } from "@/lib/app-context";
 import { short } from "@/lib/format";
@@ -42,7 +43,7 @@ export function Transcript({ state }: { state: RunState }) {
 }
 
 function RunView({ answer }: { answer: Extract<RunState, { step: "done" }>["answer"] }) {
-  const { t, config } = useApp();
+  const { t, lang, config } = useApp();
   const { run } = answer;
   const link = (hash: string) => {
     const url = txUrl(config.network?.explorer, hash);
@@ -56,7 +57,11 @@ function RunView({ answer }: { answer: Extract<RunState, { step: "done" }>["answ
         <span className="tag">{t(run.compromised ? "agent.run.mode.compromised" : "agent.run.mode.guarded")}</span>
         <span className="muted run-model">{t("agent.run.model", { model: run.model })}</span>
       </div>
-      {answer.replay && answer.reason && <p className="note-warn">{t(`agent.run.replayWhy.${answer.reason}`)}</p>}
+      {answer.replay && answer.reason && (
+        <p className="note-warn" data-testid="replay-why" data-reason={answer.reason}>
+          {t(`agent.run.replayWhy.${answer.reason}`)} {t("agent.run.recordedOn", { date: recordedOn(run.startedAt, lang) })}
+        </p>
+      )}
       <ol className="steps-log">
         {run.transcript.map((e, i) => {
           if (e.kind === "stop" && (e.reason === "end_turn" || e.reason === "tool_use")) return null;

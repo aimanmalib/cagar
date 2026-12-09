@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import type { RunPlan } from "@/lib/agent-console";
 import { useApp } from "@/lib/app-context";
 import type { MessageKey } from "@/lib/i18n";
 
@@ -11,10 +12,11 @@ const key = (p: Preset, part: "label" | "text") => `agent.task.preset.${p}.${par
 
 /**
  * The task box: a preset or the visitor's own words, the "Assume the model is compromised" switch, and Run.
- * Run needs a mandate; a revoked or expired one may still run, to watch the guard or the contract refuse.
+ * With no mandate yet, Run creates the demo mandate first and then runs (V3); a revoked or expired one may still
+ * run, to watch the guard or the contract refuse.
  */
-export function TaskBox({ canRun, inactive, busy, onRun }: {
-  canRun: boolean;
+export function TaskBox({ plan, inactive, busy, onRun }: {
+  plan: RunPlan;
   inactive: boolean;
   busy: boolean;
   /** `preset` is sent only while the preset's own words are in the box, so a replay can match it across languages. */
@@ -26,6 +28,7 @@ export function TaskBox({ canRun, inactive, busy, onRun }: {
   const [own, setOwn] = useState<string | null>(null);
   const [compromised, setCompromised] = useState(false);
   const task = own ?? (preset ? t(key(preset, "text")) : "");
+  const canRun = plan === "run" || plan === "create-then-run";
   const ready = canRun && !busy && task.trim().length > 0;
 
   return (
@@ -56,11 +59,11 @@ export function TaskBox({ canRun, inactive, busy, onRun }: {
         </span>
       </label>
 
-      {!canRun && <p className="muted" data-testid="need-mandate">{t("agent.task.needMandate")}</p>}
-      {canRun && inactive && <p className="note-warn">{t("agent.task.inactive")}</p>}
+      {plan === "create-then-run" && <p className="muted" data-testid="need-mandate">{t("agent.task.needMandate")}</p>}
+      {plan === "run" && inactive && <p className="note-warn">{t("agent.task.inactive")}</p>}
       <div className="task-actions">
         <button type="button" className="btn" disabled={!ready} onClick={() => onRun(task.trim(), compromised, own === null && preset ? preset : undefined)} data-testid="run-agent">
-          {t("agent.task.run")}
+          {t(plan === "create-then-run" ? "agent.task.createAndRun" : "agent.task.run")}
         </button>
       </div>
     </section>

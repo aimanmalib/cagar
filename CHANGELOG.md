@@ -11,6 +11,14 @@ capture, release and expire there.
 
 ### Added
 
+- Agent console from an empty browser: with no mandate yet, Run reads "Create demo mandate and run" and one click
+  creates the demo mandate, waits for its block and runs the task under it (ADR 0057).
+- While another visitor's run holds the agent, the console shows the recorded run of the same task in the same mode,
+  labelled "Recorded run" with the date it was recorded, instead of a busy error (ADR 0057).
+- Daily judge-path smoke test until the end of judging: `scripts/judge-smoke.ts` (guest hold, two itemized captures
+  and a release, receipts against `itemsHash`, the agent with the guard off refused by the contract) and
+  `deploy/smoke-cron.sh` for the host's cron, with a warning when it fails (`smoke` in `config/cagar.json`, ADR 0057).
+
 - Home page on a phone: the demo hold as one strip under the title (amount held, charged, returns by itself), drawn
   from the same config numbers as the slip further down, on the first screen with the agent line and the main button
   (ADR 0056).

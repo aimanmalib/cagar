@@ -102,8 +102,8 @@ Capture lines come only from the published price list (`captureItems` in the con
 | `GET /api/agent/runs/<runId>` | — | One stored run |
 
 `compromised: true` turns the tool guard off, so whatever the model asks for goes to the relayer and the contract.
-Runs are capped per day for everyone (`agent.runsPerDay`) and per IP (`agent.runsPerIpPerDay`); demo mandates per IP by `agent.mandatesPerIpPerDay`. When a cap is reached, or no model key is
-configured, the answer is the last stored run with `replay: true` and a `reason`, labelled "Replay" in the console.
+Runs are capped per day for everyone (`agent.runsPerDay`) and per IP (`agent.runsPerIpPerDay`); demo mandates per IP by `agent.mandatesPerIpPerDay`. When a cap is reached, another run holds the agent (`reason: "busy"`, `agent.concurrentRuns`), or no model key is
+configured, the answer is the last stored run with `replay: true` and a `reason`, labelled "Recorded run" in the console with the date it was recorded.
 
 ## Read routes
 

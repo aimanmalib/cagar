@@ -5,8 +5,8 @@ import { CONFIG, EN, GUEST_AMOUNT, amount, expectNoOverflow, shot, units, watchE
  * Agent console (E2): the app runs with the scripted model (CAGAR_AGENT_LLM=scripted, local chains only), so every
  * other part is real: the demo owner's mandate through the relayer, the merchant 402 quote, the tool guard, the
  * relayer's simulation of HoldVault.authorizeByAgent, and MandateBook.revokeWithSig (relayed).
- *   1. No mandate: Run is off. Create registers one; the card reads its terms from chain.
- *   2. A task inside the mandate books one hold, which shows as held under the mandate.
+ *   1+2. No mandate: one click on Run creates the demo mandate (the card reads its terms from chain) and then runs the
+ *      task under it (V3): a task inside the mandate books one hold, which shows as held under the mandate.
  *   3. A merchant outside it: the guard stops it; with the compromise switch on, the contract stops it by name.
  *   4. Revoke: the card says so, and the next run is stopped as MandateRevoked.
  */
@@ -27,19 +27,19 @@ test("a mandate lets the agent hold inside it, and the guard, the contract and a
   const noErrors = watchErrors(page);
   await page.goto("/agent");
   await expect(page.getByTestId("mandate")).toHaveAttribute("data-status", "none");
-  await expect(page.getByTestId("run-agent")).toBeDisabled();
   await expect(page.getByTestId("need-mandate")).toBeVisible();
-
-  await page.getByTestId("mandate-create").click();
-  await expect(page.getByTestId("mandate-status")).toHaveText(a.mandate.active, { timeout: 90_000 });
-  await expect(page.getByTestId("mandate-in-use")).toContainText(amount(0n));
-  await expect(page.getByTestId("mandate")).not.toContainText(outsideName);
-  await expectNoOverflow(page, "/agent mandate");
+  await expect(page.getByTestId("run-agent")).toHaveText(a.task.createAndRun);
+  await expectNoOverflow(page, "/agent empty");
 
   await page.getByTestId("preset-over").click();
   await expect(page.getByTestId("task-text")).toHaveValue(a.task.preset.over.text);
-  const booked = await run(page, `Book ${insideName} for this weekend.`);
-  await expect(booked).toHaveAttribute("data-outcome", "booked");
+  await page.getByTestId("task-text").fill(`Book ${insideName} for this weekend.`);
+  await page.getByTestId("run-agent").click();
+  await expect(page.getByTestId("mandate-status")).toHaveText(a.mandate.active, { timeout: 90_000 });
+  await expect(page.getByTestId("mandate")).not.toContainText(outsideName);
+  const booked = page.getByTestId("run");
+  await expect(booked).toHaveAttribute("data-outcome", "booked", { timeout: 150_000 });
+  await expect(page.getByTestId("run-agent")).toHaveText(a.task.run);
   await expect(booked).toHaveAttribute("data-replay", "no");
   await expect(booked.getByTestId("booked")).toBeVisible();
   await expect(booked.getByTestId("run-receipt")).toBeVisible();

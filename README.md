@@ -40,8 +40,9 @@ No wallet, key or token is needed; every step below runs on Aevum testnet from <
    page shows Signed, Submitted and Confirmed, with the transaction on the explorer.
 2. **Charge as the host.** "Open the host board", charge lines from the price list, then release the rest. "Open
    receipt" checks each capture's lines in the browser against the `itemsHash` on chain.
-3. **Let an agent book inside a mandate.** "Open the agent console", turn on "Assume the model is compromised" and try
-   "A merchant outside the mandate": the contract refuses the hold and nothing is paid. "Revoke mandate" stops the agent.
+3. **Let an agent book inside a mandate.** "Open the agent console", pick "A merchant outside the mandate", turn on
+   "Assume the model is compromised" and press "Create demo mandate and run": one click creates the mandate, then the
+   contract refuses the hold and nothing is paid. "Revoke mandate" stops the agent.
 4. **Ask a merchant for a deposit, as an agent does.** `curl -s -X POST https://cagar.sasateguh.com/api/merchants/seri-pantai/book`
    answers HTTP 402 with a [hold quote the merchant signed](docs/API.md#merchant-booking-the-x402-style-hold-handshake), shortened: `{"ok":false,"error":"hold_required","quote":{"merchant":"0x26ea…8182","amount":"1000000","holdSeconds":"600",…},"quoteSig":"0xcd04…8e1c","vault":"0x90ea…3c4a","chainId":44005}`
 

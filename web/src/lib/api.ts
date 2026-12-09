@@ -161,10 +161,10 @@ export interface AgentRun {
   holdIds: `0x${string}`[];
 }
 
-/** POST /api/agent/run: a new run, or the last finished one replayed (a cap was reached, or no model key). */
+/** POST /api/agent/run: a new run, or the last finished run of the same task replayed (a cap, a busy agent, no model key). */
 export interface AgentRunAnswer {
   ok: true;
   replay: boolean;
-  reason?: "daily_limit" | "ip_limit" | "no_model";
+  reason?: "daily_limit" | "ip_limit" | "no_model" | "busy";
   run: AgentRun;
 }

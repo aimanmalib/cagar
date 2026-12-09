@@ -126,4 +126,24 @@ describe("agent service", () => {
     expect(((await pending).body.run as { outcome: string }).outcome).toBe("error");
     expect(store.lastReplayable()).toBeUndefined();
   });
+
+  it("while another run holds the agent, the same task's recorded run is shown, labelled busy (V3)", async () => {
+    let release!: () => void;
+    const gate = new Promise<void>((r) => (release = r));
+    const slow: Llm = async () => {
+      await gate;
+      throw new Error("500 api_error");
+    };
+    const { service, store } = setup({ llm: slow });
+    store.save({
+      id: "recorded", startedAt: "2026-11-01T00:00:00.000Z", finishedAt: "2026-11-01T00:01:00.000Z", model: "m", task: "Book a stay by the beach", compromised: true,
+      mandateId: MANDATE_ID, outcome: "blocked", transcript: [], txHashes: ["0xabc"], holdIds: [], usage: { inputTokens: 1, outputTokens: 1 },
+    });
+    const pending = service.run(body({ task: "Something else" }), ctx("203.0.113.5"));
+    await new Promise((r) => setTimeout(r, 0));
+    expect((await service.run(body({ compromised: true }), ctx("203.0.113.6"))).body).toMatchObject({ ok: true, replay: true, reason: "busy", run: { id: "recorded" } });
+    expect((await service.run(body({ compromised: false }), ctx("203.0.113.7"))).body.error).toBe("busy");
+    release();
+    await pending;
+  });
 });

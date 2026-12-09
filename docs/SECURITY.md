@@ -112,7 +112,7 @@ three demo merchants, so a visitor needs no wallet (PRD D7). Anyone can therefor
   `authorizeByAgent`, `releaseExpired`, `registerMandate`, `revokeWithSig`; ADR 0043). Every call is simulated before it is sent. All numbers live
   under `relayer` in `config/cagar.json`.
 - agent: a global daily run cap that survives restarts, a per-IP daily cap and a per-IP daily mandate cap (`agent` in
-  `config/cagar.json`); past the cap the last run is replayed with a "Replay" label.
+  `config/cagar.json`); past the cap the last run is replayed with a "Recorded run" label.
 - the visitor IP is read from `cf-connecting-ip` only when the connection comes from a Cloudflare range listed in config;
   otherwise from the trusted proxy hop count. A spoofed header from anywhere else is ignored.
 - no other site can frame the pages: every answer carries `Content-Security-Policy: frame-ancestors 'none'` and

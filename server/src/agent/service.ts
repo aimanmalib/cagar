@@ -13,7 +13,7 @@ import type { Tools } from "./tools";
  * The agent API behind POST /api/agent/run (PRD D9, ADR 0015). Order of checks:
  *   body → mandate on chain names our agent → concurrency → caps (global per day from the run store, per IP per day
  *   in memory) → run → store.
- * At a cap, or with no model key configured, the answer is a stored finished run of the SAME task in the SAME mode
+ * At a cap, while another run holds the agent (busy), or with no model key configured, the answer is a stored finished run of the SAME task in the SAME mode
  * (guard on or off), marked `replay: true`, so the console shows a real run of what the visitor asked for (PRD §5,
  * ADR 0052). With no such run the answer is `limit_no_recording` and no run at all: showing a different task's
  * run under this one would misreport what the contract does. A revoked or expired mandate is not refused here: the
@@ -55,6 +55,7 @@ export function createAgentService(o: AgentServiceOptions) {
 
   function replay(reason: string, req: RunRequest): RelayResponse {
     const match = o.store.lastReplayableOf({ preset: req.preset, task: req.task, compromised: req.compromised });
+    if (!match && reason === "busy") return refuse(429, "busy", "The agent is busy with another run. Try again in a minute.");
     if (!match) {
       return refuse(429, "limit_no_recording", "The run limit is reached and there is no recorded run of this task in this mode yet. Try again tomorrow.");
     }
@@ -86,7 +87,7 @@ export function createAgentService(o: AgentServiceOptions) {
       return refuse(400, "other_agent", "This mandate names another agent, so this server cannot act on it.");
     }
     if (!o.llm) return replay("no_model", req);
-    if (running >= a.concurrentRuns) return refuse(429, "busy", "The agent is busy with another run. Try again in a minute.");
+    if (running >= a.concurrentRuns) return replay("busy", req);
     const started = new Date(now()).toISOString();
     if (o.store.countDay(started.slice(0, 10)) >= a.runsPerDay) return replay("daily_limit", req);
     if (!perIp.take(ips.clientIp(ctx.headers, ctx.socketPeer))) return replay("ip_limit", req);

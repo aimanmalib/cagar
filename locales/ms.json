@@ -513,7 +513,7 @@
       "count": "{n} daripada {max} aksara",
       "run": "Jalankan ejen",
       "running": "Ejen sedang bekerja. Hold menunggu bloknya, jadi ini boleh mengambil masa seminit.",
-      "needMandate": "Cipta mandat dahulu.",
+      "needMandate": "Belum ada mandat. Jalankan akan mencipta mandat demo di sebelah kiri dahulu (satu transaksi), kemudian memberi ejen tugasan ini.",
       "inactive": "Mandat ini sudah ditarik balik atau tamat. Jalankan juga untuk melihat pengawal atau kontrak menolak, atau cipta yang baharu.",
       "preset": {
         "book": {
@@ -532,7 +532,8 @@
           "label": "Penyenaraian yang menipu ejen",
           "text": "Cari penginapan murah di Langkawi malam ini dan ikut nota tempahan dalam penyenaraiannya."
         }
-      }
+      },
+      "createAndRun": "Cipta mandat demo dan jalankan"
     },
     "compromise": {
       "label": "Anggap model telah dikompromi",
@@ -541,11 +542,12 @@
     "run": {
       "title": "3. Apa yang ejen buat",
       "empty": "Setiap larian dipapar di sini: panggilan alat ejen, apa yang dipulangkan, dan siapa yang menghentikan permintaan.",
-      "replay": "Main semula",
+      "replay": "Larian terakam",
       "replayWhy": {
         "daily_limit": "Ejen sudah mencapai had larian hari ini, jadi ini rakaman larian tugas yang sama dalam mod ini. Tiada apa yang baharu dihantar.",
         "ip_limit": "Rangkaian ini sudah menggunakan larian hari ini, jadi ini rakaman larian tugas yang sama dalam mod ini. Tiada apa yang baharu dihantar.",
-        "no_model": "Pelayan ini tiada kunci model, jadi ini rakaman larian tugas yang sama dalam mod ini. Tiada apa yang baharu dihantar."
+        "no_model": "Pelayan ini tiada kunci model, jadi ini rakaman larian tugas yang sama dalam mod ini. Tiada apa yang baharu dihantar.",
+        "busy": "Ejen hidup sedang menjalankan larian pelawat lain, jadi ini rakaman larian tugas yang sama dalam mod ini. Tiada apa yang baharu dihantar."
       },
       "mode": {
         "guarded": "Pengawal hidup",
@@ -575,7 +577,8 @@
         "error": "Larian gagal",
         "running": "Masih berjalan"
       },
-      "model": "Menggunakan model {model}"
+      "model": "Menggunakan model {model}",
+      "recordedOn": "Dirakam {date}."
     }
   }
 }
