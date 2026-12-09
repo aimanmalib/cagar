@@ -17,8 +17,8 @@ import { realSleep, withRetry, type Sleep } from "./retry";
  * The gasless relayer (PRD D6, D7; ADR 0008). It pays gas for the six allowlisted calls in requests.ts and
  * nothing else. For each request, in order:
  *   per-IP limit → parse + allowlist checks → (demo: sign as the demo guest, per-IP daily limit) →
- *   per-payer limit → idempotency claim → daily cap → simulate → send (legacy tx, queued nonce, retried
- *   with backoff on transient errors only) → remember the hash for replays.
+ *   per-payer limit (not for the shared demo guest) → idempotency claim → daily cap → simulate → send (legacy tx,
+ *   queued nonce, retried with backoff on transient errors only) → remember the hash for replays.
  */
 export interface RelayerOptions {
   config: CagarConfig;
@@ -176,7 +176,10 @@ export function createRelayer(o: RelayerOptions) {
       if (ip !== null && !perIp.take(`ip:${ip}`)) throw new RelayError(429, "rate_limited", "Too many requests. Wait a minute.");
       const signedBody = action === "demo-authorize" ? await demoBody(body, ip ?? "keeper") : body;
       const call = parseSigned(action === "demo-authorize" ? "authorize" : action, signedBody, parseContext());
-      if (!perPayer.take(`payer:${call.payer}`)) {
+      // The demo guest is the server's own wallet, shared by every visitor: its holds are limited per visitor IP
+      // (perIpPerMinute, demoGuestPerIpPerDay), by the daily cap and by its balance, not by the per-payer window,
+      // which would cap all visitors together at perPayerPerMinute demo holds a minute (ADR 0058).
+      if (action !== "demo-authorize" && !perPayer.take(`payer:${call.payer}`)) {
         throw new RelayError(429, "rate_limited", "Too many requests for this payer. Wait a minute.");
       }
       const candidate = await keyOf(call);

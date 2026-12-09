@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HoldStatus } from "@cagar/sdk";
 import { signDemoAuthorize } from "./demo";
-import { DEPLOYMENT, fakeChain, fixtureConfig, guestAccount, revert } from "./fixtures";
+import { DEPLOYMENT, FIXTURE_RELAYER, fakeChain, fixtureConfig, guestAccount, revert } from "./fixtures";
 import { createRelayer } from "./relayer";
 import type { OpenHold } from "../indexer/store";
 
@@ -177,6 +177,14 @@ describe("relayer", () => {
     expect(third).toMatchObject({ status: 429, body: { error: "rate_limited" } });
     const unknown = await s.relayer.handle("demo-authorize", { merchantId: "nope" }, s.viaCloudflare("198.51.100.2"));
     expect(unknown.status).toBe(400);
+  });
+
+  it("lets more visitors than the per-payer limit use the shared demo guest in the same minute (ADR 0058)", async () => {
+    const s = setup();
+    const ips = ["198.51.100.11", "198.51.100.12", "198.51.100.13", "198.51.100.14"];
+    expect(ips.length).toBeGreaterThan(FIXTURE_RELAYER.perPayerPerMinute);
+    const res = await Promise.all(ips.map((ip) => s.relayer.handle("demo-authorize", { merchantId: s.merchant.id }, s.viaCloudflare(ip))));
+    expect(res.map((r) => r.status)).toEqual([200, 200, 200, 200]);
   });
 
   it("names an empty demo guest wallet instead of passing the token's revert through, and keeps the visitor's demo holds", async () => {
