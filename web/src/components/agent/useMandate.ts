@@ -35,7 +35,12 @@ export function useMandate(txPollSeconds: number) {
     return () => void (alive.current = false);
   }, []);
 
+  // refresh reads the id through a ref: a run started right after a one-click create (V3) finishes with the refresh
+  // of the render before the mandate existed, and must still read the new mandate.
+  const idRef = useRef(id);
+  idRef.current = id;
   const refresh = useCallback(async () => {
+    const id = idRef.current;
     if (!id) return;
     const res = await callJson<MandateView>(`/api/agent/mandate/${id}`);
     if (!alive.current) return;
@@ -47,8 +52,8 @@ export function useMandate(txPollSeconds: number) {
       return;
     }
     if (!isFailure(res.body)) setView(res.body);
-  }, [id]);
-  useEffect(() => void refresh(), [refresh]);
+  }, []);
+  useEffect(() => void refresh(), [id, refresh]);
 
   const act = useCallback(
     async (action: MandateAction): Promise<`0x${string}` | null> => {
