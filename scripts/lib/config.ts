@@ -120,7 +120,7 @@ export interface WebConfig {
   scriptPolicy: string;
   /** Appended to scriptPolicy under `next dev` only. */
   scriptPolicyDevExtra: string;
-  /** connect-src directive for pages; {rpc} becomes the offered networks' RPC origins (ADR 0035). */ connectPolicy: string;
+  /** connect-src directive for pages; {rpc} becomes the offered networks' RPC origins (ADR 0035). */ connectPolicy: string; /** A refusal mined on purpose that the agent console links as Seen on chain; "" = no link. */ agentRefusalTx: string; agentRefusal: { network: string; error: string };
   /** Home "Source verified" badge (ADR 0053): seconds one explorer answer is reused; ms before a read counts as not verified. */ sourceCheckSeconds: number; sourceCheckTimeoutMs: number;
 }
 
@@ -304,7 +304,7 @@ function validateWorker(c: CagarConfig): string[] {
   for (const key of ["statusPollSeconds", "rpcTimeoutMs", "indexerLagBlocks", "activityPollSeconds", "txPollSeconds", "receiptPollSeconds", "hostPollSeconds", "sourceCheckSeconds", "sourceCheckTimeoutMs"] as const) positive(`web.${key}`, w[key]);
   for (const key of ["repoUrl", "sdkUrl", "deckUrl", "videoUrl"] as const) {
     if (!(key === "videoUrl" && w[key] === "") && (typeof w[key] !== "string" || !/^https:\/\/\S+$/.test(w[key]))) problems.push(`web.${key} must be an https URL${key === "videoUrl" ? " or empty" : ""}`);
-  } if (typeof w.videoPoster !== "string" || !/^(\/[\w.-]+\.(webp|jpg|png))?$/.test(w.videoPoster)) problems.push("web.videoPoster must be a site path to an image or empty");
+  } if (typeof w.videoPoster !== "string" || !/^(\/[\w.-]+\.(webp|jpg|png))?$/.test(w.videoPoster)) problems.push("web.videoPoster must be a site path to an image or empty"); if (typeof w.agentRefusalTx !== "string" || !/^(0x[0-9a-f]{64})?$/.test(w.agentRefusalTx) || !w.agentRefusal || !(w.agentRefusal.network in c.networks) || !/^[A-Z]\w*$/.test(w.agentRefusal.error ?? "")) problems.push("web.agentRefusalTx must be a transaction hash or empty, with agentRefusal naming a network and a revert");
   if (!c.merchants.some((x) => x.id === w.judgeListing)) problems.push("web.judgeListing must be a merchant id");
   problems.push(...securityHeaderProblems(w.securityHeaders), ...scriptPolicyProblems(w.scriptPolicy, w.scriptPolicyDevExtra), ...connectPolicyProblems(w.connectPolicy));
   return problems;

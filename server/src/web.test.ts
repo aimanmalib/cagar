@@ -45,7 +45,8 @@ describe("publicConfigFromEnv", () => {
     expect(pub.network).toBeNull();
     expect(pub.merchants.length).toBeGreaterThan(0);
     const text = JSON.stringify(pub);
-    expect(text).not.toMatch(/PRIVATE_KEY|"env"|0x[0-9a-fA-F]{40}/);
+    // An address is 40 hex digits; the 64-digit hash of the mined refusal (web.agentRefusalTx) is a transaction, not an account.
+    expect(text).not.toMatch(/PRIVATE_KEY|"env"|0x[0-9a-fA-F]{40}(?![0-9a-fA-F])/);
     expect(pub.merchants.some((m) => m.id === pub.web.judgeListing)).toBe(true);
   });
 

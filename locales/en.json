@@ -567,6 +567,10 @@
         "contract": "Stopped by the contract in simulation; no transaction was sent",
         "relayer": "Refused by the relayer"
       },
+      "onChain": {
+        "link": "Seen on chain",
+        "note": "the same refusal, mined on purpose on Aevum (status 0). This run itself sent no transaction."
+      },
       "held": "Hold placed",
       "booked": "The merchant confirmed the booking",
       "tx": "Transaction",

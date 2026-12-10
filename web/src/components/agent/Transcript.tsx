@@ -5,6 +5,7 @@ import { recordedOn } from "@/lib/agent-console";
 import { txUrl, type RunEntry } from "@/lib/api";
 import { useApp } from "@/lib/app-context";
 import { short } from "@/lib/format";
+import { refusalOnChain } from "@/lib/agent-refusal";
 import { failureText } from "@/lib/relay-errors";
 import { AgentText } from "./agent-text";
 import type { RunState } from "./useAgentRun";
@@ -65,6 +66,7 @@ function RunView({ answer }: { answer: Extract<RunState, { step: "done" }>["answ
       <ol className="steps-log">
         {run.transcript.map((e, i) => {
           if (e.kind === "stop" && (e.reason === "end_turn" || e.reason === "tool_use")) return null;
+          const onChain = e.kind === "tool_result" ? refusalOnChain(config, e.block) : null;
           return (
             <li key={i} className={`log log-${e.kind}${e.kind === "tool_result" ? (e.ok ? " log-ok" : " log-no") : ""}`} data-testid={`log-${e.kind}`}>
               {e.kind === "task" && (<><p className="log-k">{t("agent.run.task")}</p><p>{e.text}</p></>)}
@@ -85,6 +87,11 @@ function RunView({ answer }: { answer: Extract<RunState, { step: "done" }>["answ
                     </div>
                   ) : (
                     <p className="log-text">{e.name === "place_hold" && e.ok ? t("agent.run.held") : resultLine(e)}</p>
+                  )}
+                  {onChain && (
+                    <p className="notice-meta" data-testid="seen-on-chain">
+                      <a href={onChain} target="_blank" rel="noreferrer">{t("agent.run.onChain.link")}</a> {t("agent.run.onChain.note")}
+                    </p>
                   )}
                   {e.result.booked === true && <p className="log-good" data-testid="booked">{t("agent.run.booked")}</p>}
                   {(e.txHash || e.holdId) && (

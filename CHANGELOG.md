@@ -11,6 +11,9 @@ capture, release and expire there.
 
 ### Added
 
+- Agent console: a refusal with the revert `MerchantNotAllowed` now carries a "Seen on chain" link to the same refusal
+  mined on purpose on Aevum (status 0), with a line that the run itself sent no transaction. The hash and its revert
+  live in `config/cagar.json` (`web.agentRefusalTx`, `web.agentRefusal`); other networks show no link.
 - Agent console from an empty browser: with no mandate yet, Run reads "Create demo mandate and run" and one click
   creates the demo mandate, waits for its block and runs the task under it (ADR 0057).
 - While another visitor's run holds the agent, the console shows the recorded run of the same task in the same mode,

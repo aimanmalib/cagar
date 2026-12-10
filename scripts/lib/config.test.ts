@@ -67,6 +67,13 @@ describe("config/cagar.json", () => {
     }
     c.web.videoPoster = "";
     expect(validateConfig(c).join("\n")).not.toMatch(/videoPoster/);
+    expect(problems).not.toMatch(/agentRefusal/);
+    for (const [tx, network, error] of [["0x361b78", "aevum", "MerchantNotAllowed"], ["", "mainnet", "MerchantNotAllowed"], ["", "aevum", "not a revert"]] as const) {
+      Object.assign(c.web, { agentRefusalTx: tx, agentRefusal: { network, error } });
+      expect(validateConfig(c).join("\n"), `${tx} ${network} ${error}`).toMatch(/web.agentRefusalTx must be a transaction hash or empty/);
+    }
+    Object.assign(c.web, { agentRefusalTx: "", agentRefusal: { network: "aevum", error: "MerchantNotAllowed" } });
+    expect(validateConfig(c).join("\n")).not.toMatch(/agentRefusal/);
     expect(validateConfig(c).join("\n")).not.toMatch(/previewBots/);
     for (const bad of [[], ["Whats App"], [7]]) {
       c.web.previewBots = bad as string[];
