@@ -569,7 +569,7 @@
       },
       "onChain": {
         "link": "Dilihat di rantai",
-        "note": "penolakan yang sama, dilombong dengan sengaja di Aevum (status 0). Larian ini sendiri tidak menghantar transaksi."
+        "note": ": penolakan yang sama, dilombong dengan sengaja di Aevum (status 0). Larian ini sendiri tidak menghantar transaksi."
       },
       "held": "Hold diletak",
       "booked": "Peniaga mengesahkan tempahan",

@@ -90,7 +90,7 @@ function RunView({ answer }: { answer: Extract<RunState, { step: "done" }>["answ
                   )}
                   {onChain && (
                     <p className="notice-meta" data-testid="seen-on-chain">
-                      <a href={onChain} target="_blank" rel="noreferrer">{t("agent.run.onChain.link")}</a> {t("agent.run.onChain.note")}
+                      <a href={onChain} target="_blank" rel="noreferrer">{t("agent.run.onChain.link")}</a>{t("agent.run.onChain.note")}
                     </p>
                   )}
                   {e.result.booked === true && <p className="log-good" data-testid="booked">{t("agent.run.booked")}</p>}
