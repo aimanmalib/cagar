@@ -989,7 +989,7 @@ Commit `7a35110` sets `web.videoUrl` to `https://youtu.be/s7piRgq1DH8` (film v2,
 | Player title and channel shown in the frame | "Cagar — hold, charge, release (demo)", Sasa Teguh, in both |
 | Page `scrollWidth` / `clientWidth` with the player loaded | 390 / 390 (iPhone 13), 1440 / 1440 (Chromium) |
 
-Checked again on 2026-12-10 at 11:00 UTC, after `web.videoUrl` moved to film v2.2 (`https://youtu.be/uA5jjRy9nEI`),
+Checked again on 2026-12-10, after `web.videoUrl` moved to film v2.2 (`https://youtu.be/uA5jjRy9nEI`),
 by pressing "Play the demo video" on the still in the Demo section (Playwright 1.65.1):
 
 | Check | Result |
