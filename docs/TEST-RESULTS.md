@@ -989,6 +989,16 @@ Commit `7a35110` sets `web.videoUrl` to `https://youtu.be/s7piRgq1DH8` (film v2,
 | Player title and channel shown in the frame | "Cagar — hold, charge, release (demo)", Sasa Teguh, in both |
 | Page `scrollWidth` / `clientWidth` with the player loaded | 390 / 390 (iPhone 13), 1440 / 1440 (Chromium) |
 
+Checked again on 2026-12-10 at 11:00 UTC, after `web.videoUrl` moved to film v2.2 (`https://youtu.be/uA5jjRy9nEI`),
+by pressing "Play the demo video" on the still in the Demo section (Playwright 1.65.1):
+
+| Check | Result |
+|---|---|
+| YouTube oEmbed for `https://youtu.be/uA5jjRy9nEI` (no sign-in) | HTTP 200 |
+| Player `src` after the press, WebKit iPhone 13 and Chromium 1440 | `https://www.youtube-nocookie.com/embed/uA5jjRy9nEI?rel=0&autoplay=1` in both |
+| Player title and channel shown in the frame | "Cagar — hold, charge, release (demo)", Sasa Teguh, in both |
+| Chromium 1440, 6 s after the press | playing, `0:01 / 2:20`, captions on, chapter "The problem" |
+
 ## Measured figures on the live home page (2026-12-08)
 
 Commit `ae94b9b` adds "Measured on Aevum testnet" after the three steps (figures from "Spending budget vs hold
