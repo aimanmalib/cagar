@@ -1137,3 +1137,56 @@ Checked on the live site with the run answer and the mandate view stubbed in the
 the relayer, the chain or the model: the link points at the transaction above, and the page does not scroll
 sideways in WebKit (iPhone 13, 390 of 390 px) or Chromium at 320 px. A full local `vitest run` on the same commit
 passed 428 tests in 68 files.
+
+## Judge path dry run (live site, 2026-12-10)
+
+The whole judge path on `https://cagar.sasateguh.com` (commit `eb30043`, image `eb30043-202612100041`), once in
+Playwright WebKit with the `iPhone 13` device (390 × 664) and once in Chromium at 1440 × 900, each in a fresh browser
+context with no mandate: home → Place a demo deposit → Use demo guest → receipt → host board, charge the first
+price-list line → release the rest → receipt again → `/agent` → Create mandate → merchant outside the mandate with
+"Assume the model is compromised" on (guard off) → Revoke. Same selectors and end conditions as
+`scripts/demo-timing.ts`, plus a console listener. Chromium ran 10:00–10:02 UTC, WebKit 10:04:35–10:08:25 UTC.
+
+| Step | what ends it | WebKit iPhone 13 (ms) | Chromium 1440 (ms) |
+|---|---|---|---|
+| Home | the hero's "Place a demo deposit" shows | 3,802 | 7,581 |
+| Stay | the merchant shows "Verified on chain" and the page is idle | 2,014 | 2,204 |
+| Hold | the timeline reaches Confirmed | 24,091 | 9,614 |
+| Receipt | the receipt reads the hold from chain | 9,697 | 1,012 |
+| Host | that hold's card is on the board | 18,899 | 28,010 |
+| Capture | the host notice reads confirmed | 35,614 | 19,080 |
+| Release | the card leaves the board | 43,476 | 27,207 |
+| Receipt again | `/r/<hold>` after release | 2,663 | 2,220 |
+| Agent | `/agent` with the mandate card is idle | 1,721 | 1,674 |
+| Mandate | the card reads Active | 36,966 | 24,721 |
+| Attack | the run shows "Blocked by the contract" | 7,528 | 6,297 |
+| Revoke | the card reads Revoked | 27,220 | 15,528 |
+
+Both runs finished every step. The attack answer was a fresh run in both (`data-replay="no"`), stopped by the contract
+(`MerchantNotAllowed` in simulation, so the console run itself sent no transaction), with the "Seen on chain" link to
+`0x361b78…199179` under it. The receipt after release read 0.50 held, 0.15 charged, 0.35 returned, 0.00 still held,
+status Closed. The home page's "Under the hood" showed "Source verified" on all three contracts in both browsers
+once `/api/status` had answered (`{"holdVault":true,"mandateBook":true,"merchantRegistry":true}`); before that
+first answer the badges read "Bytecode matches source", which is how the page renders until the poll returns.
+
+| Browser | Authorize | Capture | Release | Mandate (permit and register) | Revoke (`revokeWithSig`) |
+|---|---|---|---|---|---|
+| Chromium | `0xc076e44898ee60e41e65e40a4e20686cee0e62d81294e2df14198de7b9ac7fc7` | `0xe67a4f3f0e463686c7683e08bb70fbe7459132ef4bc5f4fbef09814430983716` | `0xb635eb4eb7ea9275bb72e37548f8bbfbfe9e2e599d9be4452242513af368bf9c` | `0x3b95f18663d77fddffa14370bb2cd0194d729375fb5cb04758cb3477326ec5d1` | `0x797ac924544bc2e55a1d0cf93ca6068d87c8f473395cf00d9dfaf813cd2b2d30` |
+| WebKit | `0x1061c728dfc1a3818ea5e20d9ecab4a65ac38de513aacef3b57980b346b8030f` | `0xd90c855a89d2a85c5b8aa11de6a9881c6cda60900ba849d23dbf7cb5e71d6b29` | `0x30a9e5ca6c358ae396eba05035e34a0a6edbe16e96c136e44ce2e0eef7d9714e` | `0x2ae2c4c2fa6ef8265ee5572b15d8b3c1bee14f58962a052fbf8a5257060513ec` | `0x8ee43e4307c246a5727a2e7dec5bf391e503c6f6bdf74de06dba98d3ea8a282b` |
+
+All ten have status 1 (blocks 5,344,884 to 5,345,106), read back with `eth_getTransactionReceipt` from the Aevum RPC.
+Hold ids: `0xd24d7ed6…3a575` (Chromium), `0xfcd38cd2…3182b` (WebKit). Mandate and revoke hashes are taken from the
+server's relay log; the other six are the explorer links the pages showed.
+
+Two things found, neither fixed because the deployment freeze (2026-12-10 08:00 UTC) had passed:
+
+- **One console error per run, on the receipt.** Opening `/r/<hold>` straight after the hold confirmed, the first
+  `GET /api/holds/<hold>` (the indexed history) answered 404 because the indexer had not reached that block yet; the
+  next poll answered 200 and the page filled in. The browser logs it as "Failed to load resource … 404". Nothing on
+  the page shows an error. No other console errors and no failed POST in either run.
+- **Steps that send a transaction are still slow.** Hold 9.6–24.1 s, capture 19.1–35.6 s, release 27.2–43.5 s,
+  mandate 24.7–37.0 s, revoke 15.5–27.2 s; on 2026-12-07 these took 2.5–2.8 s. This matches the run above
+  ("Full path, all eleven steps (2026-12-10)"). A presenter should allow up to about 45 s for a release.
+
+Daily judge-path smoke test (`deploy/smoke-cron.sh`, ADR 0057): installed 2026-12-09, one scheduled run so far
+(2026-12-09 23:47 UTC), passed; no failed runs.
