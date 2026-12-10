@@ -143,7 +143,7 @@ slide 9 take their counts from this table; the contract test counts after 2026-1
 | Coverage (`forge coverage`, quick profile) | lines: `HoldVault` 97.83 %, `MandateBook` 100 %, `MerchantRegistry` 100 % |
 | Fork tests on the real tUSD8 | 7 passed, 0 failed |
 | Explorer verification inputs (`verify-explorer.sh --check`) | 3 of 3 runtime bytecodes match Aevum |
-| Unit and integration (`vitest run`) | 420 passed, 0 failed in 66 files (2026-12-09, Depot gate run `2nm1041pcp` on commit `050e54e`, which adds the one-click console, busy recorded run and judge smoke tests, ADR 0057) |
+| Unit and integration (`vitest run`) | 429 passed, 0 failed in 68 files (2026-12-10, GitHub Actions CI run `48506154143` on commit `7d621bb`) |
 | Browser suite (Playwright) | 146 runs passed, 0 failed, 0 flaky, 0 skipped (Depot gate run `dld0h0tv58`, commit `5cd3cbd`): Chromium 1440 and WebKit iPhone 13 run every spec, Chromium 320 runs the screen and outage specs |
 
 ## Aevum gas price and cost per deposit (measured, 2026-12-07)
