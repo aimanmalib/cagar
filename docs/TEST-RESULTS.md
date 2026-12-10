@@ -313,6 +313,25 @@ default run's connections showed only DNS and the solc release list host.
 Sabotage: the HoldVault input with one comment line added before `pragma` gives `MISMATCH`, first difference at byte
 9,100 (the metadata trailer), exit 1.
 
+### Source verification trial (Aevum, 2026-12-10)
+
+The three Cagar contracts stay unverified until this repository is public (PRD D14), so the submit path of
+`scripts/verify-explorer.sh --hantar` was tried once on a throwaway contract instead: 14 lines, `pragma solidity 0.8.24`,
+one address constructor argument and two immutables, built with the same settings as `contracts/foundry.toml`
+(solc 0.8.24, `shanghai`, optimizer 200 runs). The submit command used the script's exact flags:
+`forge verify-contract <address> <target> --constructor-args <hex> --compiler-version 0.8.24 --evm-version shanghai
+--num-of-optimizations 200 --chain 44005 --verifier blockscout --verifier-url https://explorer-test.qday.info/api/ --watch`.
+
+| Step | Result |
+| --- | --- |
+| Deploy (legacy tx from the deployer, block 5,323,780, 103,494 gas) | [0xf3fa54f9…c840b5](https://explorer-test.qday.info/tx/0xf3fa54f9a20107d0199948b541384eeafce656308798d056b19512fae9c840b5), 00:23:32 UTC |
+| Submit | `Response: OK`, GUID returned, 00:23:38 UTC |
+| Status poll | `Pending in queue`, then `Pass - Verified` 5 s later; forge exit 0 |
+| `GET /api/v2/smart-contracts/0x3d771f8CB1789Db118A0801F798cb903d644E298` | `is_verified: true`, `is_fully_verified: true`, `compiler_version: v0.8.24+commit.e11b9ed9`, `evm_version: shanghai`, `optimization_runs: 200`, `verified_at: 2026-12-10T00:23:38Z` |
+| Explorer page | [`/address/0x3d77…E298?tab=contract`](https://explorer-test.qday.info/address/0x3d771f8CB1789Db118A0801F798cb903d644E298?tab=contract) shows "Contract source code"; `#code` redirects to `?tab=contract` |
+
+The script needed no change. One transaction was sent; the contract is not used by Cagar.
+
 ## Demo funding cron and balance watch (Aevum, 2026-12-06)
 
 ADR 0044. Before (`balances --network aevum --json`, 19:05 UTC): demo guest 1.15 tUSD8 (below `recycle.guestBelow`),
