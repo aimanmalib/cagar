@@ -74,6 +74,8 @@ capture, release and expire there.
 - README "How this differs" now opens with one paragraph: a capped agent can still send its whole cap to the wrong
   address, and Cagar's agent cannot send money at all. The second "How this differs" paragraph under the budget table
   is folded into that section and the table's notes. Slide 5 of the deck carries the same two sentences.
+- Deck slide 7 shows the explorer page of the agent hold refused with `MerchantNotAllowed` on Aevum testnet
+  (`0x361b78…199179`). Slides 2 and 5 keep no picture: with one, their text no longer fits the slide.
 - The demo guest's hold `guestHold.amount` 1.00 → 0.50 tUSD8, so the same demo balance covers twice as many visitors
   at once; the two demo charges (0.15 + 0.20) still fit and 0.15 goes back. `holdSeconds` stays 600.
 - When every demo deposit is in use, the checkout links to the agent console and to the film (`web.videoUrl`) next to

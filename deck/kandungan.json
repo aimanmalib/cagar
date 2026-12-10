@@ -101,7 +101,9 @@
       ],
       "kaki": [
         "Threat model: docs/SECURITY.md"
-      ]
+      ],
+      "gambar": "img/refused.png",
+      "kapsyen": "An agent hold at a merchant outside the mandate, refused by the contract on Aevum testnet (mined on purpose)"
     },
     {
       "kriteria": "Technical quality and platform integration",
