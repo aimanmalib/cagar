@@ -68,6 +68,9 @@ capture, release and expire there.
 
 ### Changed
 
+- The source of MerchantRegistry, HoldVault and MandateBook is verified on the Aevum explorer, submitted with
+  `scripts/verify-explorer.sh --hantar` once the repository was public. The README table links each contract tab;
+  deck slide 8 says so. No contract or address changed.
 - README "How this differs" now opens with one paragraph: a capped agent can still send its whole cap to the wrong
   address, and Cagar's agent cannot send money at all. The second "How this differs" paragraph under the budget table
   is folded into that section and the table's notes. Slide 5 of the deck carries the same two sentences.

@@ -111,7 +111,7 @@
         "EIP-712 domain tUSD8 version 2: typed data in the SDK, shared by the web app, the agent and the MCP server.",
         "Legacy transactions only: the relayer sends type 0 transactions with its own nonce manager.",
         "eth_getLogs limit: the indexer reads at most 1,000 blocks per call and rescans recent blocks. Shanghai EVM: every build rejects Cancun-only opcodes.",
-        "Live on chain 44005: HoldVault 0x90ea…3c4a, MandateBook 0x188f…cbe2, MerchantRegistry 0xAA34…35ad, a relayer, an indexer and a keeper.",
+        "Live on chain 44005, source verified on the Aevum explorer: HoldVault 0x90ea…3c4a, MandateBook 0x188f…cbe2, MerchantRegistry 0xAA34…35ad, with a relayer, an indexer and a keeper.",
         "Smart accounts: a fork test makes a Kernel v3.1 account the merchant's capture key and charges a real tUSD8 hold through Aevum's EntryPoint v0.7. The live demo uses plain keys."
       ]
     },

@@ -56,16 +56,16 @@ Without the live site: `bash demo/run.sh` runs the same path on a local fork ([o
 ## On Aevum testnet
 
 Chain 44005, deployed 2026-11-23. The contracts cannot be upgraded; their addresses are pinned in
-[`config/cagar.json`](config/cagar.json#L12). Source verification on the explorer follows once this repository is public;
-[`scripts/verify-explorer.sh --check`](scripts/verify-explorer.sh) already shows that the source here compiles to the
-bytecode on chain. The live site runs commit
+[`config/cagar.json`](config/cagar.json#L12). The source of all three is verified on the Aevum explorer (solc 0.8.24,
+shanghai, 200 runs, verified 2026-12-10 with [`scripts/verify-explorer.sh --hantar`](scripts/verify-explorer.sh)).
+The live site runs commit
 [`eb30043`](https://github.com/aimanmalib/cagar/commit/eb30043146e3c5638f1a79753bc4bde2a60f3019), deployed 2026-12-10.
 
-| Contract | Address |
-|---|---|
-| `MerchantRegistry` | [`0xAA34…35ad`](https://explorer-test.qday.info/address/0xAA3447fD2deaB2E8c65D17Ab0cd1dA698E0B35ad) |
-| `HoldVault` | [`0x90ea…3c4a`](https://explorer-test.qday.info/address/0x90ea9dFc26C0c2b01D88700A3EA2B309b8623c4a) |
-| `MandateBook` | [`0x188f…cbe2`](https://explorer-test.qday.info/address/0x188ffAF24A6caE0d935b496DF1C98b18E574cbe2) |
+| Contract | Address | Source |
+|---|---|---|
+| `MerchantRegistry` | [`0xAA34…35ad`](https://explorer-test.qday.info/address/0xAA3447fD2deaB2E8c65D17Ab0cd1dA698E0B35ad) | [Verified](https://explorer-test.qday.info/address/0xAA3447fD2deaB2E8c65D17Ab0cd1dA698E0B35ad?tab=contract) |
+| `HoldVault` | [`0x90ea…3c4a`](https://explorer-test.qday.info/address/0x90ea9dFc26C0c2b01D88700A3EA2B309b8623c4a) | [Verified](https://explorer-test.qday.info/address/0x90ea9dFc26C0c2b01D88700A3EA2B309b8623c4a?tab=contract) |
+| `MandateBook` | [`0x188f…cbe2`](https://explorer-test.qday.info/address/0x188ffAF24A6caE0d935b496DF1C98b18E574cbe2) | [Verified](https://explorer-test.qday.info/address/0x188ffAF24A6caE0d935b496DF1C98b18E574cbe2?tab=contract) |
 
 Four lifecycles, every transaction on the explorer ([all hashes and gas](docs/TEST-RESULTS.md)):
 

@@ -315,7 +315,7 @@ Sabotage: the HoldVault input with one comment line added before `pragma` gives 
 
 ### Source verification trial (Aevum, 2026-12-10)
 
-The three Cagar contracts stay unverified until this repository is public (PRD D14), so the submit path of
+The three Cagar contracts stayed unverified until this repository was public (PRD D14), so the submit path of
 `scripts/verify-explorer.sh --hantar` was tried once on a throwaway contract instead: 14 lines, `pragma solidity 0.8.24`,
 one address constructor argument and two immutables, built with the same settings as `contracts/foundry.toml`
 (solc 0.8.24, `shanghai`, optimizer 200 runs). The submit command used the script's exact flags:
@@ -331,6 +331,24 @@ one address constructor argument and two immutables, built with the same setting
 | Explorer page | [`/address/0x3d77…E298?tab=contract`](https://explorer-test.qday.info/address/0x3d771f8CB1789Db118A0801F798cb903d644E298?tab=contract) shows "Contract source code"; `#code` redirects to `?tab=contract` |
 
 The script needed no change. One transaction was sent; the contract is not used by Cagar.
+
+### Source verification of the three contracts (Aevum, 2026-12-10)
+
+Once the repository was public, `bash scripts/verify-explorer.sh --hantar` (forge 1.8.7, Node 22) submitted the three
+deployed contracts with the same flags as the trial above and the constructor arguments from the Aevum deploy
+broadcast. Each answered `Pending in queue`, then `Pass - Verified`; the script printed
+`verify-explorer: 3 contracts submitted to https://explorer-test.qday.info`. No transaction was sent.
+
+The live site reads the explorer itself (cached `web.sourceCheckSeconds`, no redeploy): `GET
+https://cagar.sasateguh.com/api/status` at 09:16 UTC answered
+`"sources":{"holdVault":true,"mandateBook":true,"merchantRegistry":true}`, so the home page shows "Source verified"
+for each contract.
+
+| Contract | `GET /api/v2/smart-contracts/<address>` | Explorer page |
+| --- | --- | --- |
+| `MerchantRegistry` | `is_verified: true`, `is_fully_verified: true`, `v0.8.24+commit.e11b9ed9`, `shanghai`, 200 runs, `verified_at` 09:10:41 UTC | [`0xAA34…35ad?tab=contract`](https://explorer-test.qday.info/address/0xAA3447fD2deaB2E8c65D17Ab0cd1dA698E0B35ad?tab=contract) |
+| `HoldVault` | `is_verified: true`, `is_fully_verified: true`, `v0.8.24+commit.e11b9ed9`, `shanghai`, 200 runs, `verified_at` 09:10:46 UTC | [`0x90ea…3c4a?tab=contract`](https://explorer-test.qday.info/address/0x90ea9dFc26C0c2b01D88700A3EA2B309b8623c4a?tab=contract) |
+| `MandateBook` | `is_verified: true`, `is_fully_verified: true`, `v0.8.24+commit.e11b9ed9`, `shanghai`, 200 runs, `verified_at` 09:10:50 UTC | [`0x188f…cbe2?tab=contract`](https://explorer-test.qday.info/address/0x188ffAF24A6caE0d935b496DF1C98b18E574cbe2?tab=contract) |
 
 ## Demo funding cron and balance watch (Aevum, 2026-12-06)
 
