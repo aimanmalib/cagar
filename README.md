@@ -59,7 +59,7 @@ Chain 44005, deployed 2026-11-23. The contracts cannot be upgraded; their addres
 [`config/cagar.json`](config/cagar.json#L12). The source of all three is verified on the Aevum explorer (solc 0.8.24,
 shanghai, 200 runs, verified 2026-12-10 with [`scripts/verify-explorer.sh --hantar`](scripts/verify-explorer.sh)).
 The live site runs commit
-[`eb30043`](https://github.com/aimanmalib/cagar/commit/eb30043146e3c5638f1a79753bc4bde2a60f3019), deployed 2026-12-10.
+[`950aaeb`](https://github.com/aimanmalib/cagar/commit/950aaebebaf08ab24adbbb91fe30e8ba80d20efb), deployed 2026-12-10.
 
 | Contract | Address | Source |
 |---|---|---|

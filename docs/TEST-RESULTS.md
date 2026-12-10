@@ -1200,3 +1200,30 @@ Two things found, neither fixed because the deployment freeze (2026-12-10 08:00 
 
 Daily judge-path smoke test (`deploy/smoke-cron.sh`, ADR 0057): installed 2026-12-09, one scheduled run so far
 (2026-12-09 23:47 UTC), passed; no failed runs.
+
+## Phone hold bar and judge path after deploying `950aaeb` (live site, 2026-12-10)
+
+Commit `950aaeb` (image `950aaeb-202612101850`, rollback image `eb30043-202612100041` held) changes the phone hero's
+hold bar and the slides link. Checked on `https://cagar.sasateguh.com` with the judge path script of the dry run
+above, without the agent steps, plus a read of the hero before the first click.
+
+| Check | WebKit iPhone 13 (18:55–18:57 UTC) | Chromium 1440 (19:08–19:09 UTC) |
+|---|---|---|
+| Phone hold bar | "Charged 0.45" shown whole; the 0.05 segment (33 px) shows nothing; `role="img"`, label "Charged 0.45, Returns by itself 0.05 tUSD8" | hidden at this width (desktop shows the slip) |
+| Slides link | `https://aimanmalib.github.io/cagar/deck.pdf` | same |
+| Sideways scroll | none | none |
+| Hold → receipt → capture → release → receipt | passed; hold 6.3 s, capture 13.3 s, release 41.4 s | passed; hold 14.5 s, capture 9.5 s, release 21.1 s |
+| Console errors, 404s, failed POSTs | 0, 0, 0 | 0, 0, 0 |
+
+Transactions, all status 1: WebKit hold `0x9715bd70…92586c4`, capture `0x27281e5a…896c0d2cd`, release
+`0x12b6b63d…0451911e3` (blocks 5,360,409–5,360,424); Chromium hold `0xbdb3c610…4c05573`, capture
+`0x70e12626…2e22`, release `0xa710e4e2…f6381d` (blocks 5,360,782–5,360,803).
+
+Found and repaired without a code change: **the relayer's nonce queue stalled after one dropped transaction.** The
+first two Chromium runs stopped at "Working…" for 150 s. The relayer had broadcast hold `0x18ad64d7…efb9f852c` with
+nonce 158; the RPC accepted it and later knew nothing of it (`eth_getTransactionByHash` = null), while the relayer's
+in-memory count had moved on, so the next transaction (nonce 159, `0xd7f08b4e…a98a4a445`) waited behind a gap
+(`eth_getTransactionCount` latest = pending = 158). Restarting the container with the same image made the relayer
+read its nonce from the node again; the next hold took nonce 158, and the waiting one was mined in the same block
+(5,360,782). Not fixed in code because the deployment freeze (2026-12-10 08:00 UTC) had passed: a dropped relayer
+transaction stalls every gasless action until the next restart.

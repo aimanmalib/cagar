@@ -106,6 +106,9 @@ capture, release and expire there.
 
 ### Fixed
 
+- Home page on a phone: the hold bar cut a narrow segment's word to "Retu". A segment now shows its word and amount
+  only when they fit and is left empty otherwise; the bar reads the full amounts to screen readers. The hero's slides
+  link opens the deck PDF on GitHub Pages.
 - A fourth visitor pressing "Use demo guest" in the same minute got "Too many requests": the relayer's per-payer
   window counted every visitor of the shared demo guest together. Demo holds now skip that window and stay limited
   per visitor IP, by the daily cap and by the demo guest's balance (ADR 0058).
