@@ -1073,3 +1073,17 @@ in the same minute" fails on that code (`[200, 200, 200, 429]`) and passes on `5
 The run above covers it: visitors 1 to 4 came from one network one after another within the same second, and each
 got its own Confirmed hold.
 
+
+## Seen on chain under the agent console's refusal (live site, 2026-12-10)
+
+Commit `eb30043`, deployed as `eb30043-202612100041`. A console run that is refused with `MerchantNotAllowed`
+sends no transaction (the guard or a contract simulation stops it), so the line under the refusal links the same
+refusal mined on purpose: cycle (d),
+[`0x361b78…199179`](https://explorer-test.qday.info/tx/0x361b782c6ff7011fb3c48c4d5a6692397dc56692f921b6ea71cf0d5ced199179).
+The hash and its revert are read from `config/cagar.json` (`web.agentRefusalTx`, `web.agentRefusal`); on any network
+other than `aevum` no link is drawn (`web/src/lib/agent-refusal.test.ts`).
+
+Checked on the live site with the run answer and the mandate view stubbed in the browser, so no request reached
+the relayer, the chain or the model: the link points at the transaction above, and the page does not scroll
+sideways in WebKit (iPhone 13, 390 of 390 px) or Chromium at 320 px. A full local `vitest run` on the same commit
+passed 428 tests in 68 files.

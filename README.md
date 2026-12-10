@@ -59,7 +59,7 @@ Chain 44005, deployed 2026-11-23. The contracts cannot be upgraded; their addres
 [`config/cagar.json`](config/cagar.json#L12). Source verification on the explorer follows once this repository is public;
 [`scripts/verify-explorer.sh --check`](scripts/verify-explorer.sh) already shows that the source here compiles to the
 bytecode on chain. The live site runs commit
-[`bb117f2`](https://github.com/aimanmalib/cagar/commit/bb117f253e996583896a9455729e957ed52536e4), deployed 2026-12-09.
+[`eb30043`](https://github.com/aimanmalib/cagar/commit/eb30043146e3c5638f1a79753bc4bde2a60f3019), deployed 2026-12-10.
 
 | Contract | Address |
 |---|---|
