@@ -84,7 +84,7 @@ Four lifecycles, every transaction on the explorer ([all hashes and gas](docs/TE
 | User experience and presentation (15) | The [live site](https://cagar.sasateguh.com): three steps on the home page, no wallet, English and Malay, light and dark, a Signed → Submitted → Confirmed timeline and named errors. The [slides](docs/deck.pdf) tell the problem in ten pages |
 | A clear, well-structured demo (10) | [Judges in 2 minutes](#judges-in-2-minutes) on the live site; [four lifecycles](#on-aevum-testnet) with explorer links, including a refused agent hold; `bash demo/run.sh` repeats the path on a local fork |
 | Documentation (10) | This README, the [architecture](docs/ARCHITECTURE.md) with diagrams and a failure table, the [HTTP API](docs/API.md), the [threat model](docs/SECURITY.md), [test results](docs/TEST-RESULTS.md), [Limitations](#limitations) and the [roadmap](#roadmap), and a decision record for each choice in [`docs/decisions/`](docs/decisions/) |
-| Innovation and originality (20) | Hold mandates: an agent may place deposits within the owner's limits but cannot capture or move money. Merchants answer HTTP 402 with a signed hold quote. [Spending budget vs hold mandate](#spending-budget-vs-hold-mandate) sets the two side by side; [prior art](#prior-art) says what is borrowed |
+| Innovation and originality (20) | Hold mandates: an agent may place deposits within the owner's limits but cannot capture or move money. Merchants answer HTTP 402 with a signed hold quote. [How this differs](#how-this-differs) says it in one paragraph; [spending budget vs hold mandate](#spending-budget-vs-hold-mandate) sets the two side by side; [prior art](#prior-art) says what is borrowed |
 | Technical quality and platform integration (15) | [Where Cagar uses Aevum](#where-cagar-uses-aevum), line by line; [tests and results](#tests-and-results); a relayer that simulates first, keys each request so a repeat sends nothing, and retries a failed send with backoff after reading the nonce again ([ADR 0008](docs/decisions/0008-gasless-relayer.md)) |
 | Real-world utility and market potential (15) | [The problem, with sources](#the-problem-with-sources) and [who pays, and the path to mainnet](#who-pays-and-the-path-to-mainnet) |
 | Safety, trust and controls (15) | Per-hold and open-exposure caps, longest hold, end date and up to 8 merchants per mandate; one-call revocation; itemized receipts checked against the chain; the [injection drill](#tests-and-results) with the tool guard off; the [threat model](docs/SECURITY.md); [static analysis and manual review](docs/SECURITY-REVIEW.md) |
@@ -236,13 +236,16 @@ up to 14 days to be released after the stay, and their bank may take another fiv
 
 ### How this differs
 
-Each point can be checked in the code or a named test. `HoldVault` was deployed on Aevum testnet on 2026-11-23
-([deploy transaction](https://explorer-test.qday.info/tx/0x35075cdde75d33a85535af850f5a766df80b82bc4940ceca268ddf4a17e45d6b)).
+Most agent payment tools cap what an agent may spend. A capped agent can still send its whole cap to the wrong address. Cagar's agent has no way to send money at all. It can only lock part of the owner's tUSD8 at a merchant the owner named, and every lock ends by itself. The closest prior art is card authorization and capture. On chain, base/commerce-payments and the x402 auth-capture scheme escrow a payment before capture. Cagar adds the hold mandate for agents and charge lines the guest can check. The guest signs once and pays no gas.
+
+Each point below can be checked in the code or a named test.
 
 - The guest, not an agent, signs one EIP-3009 `receiveWithAuthorization` and pays no gas; the nonce is a hash of the hold terms ([`authorizationNonce`](contracts/src/HoldVault.sol#L122), test `test_authorize_nonceBindsAllTerms`).
 - What is not captured goes back when the hold expires, sent by anyone through [`releaseExpired`](contracts/src/HoldVault.sol#L181), with no dispute step and no facilitator (test `test_releaseExpired_byAnyoneAfterExpiry`).
 - Every capture stores an `itemsHash`, and the receipt page hashes the lines again in the browser with [`verifyReceipt`](packages/cagar-sdk/src/receipt.ts#L31) and compares them with the chain.
 - An agent mandate can only hold: `MandateBook` refuses every caller but the vault ([`NotVault`](contracts/src/MandateBook.sol#L170)) and checks merchant, per-hold cap, hold length and open exposure, and [`capture`](contracts/src/HoldVault.sol#L158) accepts only the merchant's capture key (test `test_agentCannotCaptureOrRelease`).
+
+A merchant can also ask for a deposit with an HTTP 402 answer that carries a quote it signed, which an agent turns into a hold without a person in the loop ([402 handshake](docs/API.md#merchant-booking-the-x402-style-hold-handshake)).
 
 ## Related entries in this challenge
 
@@ -267,15 +270,7 @@ spending-budget wallet and a hold mandate get the same limits (`demoMandate` in 
 `cd contracts && forge test --match-path 'test/compare/*' -vv` (8 tests, no RPC needed); the same table on the real
 tUSD8 runs in `make test-fork`. Rows and method: [test results](docs/TEST-RESULTS.md#spending-budget-vs-hold-mandate-measured-2026-12-07).
 
-**How this differs from other hold vaults and escrows.** Escrow designs we know of put the controls on the merchant or
-operator side: someone trusted decides when money is held and released. Cagar keeps the control with the payer. The
-mandate is signed by the owner of the money and lives on chain, so an agent's hold is refused by the contract, not by
-the agent's prompt. Each capture records `itemsHash`, a hash of the itemized charge list, so a guest can check every
-line of the receipt against the chain ([`HoldVault.sol:155`](contracts/src/HoldVault.sol#L155)). The EIP-3009 nonce a
-guest signs, `authorizationNonce`, is the hash of the hold terms (merchant, booking reference, payer, amount,
-expiry), so the signature cannot be reused for a different hold
-([`HoldVault.sol:195`](contracts/src/HoldVault.sol#L195)). And a merchant asks for a deposit with an HTTP 402 answer
-that carries a quote it signed, which an agent can turn into a hold without a person in the loop ([402 handshake](docs/API.md#merchant-booking-the-x402-style-hold-handshake)).
+The guest's side is fixed on chain too. Each capture records `itemsHash`, the hash of the itemized charge list, so every receipt line can be checked against the chain ([`HoldVault.sol:155`](contracts/src/HoldVault.sol#L155)). The EIP-3009 nonce a guest signs, `authorizationNonce`, is the hash of the hold terms, so the signature cannot be reused for a different hold ([`HoldVault.sol:195`](contracts/src/HoldVault.sol#L195)).
 
 ## Who pays, and the path to mainnet
 
