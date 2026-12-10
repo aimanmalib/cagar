@@ -186,7 +186,7 @@
     "judgeListing": "seri-pantai",
     "repoUrl": "https://github.com/aimanmalib/cagar",
     "sdkUrl": "https://github.com/aimanmalib/cagar/tree/main/packages/cagar-sdk",
-    "deckUrl": "https://github.com/aimanmalib/cagar/blob/main/docs/deck.pdf",
+    "deckUrl": "https://aimanmalib.github.io/cagar/deck.pdf",
     "videoUrl": "https://youtu.be/uA5jjRy9nEI",
     "videoPoster": "/video-poster-v2.webp",
     "previewBots": ["facebookexternalhit", "Facebot", "WhatsApp", "Twitterbot", "LinkedInBot", "TelegramBot", "Slackbot", "Discordbot"],

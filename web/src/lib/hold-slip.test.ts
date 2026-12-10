@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import cagar from "../../../config/cagar.json";
 import en from "../../../locales/en.json";
 import ms from "../../../locales/ms.json";
-import { holdFigures } from "./hold-slip";
+import { holdBarLabel, holdFigures } from "./hold-slip";
 import { autoplaySrc } from "./video";
 
 /**
@@ -45,6 +45,22 @@ describe("hold figures", () => {
       expect(src).not.toMatch(/addAmounts|subAmounts/);
     }
     expect(read("web/src/components/home/Hero.tsx")).toMatch(/<HoldStrip \/>/);
+  });
+
+  it("names both bars with every figure, so a segment that hides its text loses nothing for a screen reader", () => {
+    const f = holdFigures({ ...base, guestHold: { ...base.guestHold, amount: "0.50" } });
+    expect(holdBarLabel(f, { charged: "Charged", returns: "Returns by itself", symbol: "tUSD8" })).toBe("Charged 0.35, Returns by itself 0.15 tUSD8");
+    const src = read("web/src/components/home/HoldSlip.tsx");
+    expect(src.match(/role="img"/g)?.length).toBe(2);
+    expect(src.match(/aria-label=\{holdBarLabel\(/g)?.length).toBe(2);
+  });
+
+  it("hides strip text that does not fit by wrapping it out of sight, with no width written in the component", () => {
+    const css = read("web/src/app/home.css");
+    expect(css).toMatch(/\.strip-seg \{[^}]*flex-flow: row-reverse wrap;[^}]*overflow: hidden;/);
+    expect(css).toMatch(/\.strip-seg::before \{ content: ""; width: 0;/);
+    const strip = read("web/src/components/home/HoldSlip.tsx").split("export function HoldStrip")[1];
+    expect(strip).not.toMatch(/\d+(px|em|rem|ch)/);
   });
 
   it("has the strip text in both languages", () => {

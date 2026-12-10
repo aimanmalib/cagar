@@ -42,8 +42,14 @@ main.shell.home { display: block; padding-top: 0; padding-bottom: 0; }
 .strip-held { flex: none; font-size: 1.15em; color: var(--held); }
 .strip-held small { font-size: .7em; color: var(--ink-3); }
 .strip-bar { display: flex; gap: 2px; padding: 2px; border: 2px solid var(--held); border-radius: var(--radius); background: var(--held-soft); }
-.strip-seg { display: flex; align-items: center; gap: .35em; min-width: 0; height: calc(var(--u) * 3); padding: 0 var(--u);
-  border-radius: calc(var(--radius) * .5); font-size: .75em; font-weight: 600; white-space: nowrap; overflow: hidden; }
+/* A segment shows its word and amount only when they fit (PH7 P3: "Retu" on a 10 % segment). The row runs right to left
+   behind a zero-width marker and wraps: whatever does not fit on the first line drops to a second line that the fixed
+   height hides, word first, then the amount. No width threshold: it follows the real text in either language. */
+.strip-seg { display: flex; flex-flow: row-reverse wrap; justify-content: flex-end; align-content: flex-start; min-width: 0;
+  height: calc(var(--u) * 3); padding: 0 var(--u); border-radius: calc(var(--radius) * .5); font-size: .75em; font-weight: 600;
+  line-height: calc(var(--u) * 3); white-space: nowrap; overflow: hidden; }
+.strip-seg::before { content: ""; width: 0; height: 100%; }
+.strip-word { margin-inline-end: .35em; }
 .strip-charged { flex: none; background: var(--charged-soft); color: var(--charged); }
 .strip-back { flex: 1; background: var(--returned-soft); color: var(--returned); }
 @media (min-width: 960px) { .hero-strip { display: none; } }

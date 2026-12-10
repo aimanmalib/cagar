@@ -92,6 +92,19 @@ const homeReady = async (page: Page, d: Dict) => {
     const [lede, cta, stage] = [await box(".hero-lede"), await box(".hero .actions .btn"), await box(".stage")];
     const [agent, proof, strip] = [await box(".hero-agent"), await box(".hero-proof"), await box(".hero-strip")];
     expect(strip.height, "the product strip shows on a phone").toBeGreaterThan(0);
+    // PH7 P3: a segment shows its word and amount only where they fit; nothing in the bar is cut, and the bar is named.
+    const cut = await page.locator(".strip-seg").evaluateAll((segs) =>
+      segs.flatMap((seg) => {
+        const s = seg.getBoundingClientRect();
+        return [...seg.children].flatMap((el) => {
+          const r = el.getBoundingClientRect();
+          const shown = r.top < s.bottom - 1 && r.bottom > s.top + 1;
+          return shown && (r.left < s.left - 1 || r.right > s.right + 1 || el.scrollWidth > el.clientWidth + 1) ? [el.textContent] : [];
+        });
+      }),
+    );
+    expect(cut, "strip text cut at the segment edge").toEqual([]);
+    expect(await page.locator(".strip-bar").getAttribute("aria-label")).toContain(d.home.slip.charged);
     expect(strip.bottom, "product strip on the first screen").toBeLessThanOrEqual(viewport.height);
     expect(lede.bottom, "lede on the first screen").toBeLessThanOrEqual(viewport.height);
     expect(agent.bottom, "agent line on the first screen").toBeLessThanOrEqual(viewport.height);

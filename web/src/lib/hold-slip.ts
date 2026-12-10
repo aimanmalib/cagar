@@ -36,3 +36,11 @@ export function holdFigures(config: Pick<PublicConfig, "token" | "guestHold" | "
     chargedShare: share(charged, held, token.decimals),
   };
 }
+
+/**
+ * What a screen reader hears for a hold bar (the slip's and the hero strip's). The strip may hide its segment text when a
+ * segment is too narrow for it, so the full figures live here and the bar carries them as its accessible name.
+ */
+export function holdBarLabel(f: Pick<HoldFigures, "charged" | "back">, words: { charged: string; returns: string; symbol: string }): string {
+  return `${words.charged} ${f.charged}, ${words.returns} ${f.back} ${words.symbol}`;
+}

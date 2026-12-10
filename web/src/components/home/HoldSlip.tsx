@@ -2,7 +2,7 @@
 
 import { useApp } from "@/lib/app-context";
 import { share } from "@/lib/format";
-import { holdFigures } from "@/lib/hold-slip";
+import { holdBarLabel, holdFigures } from "@/lib/hold-slip";
 
 /**
  * The problem section: one hold drawn to scale with the demo amounts from config. The bar is the amount held; the
@@ -24,7 +24,7 @@ export function HoldSlip() {
           </span>
         </span>
       </div>
-      <div className="slip-bar" role="img" aria-label={`${t("home.slip.charged")} ${charged}, ${t("home.slip.returns")} ${back} ${token.symbol}`}>
+      <div className="slip-bar" role="img" aria-label={holdBarLabel({ charged, back }, { charged: t("home.slip.charged"), returns: t("home.slip.returns"), symbol: token.symbol })}>
         {items.map((it) => (
           <span key={it.id} className="seg seg-charged" style={{ width: `${share(it.amount, held, token.decimals) * 100}%` }} />
         ))}
@@ -76,12 +76,19 @@ export function HoldStrip() {
           {held} <small>{token.symbol}</small>
         </span>
       </figcaption>
-      <div className="strip-bar">
+      <div
+        className="strip-bar"
+        role="img"
+        aria-label={holdBarLabel({ charged, back }, { charged: t("home.slip.charged"), returns: t("home.slip.returns"), symbol: token.symbol })}
+      >
+        {/* Amount first: the row runs right to left, so text that does not fit wraps out of sight instead of being cut. */}
         <span className="strip-seg strip-charged" style={{ width: `${chargedShare * 100}%` }}>
-          {t("home.slip.charged")} <span className="amount">{charged}</span>
+          <span className="amount">{charged}</span>
+          <span className="strip-word">{t("home.slip.charged")}</span>
         </span>
         <span className="strip-seg strip-back">
-          {t("home.strip.back")} <span className="amount">{back}</span>
+          <span className="amount">{back}</span>
+          <span className="strip-word">{t("home.strip.back")}</span>
         </span>
       </div>
     </figure>
