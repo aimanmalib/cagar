@@ -30,8 +30,7 @@ amount for a limited time, and that money comes back by itself.
 Built for Aevum Builder Challenge #1 (DoraHacks, November to December 2026), Open Innovation track. MIT licensed.
 Started on 20 Nov 2026. HoldVault has been live on Aevum testnet since 23 Nov 2026 ([deploy transaction](https://explorer-test.qday.info/tx/0x35075cdde75d33a85535af850f5a766df80b82bc4940ceca268ddf4a17e45d6b)).
 Live on Aevum testnet at **<https://cagar.sasateguh.com>**: press "Use demo guest" and the hold is on chain within
-seconds, no wallet needed. The checkout and receipt below are screenshots of the live site; the agent console is from
-a local fork.
+seconds, no wallet needed. The receipt and the agent console below are screenshots of the live site.
 
 ## Judges in 2 minutes
 
@@ -50,9 +49,9 @@ No wallet, key or token is needed; every step below runs on Aevum testnet from <
 
 Without the live site: `bash demo/run.sh` runs the same path on a local fork ([one command](#try-it-with-docker-one-command)).
 
-| The receipt, read from Aevum testnet | An agent stopped by the contract (local fork) |
+| The receipt, read from Aevum testnet | An agent stopped by the contract, on the live site |
 | --- | --- |
-| ![Receipt for a 0.50 tUSD8 hold on Aevum testnet: 0.35 charged in two captures, Late check-out 0.15 and Extra cleaning 0.20, each line set checked in the browser against the itemsHash on chain, and 0.15 released back to the guest](docs/images/receipt.png) | ![Agent console with "Assume the model is compromised" on: the agent tries to hold at a merchant outside the mandate and the contract refuses it with MerchantNotAllowed, so nothing is paid](docs/images/agent-blocked.png) |
+| ![Receipt for a 0.50 tUSD8 hold on Aevum testnet: 0.35 charged in two captures, Late check-out 0.15 and Extra cleaning 0.20, each line set checked in the browser against the itemsHash on chain, and 0.15 released back to the guest](docs/images/receipt.png) | ![Live agent console on cagar.sasateguh.com with "Assume the model is compromised" on: the task asks for Laguna Stay, a merchant outside the mandate; the agent requests a quote and calls place_hold, the contract refuses it with MerchantNotAllowed, no transaction is sent, and the agent explains why it did not book](docs/images/agent-refused-live.png) |
 
 ## On Aevum testnet
 
@@ -85,7 +84,7 @@ Four lifecycles, every transaction on the explorer ([all hashes and gas](docs/TE
 | A clear, well-structured demo (10) | [Judges in 2 minutes](#judges-in-2-minutes) on the live site; [four lifecycles](#on-aevum-testnet) with explorer links, including a refused agent hold; `bash demo/run.sh` repeats the path on a local fork |
 | Documentation (10) | This README, the [architecture](docs/ARCHITECTURE.md) with diagrams and a failure table, the [HTTP API](docs/API.md), the [threat model](docs/SECURITY.md), [test results](docs/TEST-RESULTS.md), [Limitations](#limitations) and the [roadmap](#roadmap), and a decision record for each choice in [`docs/decisions/`](docs/decisions/) |
 | Innovation and originality (20) | Hold mandates: an agent may place deposits within the owner's limits but cannot capture or move money. Merchants answer HTTP 402 with a signed hold quote. [How this differs](#how-this-differs) says it in one paragraph; [spending budget vs hold mandate](#spending-budget-vs-hold-mandate) sets the two side by side; [prior art](#prior-art) says what is borrowed |
-| Technical quality and platform integration (15) | [Where Cagar uses Aevum](#where-cagar-uses-aevum), line by line; [tests and results](#tests-and-results); a relayer that simulates first, keys each request so a repeat sends nothing, and retries a failed send with backoff after reading the nonce again ([ADR 0008](docs/decisions/0008-gasless-relayer.md)) |
+| Technical quality and platform integration (15) | [Where Cagar uses Aevum](#where-cagar-uses-aevum), line by line, including the agent key as a scoped key that the contract limits; [tests and results](#tests-and-results); a relayer that simulates first, keys each request so a repeat sends nothing, and retries a failed send with backoff after reading the nonce again ([ADR 0008](docs/decisions/0008-gasless-relayer.md)) |
 | Real-world utility and market potential (15) | [The problem, with sources](#the-problem-with-sources) and [who pays, and the path to mainnet](#who-pays-and-the-path-to-mainnet) |
 | Safety, trust and controls (15) | Per-hold and open-exposure caps, longest hold, end date and up to 8 merchants per mandate; one-call revocation; itemized receipts checked against the chain; the [injection drill](#tests-and-results) with the tool guard off; the [threat model](docs/SECURITY.md); [static analysis and manual review](docs/SECURITY-REVIEW.md) |
 
@@ -295,8 +294,11 @@ a guest hold (`authorizeWithReceive`) 184,444, one capture 91,581, and the keepe
 cost per deposit = (184,444 + 91,581 × captures + 87,632) × gas price × QDAY price
 ```
 
-Each extra capture adds 91,581 gas. The fee is the hypothesis above: it has to be larger than that cost per capture,
-and nobody has priced it yet.
+Each extra capture adds 91,581 gas. **Hypothesis, not tested with merchants:** a fee of 0.5% on each capture, nothing
+on a hold or a release. One deposit of MYR 200.00 where the host charges 70.00 and 130.00 goes back: Cagar's fee
+is 0.35 plus 0.000364 tQDAY of gas. Taken by card instead, Stripe Malaysia lists "3% + MYR 1.00 per successful card
+charge", so MYR 7.00 on the 200.00, and "the payment processing … costs from the original transaction are not returned"
+on the refund ([stripe.com/my/pricing](https://stripe.com/my/pricing), read 2026-12-10).
 
 ### Demand
 
@@ -363,6 +365,7 @@ contract" ([kit commit `f7bc531`](https://github.com/qday-io/aevum-starter-kit/c
 | `eth_getLogs` in chunks of at most 1,000 blocks (`chunkBlocks`), the public RPC limit | [`server/src/indexer/indexer.ts#L57`](server/src/indexer/indexer.ts#L57) |
 | `shanghai` EVM target, checked for Cancun-only opcodes on every build | [`contracts/foundry.toml#L8`](contracts/foundry.toml#L8), [`tools/check-shanghai.mjs`](tools/check-shanghai.mjs) |
 | The `aevum` network: chain 44005, its RPC, explorer and tUSD8 address | [`config/cagar.json#L5`](config/cagar.json#L5) |
+| The agent's key is a scoped key. It signs one thing, a hold request that `authorizeByAgent` accepts, and `reserve` checks the mandate first: `validUntil`, `MerchantNotAllowed` (at most `MAX_MERCHANTS`, 8), `maxPerHold`, `maxHoldSeconds` and `maxOpenExposure`. Only the merchant's `captureKey` can charge. The owner ends it with `revoke`, or `revokeWithSig` through the relayer | [`HoldVault.sol#L134`](contracts/src/HoldVault.sol#L134), [`#L174`](contracts/src/MandateBook.sol#L174), [`#L178`](contracts/src/MandateBook.sol#L178), [`#L17`](contracts/src/MandateBook.sol#L17), [`#L179`](contracts/src/MandateBook.sol#L179), [`#L180`](contracts/src/MandateBook.sol#L180), [`#L182`](contracts/src/MandateBook.sol#L182), [`#L158`](contracts/src/HoldVault.sol#L158), [`#L142`](contracts/src/MandateBook.sol#L142), [`#L149`](contracts/src/MandateBook.sol#L149) |
 | A merchant's capture key can be a Kernel v3.1 smart account: on a local fork, one UserOperation through Aevum's EntryPoint v0.7 charges and releases a real tUSD8 hold, and one signed by another key is refused (`AA24`). A fork test, not a live feature | [`contracts/test/fork/KernelMerchant.t.sol`](contracts/test/fork/KernelMerchant.t.sol) |
 
 ## Building on Aevum: what we measured
