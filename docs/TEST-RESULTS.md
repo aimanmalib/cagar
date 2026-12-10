@@ -102,14 +102,46 @@ The three holds on Aevum testnet (each: 1 tUSD8 held, 0.15 captured, the rest re
 | `0x8a3d…b4f1` | `0x4eaa08886a52de0ea8981c3b60e73bb8bb346021afa3dd7a80016145dd3aca85` (block 5,149,242) | `0xef2a3c62f685b2879d40252adf6a3584e7b79b67a32bcca198b66b4ee225fa31` | `0xb69a2cd1dd07a5e76ca676021f2b2b1b88fb59f4e5b6663e6f3fa68bd97110db` |
 | `0xb6ad…7152` | `0x6e8cf85c038e133c0ff26fcc511136a90481ca0705b89e0d850f327c05015d64` (block 5,149,261) | `0x51d2ae023e6cc777c2850feceb4701fa90b362b55d6276e693fcb1922f114625` | `0xe05c49103ef9a7521da159c339927f0dfb9a768b509add740ffe3c18cd816744` |
 
-Not timed yet: Release, and the agent half (open `/agent`, create the mandate, the compromised run refused by the
-contract, revoke). In these runs the script waited for the released card to leave the board with Playwright's 5 s
-default instead of its own step timeout, so the release has a transaction in every run but no time; the script now
-uses the step timeout. The agent half then answered HTTP 429 on `/api/agent/mandate`, and two more guest runs answered
-429 on `/api/relay/demo-authorize`: this machine had used its per-visitor caps for the day (`agent.mandatesPerIpPerDay`
-3, `relayer.demoGuestPerIpPerDay` 5 in `config/cagar.json`, a rolling 24 h). The script also waits for the agent and
-stay pages to go idle before clicking, because a click on the server-rendered mandate button before hydration did
-nothing.
+Not timed in these runs: Release, and the agent half. The script waited for the released card with Playwright's 5 s
+default instead of its own step timeout, and the agent half answered HTTP 429: this machine had used its per-visitor caps
+for the day (then 3 mandates and 5 guest holds per IP). The script now uses the step timeout and waits for the agent and
+stay pages to go idle before clicking. The full path was timed on 2026-12-10, below.
+
+### Full path, all eleven steps (2026-12-10)
+
+The same script, `--runs 3`, on the live site at `eb30043`, 09:32–09:39 UTC, Chromium 1440 × 900. All three runs
+finished every step. Each guest hold was 0.50 tUSD8 with Late check-out 0.15 captured and the rest released; the agent
+half creates the demo owner's mandate through the relayer, runs the compromised model at a merchant outside the mandate,
+then revokes.
+
+| Step | Ends when | Runs (ms) | Median (ms) |
+|---|---|---|---|
+| Home | "Place a demo deposit" is visible | 2,109 · 1,699 · 3,001 | 2,109 |
+| Stay | the merchant shows "Verified on chain" | 1,495 · 809 · 1,994 | 1,495 |
+| Hold | "Use demo guest" reaches Confirmed | 22,908 · 26,979 · 23,646 | 23,646 |
+| Receipt | the receipt reads the hold from chain | 782 · 733 · 543 | 733 |
+| Host board | the new hold's card is on `/host` | 1,919 · 1,968 · 29,910 | 1,968 |
+| Capture | Late check-out 0.15 is confirmed | 4,988 · 26,887 · 29,020 | 26,887 |
+| Release | the card leaves the board | 30,713 · 32,930 · 10,581 | 30,713 |
+| Agent | `/agent` with the mandate card is idle | 1,091 · 1,973 · 1,607 | 1,607 |
+| Mandate | Create mandate reads Active | 22,084 · 23,298 · 19,181 | 22,084 |
+| Attack | the run shows "Blocked by the contract" | 6,585 · 6,398 · 6,208 | 6,398 |
+| Revoke | the card reads Revoked | 23,906 · 5,288 · 11,914 | 11,914 |
+
+The steps that send a transaction took 2.5–2.8 s on 2026-12-07 and 5–33 s here. The chain was not the slow part: blocks
+5,343,980 to 5,344,140 (09:34:29–09:39:27 UTC) came every 1.86 s on average, and each transaction below was in a block
+within about 6 s of the server logging that the RPC had accepted it. The wait is before that, between the click and the
+RPC accepting the transaction; this run does not show which call inside the server or the RPC took the time. The attack
+step sends no transaction from the site and stayed at about 6 s. Until a later run shows the 7 Dec times again, a
+presenter should expect a hold to take up to about half a minute.
+
+| Run | Authorize | Capture | Release | Mandate (permit and register) | Revoke (`revokeWithSig`) |
+|---|---|---|---|---|---|
+| 1 | `0xea9ecdb02993498502dce24a8cebdf7ffa5fcb50299a044c1588210fd0a91e2e` | `0x12ad184c1c495bab4d292231d7d5010e971310ed5b70dcb5a49fced87a6f8038` | `0x9d4428a08c49d9400fa12d86c5813bc50efba17ca8304d067ac57705e5ad0923` | `0xe640b48d0d9c229c37b28b9ad62dca99b2adde72985c76fe198074f1e69e614c` | `0xf7fe80f84e500a19fa5be83ce0ca0ea0097d6516523459b51c49bc35cd293663` |
+| 2 | `0xac15bf8398ae855f584a81e6b81ba0ec4bd464b89c3f95d6c1dc3d514ffe716d` | `0x0a2c9f78a3d111035da31635db3579ea76842c0dfe4f13a71367518c57ac3fe2` | `0xe68a0e9623187bed664910dd7c3cbd8fe946d9c2f7a9169be117c8a8f1da1a4a` | `0xf9a129eb8e236cf7658887810e19f5adf1e2e8195ef459b9682e6e4c44b1372f` | `0x348053544661c867b2f4a38382626c7070bc7ed276de3fc7d78760c1648f04f8` |
+| 3 | `0xf41ae430c392d17483379a1828f52768064289cd8a1a77ed510cdacbb7b2665d` | `0xfa64eb203ec034ecb913bbd63a49a5ab7c65b6aa6287ceba0ce03ee4fe4a9cde` | `0xd7c60f9af53722081f5ed67387752cd39a4b6f0695d869d2bd3afd960b31acf1` | `0x8889f9a40f3e3f18900b0d949b439e5091357d15a3ada1241ed60e6c7b8df2b5` | `0x78e61f2c74bc95e0376fddfad052f6a4b76fcc8f30d1ddde7b59eb98742aa89e` |
+
+All fifteen have status 1 (blocks 5,343,890 to 5,344,111). Hold ids: `0xd9e8f1a3…c70d9`, `0x10513913…841ee`, `0x7e3d00f6…916c6`.
 
 ## Phone first screen (WebKit iPhone 13, 2026-12-07)
 
