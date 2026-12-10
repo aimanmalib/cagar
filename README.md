@@ -28,6 +28,7 @@ cannot capture or move money, and a revoked mandate stops it at once. A fully co
 amount for a limited time, and that money comes back by itself.
 
 Built for Aevum Builder Challenge #1 (DoraHacks, November to December 2026), Open Innovation track. MIT licensed.
+Started on 20 Nov 2026. HoldVault has been live on Aevum testnet since 23 Nov 2026 ([deploy transaction](https://explorer-test.qday.info/tx/0x35075cdde75d33a85535af850f5a766df80b82bc4940ceca268ddf4a17e45d6b)).
 Live on Aevum testnet at **<https://cagar.sasateguh.com>**: press "Use demo guest" and the hold is on chain within
 seconds, no wallet needed. The checkout and receipt below are screenshots of the live site; the agent console is from
 a local fork.
@@ -242,6 +243,10 @@ Each point can be checked in the code or a named test. `HoldVault` was deployed 
 - What is not captured goes back when the hold expires, sent by anyone through [`releaseExpired`](contracts/src/HoldVault.sol#L181), with no dispute step and no facilitator (test `test_releaseExpired_byAnyoneAfterExpiry`).
 - Every capture stores an `itemsHash`, and the receipt page hashes the lines again in the browser with [`verifyReceipt`](packages/cagar-sdk/src/receipt.ts#L31) and compares them with the chain.
 - An agent mandate can only hold: `MandateBook` refuses every caller but the vault ([`NotVault`](contracts/src/MandateBook.sol#L170)) and checks merchant, per-hold cap, hold length and open exposure, and [`capture`](contracts/src/HoldVault.sol#L158) accepts only the merchant's capture key (test `test_agentCannotCaptureOrRelease`).
+
+## Related entries in this challenge
+
+Two other entries in this challenge also hold money before it is paid. [Checkweigh](https://github.com/RaYYeR220/checkweigh) (first commit 7 Dec) holds purchasing-agent orders through the commerce-payments escrow and pays suppliers for what was counted in. [Fair Settle](https://github.com/Techkeyy/fairsettle) (first commit 7 Dec) holds rental deposits with an AI referee for disputed items. Cagar started on 20 Nov and differs in three checkable ways: the guest signs once and pays no gas ([`authorizeWithReceive`](contracts/src/HoldVault.sol#L112)), every capture carries an itemsHash the receipt checks in the browser ([`verifyReceipt`](packages/cagar-sdk/src/receipt.ts#L31)), and anyone can return an expired hold without a facilitator ([`releaseExpired`](contracts/src/HoldVault.sol#L181)).
 
 ## Spending budget vs hold mandate
 

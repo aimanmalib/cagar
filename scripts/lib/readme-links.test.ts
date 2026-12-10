@@ -85,6 +85,16 @@ describe("documentation links", () => {
     }
   });
 
+  it("README: the three differences in 'Related entries in this challenge' each link to the line naming their code", () => {
+    const section = read("README.md").split("## Related entries in this challenge")[1]!.split("\n## ")[0]!;
+    const lineLinks = [...section.matchAll(/\[`([^`]+)`\]\(([^)#]+)#L(\d+)\)/g)];
+    expect(lineLinks.map((m) => m[1])).toEqual(["authorizeWithReceive", "verifyReceipt", "releaseExpired"]);
+    for (const [, name, file, n] of lineLinks) {
+      const line = read(file!).split("\n")[Number(n) - 1] ?? "";
+      expect(line.includes(`function ${name}`), `${file}#L${n} should declare ${name}: ${line.trim()}`).toBe(true);
+    }
+  });
+
   it("README: each line link in 'Building on Aevum: what we measured' lands on a line naming its row's code", () => {
     const section = read("README.md").split("## Building on Aevum: what we measured")[1]!.split("\n## ")[0]!;
     const rows = section.split("\n").filter((l) => l.startsWith("| ") && l.includes("#L"));
