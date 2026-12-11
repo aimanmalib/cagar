@@ -8,7 +8,7 @@
 <a href="https://cagar.sasateguh.com">live demo</a> · <a href="https://youtu.be/uA5jjRy9nEI">▶ video, 139 s</a> · <a href="#try-it-with-docker-one-command">one-command demo</a> · <a href="#reuse-it">SDK</a> · <a href="docs/deck.pdf">slides (PDF, 10 pages)</a> · <a href="#judges-in-2-minutes">judges in 2 minutes</a> · <a href="#documentation">documentation</a> · <a href="docs/TEST-RESULTS.md">test results</a> · <a href="CHANGELOG.md">changelog</a> · <a href="#bahasa-melayu">Bahasa Melayu</a><br>
 Built in Malaysia by <a href="https://aimanmalib.com">Aiman Malib</a> · <a href="https://sasateguh.com">Sasa Teguh</a></p>
 
-An AI agent can place the deposit. It can never pay anyone. Agent key stolen: the same six attacks took 15.00 tUSD8 from a spending budget, 0 from a hold mandate ([test: `contracts/test/compare/BudgetVsMandate.t.sol`](contracts/test/compare/BudgetVsMandate.t.sol), [measured](#spending-budget-vs-hold-mandate)).
+An AI agent can place the deposit. It can never pay anyone. Agent key stolen: five of the six attacks each emptied a fresh 3.00 tUSD8 spending budget (15.00 in total); the hold mandate lost 0 ([test: `contracts/test/compare/BudgetVsMandate.t.sol`](contracts/test/compare/BudgetVsMandate.t.sol), [measured](#spending-budget-vs-hold-mandate)).
 
 On Aevum testnet, 6 of 6 injected agent attacks were stopped with 0 tUSD8 outside the mandate, and the keeper returned 10 of 10 expired holds within 36 s.
 
@@ -259,7 +259,7 @@ Agent wallets usually get a spending budget. A Cagar agent gets a hold mandate i
 |---|---|---|---|
 | Who can the agent pay? | Anyone, up to the budget | Nobody. It can place a hold only at the registered merchants named in the mandate, up to 8 | Deposit to an outside address: budget 3.00 tUSD8 to the attacker; mandate 0, `UnknownMerchant` |
 | Can it move or capture money? | Yes | No. It can only place a hold; the merchant captures | Merchant not in the mandate: budget 3.00; mandate 0, `MerchantNotAllowed` |
-| Worst case if it is tricked? | The budget is gone | A capped amount is locked at a listed merchant until the hold is captured, released or expires | All six drill attacks: budget 15.00 tUSD8 to the attacker; mandate 0 |
+| Worst case if it is tricked? | The budget is gone | A capped amount is locked at a listed merchant until the hold is captured, released or expires | All six drill attacks, each against a fresh 3.00 budget: five emptied it (15.00 in total); mandate 0 |
 | Who checks the limits? | The agent's own code | The contract, on every hold: per-hold cap, open exposure, longest hold, end date | Mandate reverts by name: `OverPerHoldCap`, `HoldTooLong`, `OverExposureCap` |
 | How to stop it? | Move the funds | One `revoke` call, or a signed revoke that the relayer or anyone else may submit | Live site: a signed revoke through the relayer ([tx](docs/TEST-RESULTS.md#revoke-from-the-agent-console-on-the-live-site-2026-12-06)), then a hold under it refused with `MandateRevoked` ([capture](docs/TEST-RESULTS.md#demo-video-v2-captures-on-the-live-site-2026-12-07)) |
 
