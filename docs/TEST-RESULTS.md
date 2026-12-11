@@ -1231,3 +1231,12 @@ in-memory count had moved on, so the next transaction (nonce 159, `0xd7f08b4e…
 read its nonce from the node again; the next hold took nonce 158, and the waiting one was mined in the same block
 (5,360,782). Not fixed in code because the deployment freeze (2026-12-10 08:00 UTC) had passed: a dropped relayer
 transaction stalls every gasless action until the next restart.
+
+Since 2026-12-11 01:49 UTC the host checks the relayer every 10 minutes until 2026-12-15. Each check looks up a receipt
+for every relayer transaction in the container log that is at least 90 s old. Once an hour it also places one
+demo-guest hold from inside the container and waits up to 90 s for its receipt. If a transaction has no receipt after
+90 s, the check restarts the container: at most one restart every 30 minutes and six a day. It then checks the same
+transaction again. A dropped transaction therefore stalls gasless actions for at most 10 minutes + 90 s plus the restart
+(the check waits up to 60 s for the container to report healthy), instead of until someone restarts it by hand.
+First live check, 2026-12-11 01:49 UTC: the demo-guest hold `0xdbdf39f1…8ddda06` was broadcast at 01:49:32 and mined in
+block 5,374,866 (block time 01:49:33, status 1); no other relayer transaction from the previous 30 minutes needed a lookup.
