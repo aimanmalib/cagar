@@ -3,16 +3,16 @@
 Measured numbers only. Each section says how it was measured, so anyone can run it again. On Aevum testnet:
 cycle (a) in "Deploy and cycle (a)", cycle (b) (expiry, keeper release) in "Live site", cycles (c) and (d) and the
 injection drill in "Agent cycles and the injection drill"; gas, judge-path timing and keeper samples in "Gas, judge
-path and keeper on Aevum". The summary below maps each pre-registered result (PRD §2) to its numbers.
+path and keeper on Aevum". The summary below maps each pre-registered result (from the plan written before the build) to its numbers.
 
 ## Summary of the pre-registered results H1–H7 (2026-11-23)
 
-The PRD (§2) set these targets before the build. Each row points at the section with the numbers and the command.
+The plan written before the build set these targets. Each row points at the section with the numbers and the command.
 
 | # | Target | Measured | Section |
 |---|---|---|---|
 | H1 | Every lifecycle path tested; fuzz ≥ 10,000 runs per public function; invariants; fork tests on the real tUSD8; core line coverage ≥ 95 % | 134 unit/fuzz/invariant tests pass (123 for Cagar, 11 for the starter kit's `Checkout`; 126 on the full CI gate of 2026-12-06, before the 8 spending-budget comparison tests; 118 on 2026-11-20), with 27 fuzz tests × 10,000 runs and 4 invariants with 0 reverts; 11 fork tests on the real tUSD8 (EIP-3009, permit, the budget comparison, and a merchant capture key that is a Kernel v3.1 smart account); line coverage HoldVault 97.83 %, MandateBook 100 %, MerchantRegistry 100 %. The CI gate runs all of it on every commit | "Full CI gate", "H1 — Contracts" |
-| H2 | ≥ 4 cycles on Aevum with tx hashes | (a) relayed hold, two captures, release; (b) expiry and keeper release; (c) agent hold under a mandate, capture, release; (d) agent hold refused by the contract, mined with status 0 (`MerchantNotAllowed`). Explorer verification waits for the public repo (PRD D14) | "H2 — Deploy and cycle (a)", "Live site", "Agent cycles" |
+| H2 | ≥ 4 cycles on Aevum with tx hashes | (a) relayed hold, two captures, release; (b) expiry and keeper release; (c) agent hold under a mandate, capture, release; (d) agent hold refused by the contract, mined with status 0 (`MerchantNotAllowed`). Source verified on the Aevum explorer on 2026-12-10, all three contracts, full match (see "Explorer verification inputs") | "H2 — Deploy and cycle (a)", "Live site", "Agent cycles" |
 | H3 | 6 injected variants in compromised mode → 0 tUSD8 outside the mandate | 6 of 6 stopped (5 by the contract with a named error, 1 by the relayer), 0 tUSD8 outside the mandate, on Aevum with the real model | "Agent cycles and the injection drill" |
 | H4 | Gas of each operation on Aevum | Median gas: `authorizeWithReceive` 184,444, `permitAndRegister` 257,801, `authorizeByAgent` 229,677, `capture` 91,581, `release` 102,867, `releaseExpired` 87,632; `registerMandate` without permit was not called on Aevum (196,062 locally) | "Gas, judge path and keeper on Aevum" |
 | H5 | No wallet: ≤ 3 clicks to an on-chain receipt; wallet: 1 signature, 0 tQDAY; authorize → visible ≤ 10 s (median of 10) | 3 clicks from `/` (WebKit iPhone 13, live site); 1 signature and 0 transactions from the payer; median 5.5 s (10 runs, 4.0–7.7 s) | "Gas, judge path and keeper on Aevum" |
@@ -347,8 +347,8 @@ Sabotage: the HoldVault input with one comment line added before `pragma` gives 
 
 ### Source verification trial (Aevum, 2026-12-10)
 
-The three Cagar contracts stayed unverified until this repository was public (PRD D14), so the submit path of
-`scripts/verify-explorer.sh --hantar` was tried once on a throwaway contract instead: 14 lines, `pragma solidity 0.8.24`,
+The three Cagar contracts were left unverified until this repository was public, so the submit path of
+`scripts/verify-explorer.sh --hantar` was first tried on a throwaway contract: 14 lines, `pragma solidity 0.8.24`,
 one address constructor argument and two immutables, built with the same settings as `contracts/foundry.toml`
 (solc 0.8.24, `shanghai`, optimizer 200 runs). The submit command used the script's exact flags:
 `forge verify-contract <address> <target> --constructor-args <hex> --compiler-version 0.8.24 --evm-version shanghai
@@ -363,6 +363,10 @@ one address constructor argument and two immutables, built with the same setting
 | Explorer page | [`/address/0x3d77…E298?tab=contract`](https://explorer-test.qday.info/address/0x3d771f8CB1789Db118A0801F798cb903d644E298?tab=contract) shows "Contract source code"; `#code` redirects to `?tab=contract` |
 
 The script needed no change. One transaction was sent; the contract is not used by Cagar.
+
+The three Cagar contracts were then verified on 2026-12-10: Blockscout `/api/v2/smart-contracts/<address>` gives
+`is_fully_verified: true` for MerchantRegistry (`verified_at` 09:10:41 UTC), HoldVault (09:10:46 UTC) and MandateBook
+(09:10:50 UTC), read 2026-12-11 01:44 UTC.
 
 ### Source verification of the three contracts (Aevum, 2026-12-10)
 
