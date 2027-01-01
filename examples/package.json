@@ -12,11 +12,11 @@
   },
   "dependencies": {
     "@aevum-kit/aevum": "workspace:*",
-    "viem": "2.57.12"
+    "viem": "2.58.16"
   },
   "devDependencies": {
     "@types/node": "^22.10.0",
-    "tsx": "4.23.15",
+    "tsx": "4.23.18",
     "typescript": "5.9.3"
   }
 }
